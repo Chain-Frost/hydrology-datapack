@@ -1,0 +1,25 @@
+[dependency-groups]
+dev = [
+    "build>=1.2,<2",
+    "jsonschema[format-nongpl]>=4.23,<5",
+    "pyright>=1.1.400,<2",
+    "pytest>=8.4,<10",
+    "ruff>=0.11,<1",
+    "types-jsonschema>=4.23,<5",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pyright]
+include = ["tools", "tests"]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

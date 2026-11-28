@@ -1,0 +1,23 @@
+# Distribution and governance
+
+Datapack is the canonical home of the prepared resources, conversion entry points and validation evidence. Toolkit owns the runtime registry and installer. Programme ownership follows Toolkit #28, #6 and #16. Scientific preparation and verification stay in #24 for numerical data, #25 for vectors and #27 for national rasters.
+
+## Storage and design
+
+Track small rights-cleared JSON and compact GeoPackages in Git alongside schemas and preparation code. Prefer exact values and typed axes. Prefer GeoPackage for GIS layers and losslessly compressed tiled GeoTIFF for national grids. Preserve values, NoData mask, cell centres, orientation and evidenced CRS. Validate full parity, representative window reads and memory separately under #27.
+
+Store large GeoTIFFs and ready-to-use profile bundles as versioned GitHub Release assets. Keep generated bundles and large rasters outside Git history. Git LFS is initially disabled. GitHub currently blocks ordinary Git files over 100 MiB and allows up to 1,000 release assets under 2 GiB each. The v1 profile bundle limit is 1900 MiB. Split profiles by usable resource set if necessary. If one raster exceeds the cap, review a lossless delivery design with #6/#27 before changing its representation. [Git file limits](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) · [GitHub Release limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+
+The same canonical bytes can be mirrored into a Toolkit wheel only by a reproducible build pinned to a cleared Datapack version and verified resource hashes. A normal wheel installation and calculations never run source conversion tooling.
+
+## Review and release sequence
+
+1. Use a scoped PR and record the preparation commit, source identities and item-specific rights basis. Use the same rules as Toolkit for squash-only PRs to `main`, strict successful Datapack CI checks, linear history and resolved conversations. Use a PR-only owner bypass and record independent exact-head review.
+2. Prepare immutable resources. Pass schema and pack checks, replacement and offline replay tests, conversion-specific criterion checks, source notice inspection and clean installed Toolkit verification on the supported OS/Python lanes.
+3. Review the release inventory, per-file actual sizes, profile scope, independent scientific verification, licensing and Toolkit compatibility. Stage each version and index with `python -m tools.preparation.build_pack STAGED NEW_OUTPUT`. No uploads are performed by this command.
+4. Obtain explicit owner approval for the admitted release. Confirm the selected exact `main` commit, tag guard and GitHub immutable release setting. Draft a release for that exact commit, attach each pinned versioned bundle and its index, record the SHA-256 of each index independently in the release acceptance record, and verify the draft attachments against that record. Publish only after the owner authorises the verified draft.
+5. Treat the version, tag, checksums and assets as permanent. Publish corrected data under a new version with a changelog entry. Keep previously installed versions usable for replay.
+
+Publishing is disabled by default. CI has read-only permissions and no publish job. Require affirmative item-specific permission and independent scientific verification before distributing BoM-derived material. Keep originals in authorised reference storage, outside this repository and release artifacts.
+
+[Immutable Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) · [Programme assignment #28](https://github.com/Chain-Frost/pmp-toolkit/issues/28)

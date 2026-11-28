@@ -1,0 +1,164 @@
+"""Offline contract harness for tests. Toolkit issue #6 owns the product installer."""
+
+import hashlib
+import stat
+import struct
+import tempfile
+from pathlib import Path
+from typing import BinaryIO
+from zipfile import ZIP_STORED, ZipFile, ZipInfo
+
+from tools.contract import (
+    INSTALL_RECEIPT,
+    MANIFEST_NAME,
+    MAX_ASSET,
+    MAX_INDEX,
+    MAX_MANIFEST,
+    MAX_MEMBERS,
+    Index,
+    Manifest,
+    PackError,
+    json_bytes,
+    parse_index,
+    parse_manifest,
+    read_limited,
+    require_regular,
+    verify_stream,
+)
+
+_END_OF_CENTRAL_DIRECTORY = struct.Struct("<4s4H2LH")
+
+
+def _check_zip_size(stream: BinaryIO, size: int) -> None:
+    eocd = _END_OF_CENTRAL_DIRECTORY
+    if size < eocd.size:
+        raise PackError("Truncated ZIP")
+    stream.seek(size - eocd.size)
+    signature, disk, start_disk, on_disk, count, table_bytes, offset, comment_bytes = eocd.unpack(
+        stream.read(eocd.size)
+    )
+    if (
+        signature != b"PK\x05\x06"
+        or disk
+        or start_disk
+        or on_disk != count
+        or not 1 <= count <= MAX_MEMBERS
+        or table_bytes > 1024**2
+        or offset + table_bytes != size - eocd.size
+        or comment_bytes
+    ):
+        raise PackError("ZIP directory exceeds limits or uses an unsupported layout")
+
+
+def _validate_member(info: ZipInfo, expected_bytes: int) -> None:
+    mode = info.external_attr >> 16
+    if (
+        info.filename != info.orig_filename
+        or info.is_dir()
+        or stat.S_IFMT(mode) != stat.S_IFREG
+        or info.external_attr & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        or info.flag_bits != 0
+        or info.compress_type != ZIP_STORED
+        or info.file_size != expected_bytes
+        or info.compress_size != expected_bytes
+    ):
+        raise PackError(f"Unsupported ZIP member or unexpected size: {info.filename}")
+
+
+def _manifest(data: bytes, index: Index, toolkit_version: str) -> Manifest:
+    if len(data) > MAX_MANIFEST or hashlib.sha256(data).hexdigest() != index["manifest_sha256"]:
+        raise PackError("Manifest size or hash is invalid")
+    manifest = parse_manifest(data)
+    for key in ("schema_version", "pack_version", "profile"):
+        if manifest[key] != index[key]:
+            raise PackError(f"Manifest does not match the pinned {key}")
+    if toolkit_version not in manifest["toolkit_versions"]:
+        raise PackError(f"Incompatible Toolkit version: {toolkit_version}")
+    return manifest
+
+
+def verify_installed(directory: Path, index: Index, toolkit_version: str) -> Manifest:
+    """Verify immutable installed files and return their metadata without network access."""
+    require_regular(directory, directory=True)
+    require_regular(directory / INSTALL_RECEIPT)
+    if parse_index(read_limited(directory / INSTALL_RECEIPT, MAX_INDEX)) != index:
+        raise PackError("Installed version and profile are bound to a different asset")
+    require_regular(directory / MANIFEST_NAME)
+    manifest = _manifest(read_limited(directory / MANIFEST_NAME, MAX_MANIFEST), index, toolkit_version)
+    expected = {MANIFEST_NAME, INSTALL_RECEIPT, *manifest["files"]}
+    pending = [directory]
+    actual: set[str] = set()
+    while pending:
+        for entry in pending.pop().iterdir():
+            if entry.is_dir():
+                require_regular(entry, directory=True)
+                pending.append(entry)
+                continue
+            require_regular(entry)
+            actual.add(entry.relative_to(directory).as_posix())
+    if actual != expected:
+        raise PackError("Installed pack contains missing or unexpected files")
+    for filename, digest in manifest["files"].items():
+        with (directory / filename).open("rb") as reader:
+            verify_stream(reader, digest)
+    return manifest
+
+
+def _extract(archive: ZipFile, temporary: Path, index: Index, toolkit_version: str) -> None:
+    members = archive.infolist()
+    by_name = {info.filename: info for info in members}
+    if len(by_name) != len(members) or MANIFEST_NAME not in by_name:
+        raise PackError("ZIP contains duplicate members or has no manifest")
+    manifest_info = by_name[MANIFEST_NAME]
+    if manifest_info.file_size > MAX_MANIFEST:
+        raise PackError("ZIP manifest exceeds the metadata limit")
+    _validate_member(manifest_info, manifest_info.file_size)
+    data = archive.read(manifest_info)
+    manifest = _manifest(data, index, toolkit_version)
+    if by_name.keys() != {MANIFEST_NAME, *manifest["files"]}:
+        raise PackError("ZIP contains missing or unexpected members")
+    for filename, digest in manifest["files"].items():
+        _validate_member(by_name[filename], digest["bytes"])
+    (temporary / MANIFEST_NAME).write_bytes(data)
+    for filename, digest in manifest["files"].items():
+        destination = temporary / filename
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with archive.open(by_name[filename]) as reader, destination.open("xb") as writer:
+            verify_stream(reader, digest, writer)
+
+
+def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_version: str) -> Path:
+    """Install an explicitly pinned local pack into an owner-controlled data root."""
+    index = parse_index(read_limited(index_path, MAX_INDEX))
+    asset = index["asset"]
+    require_regular(archive_path)
+    if archive_path.name != asset["name"] or not 0 < asset["bytes"] <= MAX_ASSET:
+        raise PackError("Wrong archive name or invalid pinned size")
+
+    with archive_path.open("rb") as stream:
+        verify_stream(stream, asset)
+        _check_zip_size(stream, asset["bytes"])
+        data_root.mkdir(parents=True, exist_ok=True)
+        require_regular(data_root, directory=True)
+        version_root = data_root / index["pack_version"]
+        version_root.mkdir(exist_ok=True)
+        require_regular(version_root, directory=True)
+        destination = version_root / index["profile"]
+        with tempfile.TemporaryDirectory(prefix=".staging-", dir=version_root) as staging:
+            unpacked = Path(staging) / "pack"
+            unpacked.mkdir()
+            with ZipFile(stream) as archive:
+                _extract(archive, unpacked, index, toolkit_version)
+            (unpacked / INSTALL_RECEIPT).write_bytes(json_bytes(index))
+
+            if destination.exists() or destination.is_symlink():
+                verify_installed(destination, index, toolkit_version)
+                return destination
+            try:
+                unpacked.rename(destination)
+            except OSError:
+                if not destination.is_dir():
+                    raise
+                # If another process installed first, accept only the same verified bytes.
+                verify_installed(destination, index, toolkit_version)
+    return destination
