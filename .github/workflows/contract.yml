@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install --upgrade "pip>=25.1"
-      - run: python -m pip install --group dev
+      - run: python -m pip install --group dev --group preparation
       - run: python -m ruff check tools tests gis
       - run: python -m ruff format --check tools tests gis
       - run: python -m pyright
