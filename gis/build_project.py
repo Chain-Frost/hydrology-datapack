@@ -9,6 +9,7 @@ import os
 import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 from uuid import uuid4
+from xml.dom import minidom
 
 DEFAULT_GPKG = "resources/pmp_boundaries.gpkg"
 PROJECT_NAME = "pmp-gis.qgs"
@@ -69,6 +70,20 @@ def verify_project_paths(path: Path, expected: set[tuple[str, str]]) -> None:
         raise ValueError("QGIS project references do not match the selected local resources")
 
 
+def remove_project_identity(path: Path) -> None:
+    """Remove the account and timestamps QGIS adds to a new project."""
+    with minidom.parse(str(path)) as document:
+        root = document.documentElement
+        for name in ("saveUser", "saveUserFull", "saveDateTime"):
+            if root.hasAttribute(name):
+                root.removeAttribute(name)
+        for metadata in root.getElementsByTagName("projectMetadata"):
+            for node in list(metadata.childNodes):
+                if node.nodeName in {"author", "creation", "creationDateTime"}:
+                    metadata.removeChild(node).unlink()
+        path.write_bytes(document.toxml(encoding="utf-8"))
+
+
 def build_project(
     root: Path,
     zones_file: str = DEFAULT_GPKG,
@@ -80,6 +95,7 @@ def build_project(
         Qgis,
         QgsCategorizedSymbolRenderer,
         QgsCoordinateReferenceSystem,
+        QgsFeatureRequest,
         QgsFillSymbol,
         QgsLineSymbol,
         QgsProject,
@@ -103,10 +119,15 @@ def build_project(
         raise ValueError("Duplicate raster inputs")
 
     temporary = root / f".viewer-{uuid4().hex}.qgs"
+    attachments = temporary.with_name(f"{temporary.stem}_attachments.zip")
     project = QgsProject()
     try:
         project.setFileName(str(temporary))
         project.setFilePathStorage(Qgis.FilePathType.Relative)
+        # All symbols are inline. The default style database would add a sidecar.
+        project.styleSettings().removeProjectStyle()
+        for attachment in project.attachedFiles():
+            project.removeAttachedFile(attachment)
         project.setTitle("Australian PMP reference GIS — BoM source geometries")
         crs = QgsCoordinateReferenceSystem(CRS)
         project.setCrs(crs)
@@ -162,10 +183,16 @@ def build_project(
             legend = "Unlabelled — no method assignment" if unlabelled else label
             zone_categories.append(QgsRendererCategory(label, symbol, legend))
         expression = (
-            'CASE WHEN "PMP_ZONE" IS NULL OR trim("PMP_ZONE") = \'\' '
-            'THEN \'(unlabelled)\' ELSE trim("PMP_ZONE") END'
+            'CASE WHEN "PMP_ZONE" IS NULL OR trim("PMP_ZONE") = \'\' THEN \'(unlabelled)\' ELSE trim("PMP_ZONE") END'
         )
-        zones.setRenderer(QgsCategorizedSymbolRenderer(expression, zone_categories))
+        zone_renderer = QgsCategorizedSymbolRenderer(expression, zone_categories)
+        # Keep transition hatching and the unlabelled outline above the method fills.
+        display_order = QgsFeatureRequest.OrderByClause(
+            """CASE WHEN lower("PMP_ZONE") LIKE '%transition%' OR trim("PMP_ZONE") = '' THEN 1 ELSE 0 END"""
+        )
+        zone_renderer.setOrderBy(QgsFeatureRequest.OrderBy([display_order]))
+        zone_renderer.setOrderByEnabled(True)
+        zones.setRenderer(zone_renderer)
 
         limit_labels = [str(feature["GSDM_Limit"]) for feature in limits.getFeatures()]
         if set(limit_labels) != LIMIT_STYLES.keys():
@@ -206,6 +233,9 @@ def build_project(
 
         if not project.write():
             raise RuntimeError(f"QGIS could not write {temporary}")
+        if attachments.exists():
+            raise RuntimeError("The portable QGIS project unexpectedly requires an attachment")
+        remove_project_identity(temporary)
         verify_project_paths(temporary, expected)
         # Same parent directory means all relative data references remain valid.
         # Do not overwrite an existing project, even if another writer created it.
@@ -219,6 +249,7 @@ def build_project(
     finally:
         project.clear()
         temporary.unlink(missing_ok=True)
+        attachments.unlink(missing_ok=True)
     return output
 
 

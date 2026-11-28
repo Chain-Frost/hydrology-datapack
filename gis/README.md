@@ -13,7 +13,14 @@ The owner-supplied 28 November 2026 local audit identifies the following publish
 
 The method-zone SHP/SHX/DBF match the GTSMR September 2005 copies (`pmp_zones/zones_all`) byte-for-byte; use the GSAM copy for its projection. Preserve both transition features, all overlaps, original polygon/multipart encoding semantics, all `PMP_ZONE` and `Area` values, including the blank label and sentinel, and all three `GSDM_Limit` features. Do not invent labels, dissolve overlaps, fill gaps, simplify, repair or reproject the input geometries. Validate geometry and attribute parity at zero tolerance after normalization of ring/part order and encoding. The blank label must stay blank in the canonical copy, not be replaced with a method or SQL NULL. The two duration boundaries are disjoint multipart lines; the 30°S line is separate. No choice of scientific distance convention or overlap precedence is made by this viewer.
 
-No native layer bytes are included in this tooling PR. Reuse the locally verified conversion evidence. Do not digitise these maps again. Coordinate stable resource IDs and payload schemas with Toolkit #4/#6 and use the Datapack manifest envelope. The canonical proposed compact file is `resources/pmp_boundaries.gpkg`, with both layer names above. Record source and prepared SHA-256, source notice, format/driver versions and independent review. A multi-layer GeoPackage must preserve the parity of both locally verified conversions.
+The canonical file is `resources/pmp_boundaries.gpkg`. Assemble it from the two verified conversion files in a private work directory, using a new output file:
+
+```sh
+ogr2ogr -f GPKG -preserve_fid -nln pmp_zones pmp_boundaries.gpkg VERIFIED_ZONES.gpkg gsam_method_zones
+ogr2ogr -update -preserve_fid -nln gsdm_limits pmp_boundaries.gpkg VERIFIED_LIMITS.gpkg gsdm_duration_limits
+```
+
+Compare both layers directly with the GSAM sources and the verified conversions before reusing the file. Record source and prepared SHA-256, source notices, format and driver versions, and independent review. Coordinate stable resource IDs and payload schemas with Toolkit #4/#6 and use the Datapack manifest envelope.
 
 ## Portable companion for each spatial release
 
@@ -57,7 +64,7 @@ python -m gis.build_project PATH_TO_RELEASE_DIRECTORY --zones-file profiles/vect
 
 The layer names must match the prepared schema; repeat `--grid` for each qualified published grid, including relevant DAF, TAF and seasonal EPW. Coordinate the actual profile layout with #6/#27/#28. The simpler default `resources/pmp_boundaries.gpkg` layout remains supported for standalone local vector-only preparation. Do not include grids with unresolved datum or numeric-value preservation, resample or re-encode rasters for this viewer, or imply that rendering settings change the numerical data.
 
-The generator uses the original GDA94 map CRS, categorized translucent polygon styles, hatched transitions, explicit unlabelled styling and distinct 3-hour, 6-hour and 30°S line styles. Raster layers are loaded but initially unchecked to avoid obscuring the vectors. QGIS may reproject on the fly for display only. The generator refuses external input references and checks the saved XML references are relative and local. Users open `pmp-gis.qgs` after extracting the companion and its pinned profiles in the specified layout; no plugin, internet connection or original BoM file is required.
+The generator uses the original GDA94 map CRS, categorized translucent polygon styles, hatched transitions, explicit unlabelled styling and distinct 3-hour, 6-hour and 30°S line styles. Raster layers are initially unchecked so the vectors are visible. QGIS may reproject on the fly for display. The generator checks the saved data sources are relative and local, removes QGIS-generated account metadata and writes all styles inline. Open `pmp-gis.qgs` after extracting the companion and its pinned profiles. The project works offline without plugins or original BoM files.
 
 The owner directs redistribution of the prepared GIS vectors and GeoTIFF release datasets. Record the actual item-specific rights basis, notices and disclaimers under Toolkit #3. This does not establish permission for redistribution of original archives or workbooks; the existing scientific admission and release approval gates still apply.
 

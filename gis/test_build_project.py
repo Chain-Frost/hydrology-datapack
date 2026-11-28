@@ -5,10 +5,28 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from gis.build_project import local_file, verify_project_paths
+from gis.build_project import local_file, remove_project_identity, verify_project_paths
 
 
 class ViewerPathsTest(unittest.TestCase):
+    def test_project_identity_removed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "test.qgs"
+            path.write_text(
+                '<!DOCTYPE qgis><qgis saveUser="account" saveUserFull="Personal Name" saveDateTime="today">'
+                "<projectMetadata><author>Personal Name</author><creation>today</creation>"
+                "<abstract>Source attribution</abstract></projectMetadata></qgis>",
+                encoding="utf-8",
+            )
+            remove_project_identity(path)
+            result = path.read_text(encoding="utf-8")
+            self.assertIn("<!DOCTYPE qgis>", result)
+            root = ET.fromstring(result)
+            self.assertEqual(root.attrib, {})
+            self.assertIsNone(root.find("./projectMetadata/author"))
+            self.assertIsNone(root.find("./projectMetadata/creation"))
+            self.assertEqual(root.findtext("./projectMetadata/abstract"), "Source attribution")
+
     def test_local_resources_and_refusals(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
