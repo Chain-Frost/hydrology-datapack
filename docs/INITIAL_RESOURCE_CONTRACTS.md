@@ -48,7 +48,8 @@ and separate printed point depth in mm. Samples have dimensionless
 log10(area in km²) coordinates and depths in mm. Preserve the actual
 reviewed 0–3 axis and sample precision; do not regenerate from a polynomial
 or infer a missing source value. The proposed schema requires four combined
-short-duration series and seven longer-duration smooth/rough pairs. The method owner confirmed the exact Figure 4 duration nodes in minutes:
+short-duration series and seven longer-duration smooth/rough pairs. The method
+owner confirmed the exact Figure 4 duration nodes in minutes:
 15, 30, 45, 60 (combined), 90, 120, 150, 180, 240, 300 and 360 (smooth
 and rough). Require the exact keys and non-collapsing ordinary-area axis
 in binary64, matching the Toolkit decoder in PR #37. Bind the held source
@@ -61,14 +62,14 @@ curve key, nonincreasing area axis or unsupported terrain grouping is
 accepted. At least two available areal samples per curve are required.
 The decoder must refuse evaluation at, beyond, or in a bracket touching an
 unavailable endpoint unless a separately reviewed source policy is adopted.
-No extrapolation or smoothing. The method owner has selected linear depth/ordinary-area point join for
+No extrapolation or smoothing. The method owner has selected linear
+depth/ordinary-area point join for
 0–1 km², linear depth against log10-area above 1 km², then per-component
 log-depth versus linear-duration interpolation. The 1 h lower node is
 combined; exact available nodes remain valid and zero-weight terrain
 need not be queried. This is interim implementation agreement, not
 independent scientific acceptance; #20 retains that gate and review of
-rounding. Keep Table 2 printed anchors
-separate rather than overriding Figure 4 values with them.
+rounding. Keep Table 2 printed anchors separate rather than overriding Figure 4 values with them.
 
 Validate authorised local serialization, using the actual source hashes and
 independent review record (not the earlier different workbook hash):
@@ -119,7 +120,8 @@ Proposed IDs for owner discussion only, without a frozen schema:
 `gsdm.monthly-factors` (Figure 7).
 Keep units, printed categories, cumulative/incremental semantics and
 independently reviewed source precision explicit. Figure 6 local metric
-geometry is a distinct spatial resource. Remaining GTSMR and GSAM pre-burst, GSAM depth-area and temporal resources
+geometry is a distinct spatial resource. Remaining GTSMR and GSAM pre-burst,
+GSAM depth-area and temporal resources
 require method-specific duration, region/season, standard-area, storm
 identifier and missing-value contracts; agree with #10/#11/#12 before
 serializing the remaining staged workbooks. Preserve the published
@@ -141,6 +143,30 @@ Do not relabel real data synthetic or populate fictitious review records.
 Test the exact installed wheel, without source files/network, on the existing
 private controls and refusal cases. Retain source identity, data hashes and
 notices. Public distribution requires separate #3 decisions and owner approval.
+
+## Local profile preflight
+
+Once reviewers have agreed the resource catalogue, completed actual source
+records, payload/format checks and rights dispositions, and pinned the
+compatible Toolkit version, construct a staging directory with the existing
+v1 manifest and its reviewed file digests, notices and verification records.
+Run the new preflight before the existing deterministic builder:
+
+```sh
+python -m tools.preparation.check_profile PRIVATE_STAGED_PROFILE
+python -m tools.preparation.build_pack PRIVATE_STAGED_PROFILE NEW_PRIVATE_OUTPUT
+```
+
+The preflight checks exact proposed profile membership and declared resource
+metadata, every manifest file's pinned byte identity, both numerical payload
+validators, and matching GTSMR table kind. It never replaces expected hashes,
+makes rights decisions, reads original source files, builds or installs a
+pack. This is a check of an owner-controlled staging snapshot: keep the
+staging bytes unchanged between review, preflight and build. Raster/vector
+format and scientific verification remain separate; matching hashes alone
+cannot prove those decisions. The existing builder checks file identity again.
+Use a reviewed external index pin for installed replay. If a proposal changes,
+revise the catalogue by review rather than bypassing preflight.
 
 ## Review requested
 
