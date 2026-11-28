@@ -20,11 +20,11 @@ a permission-reference argument is not a legal determination.
 | --- | --- | --- |
 | GSDM June 2003 manual, Fig 4/7, Tables 1/2, Fig 6 | Exact edition/locator, original numerical series preferred, extracted representation separately reviewed | Pending item-specific terms and derivative grant |
 | GSAM Oct 2006 worksheet | Blank template; no embedded DDA data. Use independently authored reporting code | Original/derivative copying not admitted |
-| GSAM October 2006 annual EPW | Local internal preparation under the GSAM notice and BoM default terms. Source bytes match the held GTSMR grid with a separately held WGS84 companion projection of unconfirmed provenance. | Item-specific onward terms and admission pending |
-| GTSMR September 2005 winter EPW, DAF, TAF | Verify each named grid against its own member and investigate the provenance of its separately held projection sidecar. BoM describes their use in the GTSMR procedure. The local non-commercial review relies on that intended use and the default internal-use terms. The package records a separate, non-transferable sponsor licence. | Item-specific onward terms and admission pending |
-| GSAM autumn EPW and GSAM TAF | Native grid datum requires source evidence specific to each grid. | Onward terms and CRS pending |
-| GSAM October 2006 method and transition vectors | Canonical native GDA94 conversion and QGIS 4+ viewing are tracked in Datapack PR #2. | Owner clearance recorded in Toolkit #3. Profile admission and release approval pending. |
-| GSAM October 2006 GSDM duration limits | Canonical native GDA94 Figure 2 lines verified in Datapack PR #2. | Same bounded clearance. Include the GSAM attribution, copyright notice and full disclaimer. |
+| GSAM October 2006 annual EPW | Local internal preparation under the GSAM notice and BoM default terms. Source bytes match the held GTSMR grid. The original datum is not established; the owner adopts EPSG:4283 by assignment only. | Item-specific onward terms and admission pending |
+| GTSMR September 2005 winter EPW, DAF, TAF | Verify each named grid against its own member. Use the owner-adopted EPSG:4283 assignment, not an inferred original datum. BoM describes their use in the GTSMR procedure. The local non-commercial review relies on that intended use and the default internal-use terms. The package records a separate, non-transferable sponsor licence. | Item-specific onward terms and admission pending |
+| GSAM autumn EPW and GSAM TAF | Apply the owner-adopted EPSG:4283 assumption during preparation; numerical qualification remains outstanding. | Onward terms and numerical qualification pending |
+| GSAM October 2006 method and transition vectors | Canonical conversion with adopted GDA94 assignment and QGIS 4+ viewing are tracked in Datapack PR #2. | Owner clearance recorded in Toolkit #3. Profile admission and release approval pending. |
+| GSAM October 2006 GSDM duration limits | Canonical Figure 2 coordinate/attribute parity and adopted GDA94 assignment recorded in Datapack PR #2. | Same bounded clearance. Include the GSAM attribution, copyright notice and full disclaimer. |
 | GTSMR/GSAM numeric and pattern files | Bind actual workbook/sheet/range, units, standard area and storm IDs | Pending item-specific rights |
 | Sorell worked example | Third-party source; private fixtures and discrepancy retained | No public extracted fixture grant established |
 | ARR climate resources | [ARR copyright](https://arr.ga.gov.au/copyright) and [guideline notice](https://www.arr-software.org/arr-web/) provide a CC BY 4.0 candidate for unexcluded GA/ARR material; inspect the actual version/table, attribution and third-party exclusions | Separate item-specific admission; no extension to BoM |
@@ -47,15 +47,14 @@ artifacts for real sources or results.
 
 ```text
 python -m tools.preparation.ascii_grid SOURCE.asc NEW_PRIVATE_DIRECTORY \
-  --source-sha256 EXPECTED_SOURCE_HASH --crs EPSG:4326 \
-  --crs-evidence PRIVATE_COMPANION_PROJECTION_RECORD \
+  --source-sha256 EXPECTED_SOURCE_HASH --crs EPSG:4283 \
+  --crs-evidence OWNER_ADOPTED_CRS_DECISION \
   --rights-evidence PRIVATE_PERMISSION_RECORD --tile-size 256
 ```
 
-The EPSG value above represents the provisional WGS84 assignment in the owner-local
-annual EPW trial, not an established source datum or a default. The original ASCII
-header contains no CRS. A separately held matching ASCII copy and WGS84 sidecar
-support that candidate but do not establish the sidecar's provenance. The supported input is six-field ESRI ASCII Grid with
+The EPSG value above is the owner-adopted GDA94 assignment, not a verified
+historical source datum or automatic converter default. See the
+[owner decision](https://github.com/Chain-Frost/pmp-toolkit/issues/27#issuecomment-7242712454). The supported input is six-field ESRI ASCII Grid with
 explicit finite NoData, positive square-cell spacing and paired lower-left
 corner or centre coordinates. The converter parses values directly to binary64
 rather than using a potentially Float32-default ASCII driver. It writes
@@ -72,7 +71,7 @@ Run the independent GDAL AAIGrid Float64 parser using the explicitly declared
 trial CRS for numerical/registration verification:
 
 ```text
-python -m tools.verification.verify_grid SOURCE.asc PRIVATE_OUTPUT/grid.tif --crs EPSG:4326
+python -m tools.verification.verify_grid SOURCE.asc PRIVATE_OUTPUT/grid.tif --crs EPSG:4283
 ```
 
 The verifier compares every binary64 value and mask byte, checks native
@@ -101,25 +100,26 @@ Keep the 128-pixel build as the private annual candidate for this access
 pattern. The other grid candidates retain their measured conversion
 settings until their own access patterns are reviewed.
 
-## Original raster datum — unresolved qualification gate
+## Adopted CRS — assign only
 
-[Owner clarification and controlling disposition](https://github.com/Chain-Frost/pmp-toolkit/issues/27#issuecomment-7240388555).
+The owner has selected EPSG:4283 (GDA94 geographic) for the original PMP
+shapefiles and ASCII grids. Source-specific datum evidence is inconclusive;
+this is a documented working assumption, not publisher confirmation. No
+coordinate transformation, warp, reprojection or resampling is authorized.
 
-The four completed annual EPW, winter EPW, DAF and TAF conversions preserve
-every parsed Float64 value, NoData mask and numeric grid coordinate. They carry
-EPSG:4326 as a provisional owner-local assignment. Matching the supplied CRS
-tag in a TIFF does not establish the source datum. Keep the existing files,
-hashes and installed replay receipts unchanged; the spatial/mean controls are
-conditional on the assumed CRS. GSAM autumn EPW and GSAM TAF have no confirmed
-datum. The original GSAM shapefile projections establish GDA94 for those
-vectors, not for the raster grids. Do not relabel by analogy.
-
-Before scientific admission or public raster release, establish source-specific
-datum evidence from the original publisher or traceable original metadata.
-If the CRS changes, issue a new versioned preparation/profile with corrected
-metadata and targeted geographic-selection/replay checks. Preserve cell
-registration, values and masks; no resampling or blanket repeat of conversion
-or benchmark tests is requested. The software converter's acceptance is separate.
+The four existing Float64 TIFFs have verified numeric values, mask and
+registration but were tagged EPSG:4326. Keep the earlier files and receipts
+unchanged. On new copies only, use GDAL metadata assignment (for example,
+`gdal_edit.py -a_srs EPSG:4283 COPY.tif` with GDAL PAM disabled), then verify
+the embedded CRS, identical affine transform, dimensions, Float64 values
+and masks against the earlier TIFFs/source. No re-encoding or repeat
+benchmark is required. Generate new output and profile hashes, preserve
+the source identities and record the assumption in the new manifest and
+verification records. Replay the affected installed spatial controls.
+Existing EPSG:4283 GeoPackages need no coordinate changes. Prepare the
+remaining seasonal GSAM grids under the same assumption without claiming
+their numerical qualification. Existing rights, scientific residual and
+release review gates remain; datum research does not block development.
 
 ## Native vectors (#25)
 
@@ -127,15 +127,15 @@ The separate [Datapack PR #2](https://github.com/Chain-Frost/pmp-datapack/pull/2
 implements the optional QGIS viewer and documents the proposed canonical
 GeoPackage. The [local audit disposition](https://github.com/Chain-Frost/pmp-toolkit/issues/25#issuecomment-7239060355)
 identifies the GSAM October 2006 native method-zone and GSDM duration-limit layers,
-both GDA94 (EPSG:4283). Retain the original blank label, transition overlaps and
+both carrying the adopted GDA94 (EPSG:4283) assignment. Retain the original blank label, transition overlaps and
 multipart duration linework. Do not duplicate this GIS utility or reconstruct
 these maps. The owner has recorded clearance for the two prepared layers.
 The official versioned profile and release approval are separate steps.
 
-First establish exact archive member identity and projection, field encodings,
+First establish exact archive member identity and record the owner-adopted CRS, field encodings,
 feature counts, geometries, overlaps and source terms. Use GDAL ogr2ogr locally
 to copy to a new GeoPackage with explicitly selected layer, **without** -t_srs,
--simplify, -makevalid or inferred CRS. Do not split overlapping polygons or
+-simplify, -makevalid. Assign EPSG:4283 only where a CRS is missing or the existing assignment is to be corrected; do not transform coordinates. Do not split overlapping polygons or
 turn duration limit lines into zones by guessing topology. Record command,
 version, source component hashes and GeoPackage SHA-256. Independent Fiona/GDAL
 and Shapely comparison must check all features, field values (including nulls,
