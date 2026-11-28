@@ -6,9 +6,10 @@ import re
 import stat
 from collections.abc import Mapping
 from pathlib import Path
-from typing import IO, Literal, TypedDict, cast
+from typing import IO, Literal, NotRequired, TypedDict, cast
 
 from jsonschema import Draft202012Validator, ValidationError, validate
+from packaging.version import InvalidVersion, Version
 
 SCHEMAS = Path(__file__).resolve().parents[1] / "schemas"
 # Leave headroom below the hosted limit and Python's ZIP64 threshold.
@@ -69,8 +70,8 @@ class Resource(TypedDict):
     schema: str
     path: str
     format: str
-    layer: str
-    crs: str
+    layer: NotRequired[str]
+    crs: NotRequired[str]
     source_ids: list[str]
     conversion: Conversion
     rights: Decision
@@ -196,6 +197,13 @@ def parse_manifest(data: bytes) -> Manifest:
     used_sources: set[str] = set()
     distribution = manifest["distribution"]
     synthetic = distribution == "synthetic"
+    for toolkit_version in manifest["toolkit_versions"]:
+        try:
+            canonical = str(Version(toolkit_version))
+        except InvalidVersion as exc:
+            raise PackError(f"Invalid Toolkit version: {toolkit_version}") from exc
+        if canonical != toolkit_version:
+            raise PackError(f"Toolkit version is not canonical: {toolkit_version}")
     if synthetic != (re.fullmatch(r"\d+\.\d+\.\d+-synthetic\.[1-9][0-9]*", manifest["pack_version"]) is not None):
         raise PackError("Synthetic packs must have a version ending in -synthetic.N")
     if not synthetic and BOOTSTRAP_TOOLKIT_VERSION in manifest["toolkit_versions"]:

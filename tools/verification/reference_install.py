@@ -27,9 +27,10 @@ from tools.contract import (
 )
 
 _END_OF_CENTRAL_DIRECTORY = struct.Struct("<4s4H2LH")
+_LOCAL_HEADER = struct.Struct("<4s5H3I2H")
 
 
-def _check_zip_size(stream: BinaryIO, size: int) -> None:
+def _check_zip_size(stream: BinaryIO, size: int) -> int:
     eocd = _END_OF_CENTRAL_DIRECTORY
     if size < eocd.size:
         raise PackError("Truncated ZIP")
@@ -48,9 +49,10 @@ def _check_zip_size(stream: BinaryIO, size: int) -> None:
         or comment_bytes
     ):
         raise PackError("ZIP directory exceeds limits or uses an unsupported layout")
+    return offset
 
 
-def _validate_member(info: ZipInfo, expected_bytes: int) -> None:
+def _validate_member(stream: BinaryIO, boundary: int, info: ZipInfo, expected_bytes: int) -> None:
     mode = info.external_attr >> 16
     if (
         info.filename != info.orig_filename
@@ -58,12 +60,34 @@ def _validate_member(info: ZipInfo, expected_bytes: int) -> None:
         or stat.S_IFMT(mode) != stat.S_IFREG
         or info.external_attr & stat.FILE_ATTRIBUTE_REPARSE_POINT
         or info.comment
+        or info.extra
         or info.flag_bits != 0
         or info.compress_type != ZIP_STORED
         or info.file_size != expected_bytes
         or info.compress_size != expected_bytes
     ):
         raise PackError(f"Unsupported ZIP member or unexpected size: {info.filename}")
+    name = info.filename.encode("ascii")
+    offset = info.header_offset
+    if offset < 0 or offset + _LOCAL_HEADER.size + len(name) + expected_bytes > boundary:
+        raise PackError(f"ZIP member is outside the file data: {info.filename}")
+    stream.seek(offset)
+    signature, version, flags, method, _, _, crc, compressed, size, name_length, extra_length = _LOCAL_HEADER.unpack(
+        stream.read(_LOCAL_HEADER.size)
+    )
+    if (
+        signature != b"PK\x03\x04"
+        or version != info.extract_version
+        or flags != info.flag_bits
+        or method != info.compress_type
+        or crc != info.CRC
+        or compressed != info.compress_size
+        or size != expected_bytes
+        or extra_length
+        or name_length != len(name)
+        or stream.read(name_length) != name
+    ):
+        raise PackError(f"ZIP local header disagrees with the directory: {info.filename}")
 
 
 def _manifest(data: bytes, index: Index, toolkit_version: str) -> Manifest:
@@ -105,7 +129,9 @@ def verify_installed(directory: Path, index: Index, toolkit_version: str) -> Man
     return manifest
 
 
-def _extract(archive: ZipFile, temporary: Path, index: Index, toolkit_version: str) -> None:
+def _extract(
+    archive: ZipFile, stream: BinaryIO, boundary: int, temporary: Path, index: Index, toolkit_version: str
+) -> None:
     members = archive.infolist()
     by_name = {info.filename: info for info in members}
     if len(by_name) != len(members) or MANIFEST_NAME not in by_name:
@@ -113,13 +139,13 @@ def _extract(archive: ZipFile, temporary: Path, index: Index, toolkit_version: s
     manifest_info = by_name[MANIFEST_NAME]
     if manifest_info.file_size > MAX_MANIFEST:
         raise PackError("ZIP manifest exceeds the metadata limit")
-    _validate_member(manifest_info, manifest_info.file_size)
+    _validate_member(stream, boundary, manifest_info, manifest_info.file_size)
     data = archive.read(manifest_info)
     manifest = _manifest(data, index, toolkit_version)
     if by_name.keys() != {MANIFEST_NAME, *manifest["files"]}:
         raise PackError("ZIP contains missing or unexpected members")
     for filename, digest in manifest["files"].items():
-        _validate_member(by_name[filename], digest["bytes"])
+        _validate_member(stream, boundary, by_name[filename], digest["bytes"])
     (temporary / MANIFEST_NAME).write_bytes(data)
     for filename, digest in manifest["files"].items():
         destination = temporary / filename
@@ -138,7 +164,7 @@ def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_versi
 
     with archive_path.open("rb") as stream:
         verify_stream(stream, asset)
-        _check_zip_size(stream, asset["bytes"])
+        boundary = _check_zip_size(stream, asset["bytes"])
         data_root.mkdir(parents=True, exist_ok=True)
         require_regular(data_root, directory=True)
         version_root = data_root / index["pack_version"]
@@ -149,7 +175,7 @@ def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_versi
             unpacked = Path(staging) / "pack"
             unpacked.mkdir()
             with ZipFile(stream) as archive:
-                _extract(archive, unpacked, index, toolkit_version)
+                _extract(archive, stream, boundary, unpacked, index, toolkit_version)
             (unpacked / INSTALL_RECEIPT).write_bytes(json_bytes(index))
 
             if destination.exists() or destination.is_symlink():

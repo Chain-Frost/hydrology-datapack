@@ -101,6 +101,24 @@ def test_unsupported_schema_rejected(tmp_path: Path) -> None:
         parse_manifest(manifest)
 
 
+def test_manifest_validates_exact_version_and_hash_strings(tmp_path: Path) -> None:
+    stage_synthetic(tmp_path, VERSION)
+    manifest = json.loads((tmp_path / "manifest.json").read_bytes())
+    manifest["toolkit_versions"] = ["1.0.0+downstream.1"]
+    assert parse_manifest(json_bytes(manifest))["toolkit_versions"] == ["1.0.0+downstream.1"]
+    manifest["toolkit_versions"] = ["1..0"]
+    with pytest.raises(PackError, match="Invalid Toolkit version"):
+        parse_manifest(json_bytes(manifest))
+    manifest["toolkit_versions"] = [TOOLKIT_VERSION]
+    manifest["profile"] += "\n"
+    with pytest.raises(PackError, match="profile"):
+        parse_manifest(json_bytes(manifest))
+    manifest["profile"] = "core"
+    manifest["sources"]["synthetic.samples"]["sha256"] += "\n"
+    with pytest.raises(PackError, match="sha256"):
+        parse_manifest(json_bytes(manifest))
+
+
 def test_profile_named_with_underscore_round_trips(tmp_path: Path) -> None:
     staged = tmp_path / "staged"
     stage_synthetic(staged, VERSION)
@@ -175,6 +193,7 @@ def _rewrite_zip(archive: Path, transform: Callable[[ZipInfo, bytes], tuple[ZipI
         ("symlink", "Unsupported ZIP member"),
         ("member_comment", "Unsupported ZIP member"),
         ("archive_comment", "unsupported layout"),
+        ("local_header", "ZIP local header disagrees"),
         ("altered_payload", "does not match the manifest"),
         ("manifest_hash", "Manifest size or hash is invalid"),
     ],
@@ -204,6 +223,12 @@ def test_rejects_invalid_members_and_cleans_staging(
     if fault == "archive_comment":
         with ZipFile(archive, "a") as bundle:
             bundle.comment = b"unrecognised metadata"
+    if fault == "local_header":
+        with ZipFile(archive) as bundle:
+            offset = bundle.getinfo("resources/signal.json").header_offset
+        with archive.open("r+b") as raw:
+            raw.seek(offset + 8)
+            raw.write(b"\x08\x00")
     index["asset"] = {"name": archive.name, **file_digest(archive)}
     if fault == "manifest_hash":
         index["manifest_sha256"] = hashlib.sha256(b"another manifest").hexdigest()
