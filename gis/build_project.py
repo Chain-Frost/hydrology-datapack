@@ -1,6 +1,6 @@
 """Generate a portable, optional QGIS viewer from prepared local GIS resources.
 
-Run with a QGIS 3.40+ Python environment. This is not a Toolkit runtime dependency.
+Run with a QGIS 4+ Python environment. The viewer is optional.
 The viewer directory must be separate from an immutable installed data profile.
 """
 
