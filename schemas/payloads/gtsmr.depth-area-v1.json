@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed GTSMR depth-area table v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "table_kind",
+    "interpolation",
+    "policy_evidence",
+    "curves"
+  ],
+  "properties": {
+    "table_kind": {
+      "enum": [
+        "coastal-annual",
+        "inland-annual",
+        "swwa-winter"
+      ]
+    },
+    "interpolation": {
+      "enum": [
+        "exact-only",
+        "linear-area",
+        "log-area"
+      ]
+    },
+    "policy_evidence": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "curves": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/curve"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "table_kind": {
+        "const": "coastal-annual"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "curves": {
+        "minItems": 6,
+        "maxItems": 6
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "curves": {
+        "minItems": 5,
+        "maxItems": 5
+      }
+    }
+  },
+  "$defs": {
+    "curve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duration_s",
+        "samples"
+      ],
+      "properties": {
+        "duration_s": {
+          "type": "integer",
+          "enum": [
+            86400,
+            129600,
+            172800,
+            259200,
+            345600,
+            432000
+          ]
+        },
+        "samples": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/sample"
+          }
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "area_km2",
+        "depth_mm",
+        "missing_reason"
+      ],
+      "properties": {
+        "area_km2": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 150000
+        },
+        "depth_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "missing_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        }
+      },
+      "if": {
+        "properties": {
+          "depth_mm": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "missing_reason": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "missing_reason": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}

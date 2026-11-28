@@ -1,0 +1,111 @@
+{
+  "status": "proposal-not-admission",
+  "resources": [
+    {
+      "id": "bom.epw.annual",
+      "schema": "bom.native-grid-v1",
+      "profile": "spatial",
+      "path": "resources/annual_epw.tif",
+      "format": "geotiff",
+      "crs": "EPSG:4283",
+      "units": "mm",
+      "source": "GSAM October 2006 annual EPW (held matching GTSMR member)",
+      "status": "verified-local-encoding-adopted-crs-assumption"
+    },
+    {
+      "id": "bom.gtsmr.epw.winter",
+      "schema": "bom.native-grid-v1",
+      "profile": "spatial",
+      "path": "resources/winter_epw.tif",
+      "format": "geotiff",
+      "crs": "EPSG:4283",
+      "units": "mm",
+      "source": "GTSMR September 2005 winter EPW",
+      "status": "verified-local-encoding-adopted-crs-assumption"
+    },
+    {
+      "id": "bom.gtsmr.daf",
+      "schema": "bom.native-grid-v1",
+      "profile": "spatial",
+      "path": "resources/daf.tif",
+      "format": "geotiff",
+      "crs": "EPSG:4283",
+      "units": "dimensionless",
+      "source": "GTSMR September 2005 DAF",
+      "status": "verified-local-encoding-adopted-crs-assumption"
+    },
+    {
+      "id": "bom.gtsmr.taf",
+      "schema": "bom.native-grid-v1",
+      "profile": "spatial",
+      "path": "resources/taf.tif",
+      "format": "geotiff",
+      "crs": "EPSG:4283",
+      "units": "dimensionless",
+      "source": "GTSMR September 2005 TAF",
+      "status": "verified-local-encoding-adopted-crs-assumption"
+    },
+    {
+      "id": "bom.pmp.method-zones",
+      "schema": "bom.pmp.method-zones-v1",
+      "profile": "vectors",
+      "path": "resources/pmp_boundaries.gpkg",
+      "format": "gpkg",
+      "layer": "pmp_zones",
+      "crs": "EPSG:4283",
+      "source": "GSAM October 2006 method/transition polygons",
+      "status": "verified-local-encoding-adopted-crs-assumption"
+    },
+    {
+      "id": "bom.gsdm.duration-limits",
+      "schema": "bom.gsdm.duration-limits-v1",
+      "profile": "vectors",
+      "path": "resources/pmp_boundaries.gpkg",
+      "format": "gpkg",
+      "layer": "gsdm_limits",
+      "crs": "EPSG:4283",
+      "source": "GSAM October 2006 duration-limit lines",
+      "status": "verified-local-encoding-adopted-crs-assumption"
+    },
+    {
+      "id": "gsdm.dda",
+      "schema": "gsdm.dda-v1",
+      "profile": "gsdm",
+      "path": "resources/gsdm_dda.json",
+      "format": "json",
+      "units": "mm",
+      "source": "GSDM June 2003 Figure 4 and printed point depths; independently reviewed local vector extraction",
+      "status": "draft-payload-schema"
+    },
+    {
+      "id": "gtsmr.depth-area.coastal-annual",
+      "schema": "gtsmr.depth-area-v1",
+      "profile": "gtsmr",
+      "path": "resources/gtsmr_coastal_annual.json",
+      "format": "json",
+      "units": "mm",
+      "source": "GTSMR September 2005 depth_area_data/coastal_summer.xls",
+      "status": "draft-payload-schema"
+    },
+    {
+      "id": "gtsmr.depth-area.inland-annual",
+      "schema": "gtsmr.depth-area-v1",
+      "profile": "gtsmr",
+      "path": "resources/gtsmr_inland_annual.json",
+      "format": "json",
+      "units": "mm",
+      "source": "GTSMR September 2005 depth_area_data/inland_summer.xls",
+      "status": "draft-payload-schema"
+    },
+    {
+      "id": "gtsmr.depth-area.swwa-winter",
+      "schema": "gtsmr.depth-area-v1",
+      "profile": "gtsmr",
+      "path": "resources/gtsmr_swwa_winter.json",
+      "format": "json",
+      "units": "mm",
+      "source": "GTSMR September 2005 depth_area_data/swwa_winter.xls",
+      "status": "draft-payload-schema"
+    }
+  ]
+}
