@@ -8,6 +8,7 @@ dev = [
     "ruff>=0.11,<1",
     "types-jsonschema>=4.23,<5",
 ]
+preparation = ["rasterio>=1.4,<2"]
 
 [tool.ruff]
 target-version = "py311"

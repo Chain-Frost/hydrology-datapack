@@ -1,8 +1,8 @@
 # Reference preparation — work package D
 
-This is development-only tooling, stacked on the Datapack foundation PR #1.
-No real source bytes, extracted numeric series or prepared assets are included.
-The local worksheet and archive audit is already complete; reuse the
+This is development-only tooling on the merged Datapack foundation. Store all
+real reference inputs, prepared outputs and detailed evidence in authorised
+private storage. Reuse the completed local worksheet and archive
 [receipt](https://github.com/Chain-Frost/pmp-toolkit/issues/22#issuecomment-7238808916).
 
 ## Rights disposition (28 November 2026)
@@ -20,25 +20,28 @@ a permission-reference argument is not a legal determination.
 | --- | --- | --- |
 | GSDM June 2003 manual, Fig 4/7, Tables 1/2, Fig 6 | Exact edition/locator, original numerical series preferred, extracted representation separately reviewed | Pending item-specific terms and derivative grant |
 | GSAM Oct 2006 worksheet | Blank template; no embedded DDA data. Use independently authored reporting code | Original/derivative copying not admitted |
-| GSAM/GTSMR annual EPW | Identified held members byte-identical; WGS84 companion verified in local receipt; full binary64 conversion and independent checks | Pending both source lineage and rights |
-| Winter EPW, DAF, TAF | Independently bind actual source member, companion projection and precision | Pending; no transfer of annual-grid rights |
-| GSAM/GTSMR native GIS zones | Local audit identifies GSAM October 2006 native method zones, GDA94; preserve overlap and raw attributes | Owner directs prepared-vector redistribution; item-specific rights and notices remain unresolved |
-| GSDM duration limits | Local audit identifies official GSAM October 2006 duration lines, GDA94; no Figure 2 reconstruction needed | Same bounded owner direction; source-specific admission and applicability review pending |
+| GSAM October 2006 annual EPW | Local internal preparation under the GSAM notice and BoM default terms. Source bytes match the held GTSMR grid with a WGS84 companion projection. | Item-specific onward terms and admission pending |
+| GTSMR September 2005 winter EPW, DAF, TAF | Verify each named grid against its own member and held projection. BoM describes their use in the GTSMR procedure. The local non-commercial review relies on that intended use and the default internal-use terms. The package records a separate, non-transferable sponsor licence. | Item-specific onward terms and admission pending |
+| GSAM autumn EPW and GSAM TAF | Native grid datum requires source evidence specific to each grid. | Onward terms and CRS pending |
+| GSAM October 2006 method and transition vectors | Canonical native GDA94 conversion and QGIS 4+ viewing are tracked in Datapack PR #2. | Owner clearance recorded in Toolkit #3. Profile admission and release approval pending. |
+| GSAM October 2006 GSDM duration limits | Canonical native GDA94 Figure 2 lines verified in Datapack PR #2. | Same bounded clearance. Include the GSAM attribution, copyright notice and full disclaimer. |
 | GTSMR/GSAM numeric and pattern files | Bind actual workbook/sheet/range, units, standard area and storm IDs | Pending item-specific rights |
 | Sorell worked example | Third-party source; private fixtures and discrepancy retained | No public extracted fixture grant established |
 | ARR climate resources | [ARR copyright](https://arr.ga.gov.au/copyright) and [guideline notice](https://www.arr-software.org/arr-web/) provide a CC BY 4.0 candidate for unexcluded GA/ARR material; inspect the actual version/table, attribution and third-party exclusions | Separate item-specific admission; no extension to BoM |
 
-Use the acquisition/permissions enquiries already drafted in Toolkit PR #31
-section 9.4. Ask explicitly about local preparation, public prepared JSON/GIS/TIFF
-redistribution, commercial use, attribution and any co-owner permissions. No
-enquiry sent or permission assumed. Preserve actual acquisition terms and
-publisher replies privately; record reviewed public dispositions under Toolkit #3.
+Keep acquisition terms and any publisher correspondence privately. Record
+reviewed dispositions under [Toolkit #3](https://github.com/Chain-Frost/pmp-toolkit/issues/3).
+The [vector clearance](https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7239401245)
+and the [raster packaging direction](https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7239378332)
+are separate decisions. Prepared raster release profiles carry the applicable
+notice and attribution in the same folder as the TIFF resources.
 
 ## First conversion: annual EPW (#27)
 
-Run from a checkout of this branch in a Python environment with rasterio and
-its NumPy dependency installed (not required for normal Datapack contract tests).
-Install the normal dev group for tests. All source/output/receipt paths must be
+Run from a checkout of this branch with `python -m pip install --group preparation`.
+Add `--group dev` for repository checks. The hosted test matrix uses the preparation
+group to exercise the synthetic GDAL checks on Python 3.11 and 3.14.
+All source/output/receipt paths must be
 in authorised private storage outside the public checkout. Do not use CI
 artifacts for real sources or results.
 
@@ -63,16 +66,38 @@ It compares all decoded values bitwise and actual mask bytes against its parser,
 checks metadata, and removes incomplete output on caught failures. This is a
 self-check, not independent verification. No automatic manifest admission.
 
-Independent reviewer: parse the original with a separate implementation (e.g.
-GDAL AAIGRID explicitly configured Float64, with documented precision behavior);
-verify every parsed value and validity cell, independently reconstruct native
-centres and extents, compare representative random windows, both GSAM polygon
-centre sets and means, and explain/bound the published mean residuals without
-tuning. Benchmark 128/256/512/1024 tiles where appropriate: bytes, elapsed
-conversion, peak RAM, cold/warm window reads on Windows/Linux. Retain raw timings
-privately. Existing float32 derivative is comparison-only. Repeat independently
-for winter EPW, DAF and TAF; do not assume shared headers or CRS. Test zero-centre,
-edge, partial-coverage and NoData refusal at the Toolkit provider boundary.
+Run the independent GDAL AAIGrid Float64 parser after confirming the datum
+through original source evidence:
+
+```text
+python -m tools.verification.verify_grid SOURCE.asc PRIVATE_OUTPUT/grid.tif --crs EPSG:4326
+```
+
+The verifier compares every binary64 value and mask byte, checks native
+registration and an evidenced CRS, requires a self-contained TIFF and records
+the input and output hashes. Save its JSON output in private storage. The
+independent reviewer also reconstructs native centres and extents, checks random
+windows and both GSAM polygon centre sets, and records the published mean
+residuals with the geometry, rounding and weighting tests used to assess them.
+Repeat these checks for winter EPW, DAF and TAF using their own evidence.
+
+For storage and read benchmarks, convert each tile size separately with fixed
+GDAL cache settings, sample peak process working set, and record conversion
+time including verification and hashing. Compare the tiled DEFLATE output with
+an uncompressed tiled GeoTIFF at the same tile size and confirm decoded parity.
+Read the same seeded windows and masks on all variants, recording separate
+fresh-handle and repeated same-handle timings. Specify the OS cache conditions
+and platform. Keep raw timings privately. Test zero-centre, edge,
+partial-coverage and NoData refusal at the Toolkit provider boundary.
+
+The Windows annual EPW comparison used 128 seeded 64-by-64 windows, a
+128 MiB GDAL cache and an unflushed OS cache. The 128-pixel DEFLATE build
+was about 6.7% larger than 256 pixels and completed a fresh-handle batch
+in 0.175 s versus 0.462 s. Larger tiles took longer. An uncompressed
+256-pixel copy was about 8.5 times larger than the 128-pixel DEFLATE file.
+Keep the 128-pixel build as the private annual candidate for this access
+pattern. The other grid candidates retain their measured conversion
+settings until their own access patterns are reviewed.
 
 ## Native vectors (#25)
 
@@ -82,8 +107,8 @@ GeoPackage. The [local audit disposition](https://github.com/Chain-Frost/pmp-too
 identifies the GSAM October 2006 native method-zone and GSDM duration-limit layers,
 both GDA94 (EPSG:4283). Retain the original blank label, transition overlaps and
 multipart duration linework. Do not duplicate this GIS utility or reconstruct
-these maps. The owner directs prepared GIS vector redistribution; that is not
-an item-specific rightsholder grant. Keep the existing admission gate.
+these maps. The owner has recorded clearance for the two prepared layers.
+The official versioned profile and release approval are separate steps.
 
 First establish exact archive member identity and projection, field encodings,
 feature counts, geometries, overlaps and source terms. Use GDAL ogr2ogr locally

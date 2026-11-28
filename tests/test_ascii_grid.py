@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from tools.preparation.ascii_grid import prepare_grid, read_header, read_rows, sha256
+from tools.verification.verify_grid import verify_grid
 
 HEADER = "ncols 3\nnrows 2\nxllcorner 100\nyllcorner 10\ncellsize 0.5\nNODATA_value -9999\n"
 ROWS = "1.12345678912345 -9999 0\n2.000000000000001 -0.0 6.5\n"
@@ -112,13 +113,11 @@ def test_multitile_grid_against_gdal_ascii_reader(tmp_path: Path) -> None:
     source = tmp_path / "source.asc"
     with source.open("w", encoding="ascii") as stream:
         stream.write(
-            f"ncols {cols}\nnrows {rows}\nxllcenter 120.125\nyllcenter -20.125\n"
-            "cellsize 0.25\nNODATA_value -9999\n"
+            f"ncols {cols}\nnrows {rows}\nxllcenter 120.125\nyllcenter -20.125\ncellsize 0.25\nNODATA_value -9999\n"
         )
         for row in range(rows):
             values = [
-                "-9999" if (index := row * cols + col) % 17 == 0 else format(index / 7, ".17g")
-                for col in range(cols)
+                "-9999" if (index := row * cols + col) % 17 == 0 else format(index / 7, ".17g") for col in range(cols)
             ]
             stream.write(" ".join(values) + "\n")
     target = prepare_grid(
@@ -139,3 +138,20 @@ def test_multitile_grid_against_gdal_ascii_reader(tmp_path: Path) -> None:
         assert np.array_equal(original.read_masks(1), prepared.read_masks(1))
         window = ((126, 129), (126, 130))
         assert np.array_equal(original.read(1, window=window), prepared.read(1, window=window))
+
+    receipt = verify_grid(source, target, crs="EPSG:4326")
+    assert receipt["positions_compared"] == cols * rows
+    assert receipt["nodata_positions"] == (cols * rows - 1) // 17 + 1
+    assert receipt["prepared_sha256"] == sha256(target)
+    with pytest.raises(ValueError, match="CRS"):
+        verify_grid(source, target, crs="EPSG:4283")
+    with rio.open(target, "r+") as prepared:
+        prepared.write(np.array([[0.0]], dtype="float64"), 1, window=((0, 1), (0, 1)))
+    with pytest.raises(ValueError, match="parsed values"):
+        verify_grid(source, target, crs="EPSG:4326")
+
+    with rio.Env(GDAL_TIFF_INTERNAL_MASK="NO"), rio.open(target, "r+") as prepared:
+        prepared.write_mask(np.full((rows, cols), 255, dtype="uint8"))
+    assert target.with_suffix(".tif.msk").is_file()
+    with pytest.raises(ValueError, match="external files"):
+        verify_grid(source, target, crs="EPSG:4326")
