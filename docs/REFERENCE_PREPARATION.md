@@ -20,8 +20,8 @@ a permission-reference argument is not a legal determination.
 | --- | --- | --- |
 | GSDM June 2003 manual, Fig 4/7, Tables 1/2, Fig 6 | Exact edition/locator, original numerical series preferred, extracted representation separately reviewed | Pending item-specific terms and derivative grant |
 | GSAM Oct 2006 worksheet | Blank template; no embedded DDA data. Use independently authored reporting code | Original/derivative copying not admitted |
-| GSAM October 2006 annual EPW | Local internal preparation under the GSAM notice and BoM default terms. Source bytes match the held GTSMR grid with a WGS84 companion projection. | Item-specific onward terms and admission pending |
-| GTSMR September 2005 winter EPW, DAF, TAF | Verify each named grid against its own member and held projection. BoM describes their use in the GTSMR procedure. The local non-commercial review relies on that intended use and the default internal-use terms. The package records a separate, non-transferable sponsor licence. | Item-specific onward terms and admission pending |
+| GSAM October 2006 annual EPW | Local internal preparation under the GSAM notice and BoM default terms. Source bytes match the held GTSMR grid with a separately held WGS84 companion projection of unconfirmed provenance. | Item-specific onward terms and admission pending |
+| GTSMR September 2005 winter EPW, DAF, TAF | Verify each named grid against its own member and investigate the provenance of its separately held projection sidecar. BoM describes their use in the GTSMR procedure. The local non-commercial review relies on that intended use and the default internal-use terms. The package records a separate, non-transferable sponsor licence. | Item-specific onward terms and admission pending |
 | GSAM autumn EPW and GSAM TAF | Native grid datum requires source evidence specific to each grid. | Onward terms and CRS pending |
 | GSAM October 2006 method and transition vectors | Canonical native GDA94 conversion and QGIS 4+ viewing are tracked in Datapack PR #2. | Owner clearance recorded in Toolkit #3. Profile admission and release approval pending. |
 | GSAM October 2006 GSDM duration limits | Canonical native GDA94 Figure 2 lines verified in Datapack PR #2. | Same bounded clearance. Include the GSAM attribution, copyright notice and full disclaimer. |
@@ -52,8 +52,10 @@ python -m tools.preparation.ascii_grid SOURCE.asc NEW_PRIVATE_DIRECTORY \
   --rights-evidence PRIVATE_PERMISSION_RECORD --tile-size 256
 ```
 
-The EPSG value above is an example appropriate only to the verified WGS84 annual
-source, not a default. The supported input is six-field ESRI ASCII Grid with
+The EPSG value above represents the provisional WGS84 assignment in the owner-local
+annual EPW trial, not an established source datum or a default. The original ASCII
+header contains no CRS. A separately held matching ASCII copy and WGS84 sidecar
+support that candidate but do not establish the sidecar's provenance. The supported input is six-field ESRI ASCII Grid with
 explicit finite NoData, positive square-cell spacing and paired lower-left
 corner or centre coordinates. The converter parses values directly to binary64
 rather than using a potentially Float32-default ASCII driver. It writes
@@ -66,15 +68,15 @@ It compares all decoded values bitwise and actual mask bytes against its parser,
 checks metadata, and removes incomplete output on caught failures. This is a
 self-check, not independent verification. No automatic manifest admission.
 
-Run the independent GDAL AAIGrid Float64 parser after confirming the datum
-through original source evidence:
+Run the independent GDAL AAIGrid Float64 parser using the explicitly declared
+trial CRS for numerical/registration verification:
 
 ```text
 python -m tools.verification.verify_grid SOURCE.asc PRIVATE_OUTPUT/grid.tif --crs EPSG:4326
 ```
 
 The verifier compares every binary64 value and mask byte, checks native
-registration and an evidenced CRS, requires a self-contained TIFF and records
+numeric registration and the declared TIFF CRS tag, requires a self-contained TIFF and records
 the input and output hashes. Save its JSON output in private storage. The
 independent reviewer also reconstructs native centres and extents, checks random
 windows and both GSAM polygon centre sets, and records the published mean
@@ -98,6 +100,26 @@ in 0.175 s versus 0.462 s. Larger tiles took longer. An uncompressed
 Keep the 128-pixel build as the private annual candidate for this access
 pattern. The other grid candidates retain their measured conversion
 settings until their own access patterns are reviewed.
+
+## Original raster datum — unresolved qualification gate
+
+[Owner clarification and controlling disposition](https://github.com/Chain-Frost/pmp-toolkit/issues/27#issuecomment-7240388555).
+
+The four completed annual EPW, winter EPW, DAF and TAF conversions preserve
+every parsed Float64 value, NoData mask and numeric grid coordinate. They carry
+EPSG:4326 as a provisional owner-local assignment. Matching the supplied CRS
+tag in a TIFF does not establish the source datum. Keep the existing files,
+hashes and installed replay receipts unchanged; the spatial/mean controls are
+conditional on the assumed CRS. GSAM autumn EPW and GSAM TAF have no confirmed
+datum. The original GSAM shapefile projections establish GDA94 for those
+vectors, not for the raster grids. Do not relabel by analogy.
+
+Before scientific admission or public raster release, establish source-specific
+datum evidence from the original publisher or traceable original metadata.
+If the CRS changes, issue a new versioned preparation/profile with corrected
+metadata and targeted geographic-selection/replay checks. Preserve cell
+registration, values and masks; no resampling or blanket repeat of conversion
+or benchmark tests is requested. The software converter's acceptance is separate.
 
 ## Native vectors (#25)
 
