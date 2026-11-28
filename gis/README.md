@@ -6,12 +6,12 @@ Part of [Toolkit #25](https://github.com/Chain-Frost/pmp-toolkit/issues/25), alo
 
 The owner-supplied 28 November 2026 local audit identifies the following publisher data:
 
-| Prepared layer | Official source | Native CRS | Features |
+| Prepared layer | Official source | Adopted CRS (assumed) | Features |
 | --- | --- | --- | ---: |
 | `pmp_zones` | GSAM October 2006, `pmp_zones/pmp_zones.shp` | GDA94 (EPSG:4283) | 8 |
 | `gsdm_limits` | GSAM October 2006, `pmp_zones/gsdm_limits.shp` (GIS form of GSDM Figure 2) | GDA94 (EPSG:4283) | 3 |
 
-The method-zone SHP/SHX/DBF match the GTSMR September 2005 copies (`pmp_zones/zones_all`) byte-for-byte; use the GSAM copy for its projection. Preserve both transition features, all overlaps, original polygon/multipart encoding semantics, all `PMP_ZONE` and `Area` values, including the blank label and sentinel, and all three `GSDM_Limit` features. Do not invent labels, dissolve overlaps, fill gaps, simplify, repair or reproject the input geometries. Validate geometry and attribute parity at zero tolerance after normalization of ring/part order and encoding. The blank label must stay blank in the canonical copy, not be replaced with a method or SQL NULL. The two duration boundaries are disjoint multipart lines; the 30°S line is separate. No choice of scientific distance convention or overlap precedence is made by this viewer.
+The method-zone SHP/SHX/DBF match the GTSMR September 2005 copies (`pmp_zones/zones_all`) byte-for-byte; use the GSAM copy as the canonical source, with owner-adopted EPSG:4283 metadata. Preserve both transition features, all overlaps, original polygon/multipart encoding semantics, all `PMP_ZONE` and `Area` values, including the blank label and sentinel, and all three `GSDM_Limit` features. Do not invent labels, dissolve overlaps, fill gaps, simplify, repair or reproject the input geometries. Validate geometry and attribute parity at zero tolerance after normalization of ring/part order and encoding. The blank label must stay blank in the canonical copy, not be replaced with a method or SQL NULL. The two duration boundaries are disjoint multipart lines; the 30°S line is separate. No choice of scientific distance convention or overlap precedence is made by this viewer.
 
 The canonical file is `resources/pmp_boundaries.gpkg`. Assemble it from the two verified conversion files in a private work directory, using a new output file:
 
@@ -21,6 +21,19 @@ ogr2ogr -update -preserve_fid -nln gsdm_limits pmp_boundaries.gpkg VERIFIED_LIMI
 ```
 
 Compare both layers directly with the GSAM sources and the verified conversions before reusing the file. Record source and prepared SHA-256, source notices, format and driver versions, and independent review. Coordinate stable resource IDs and payload schemas with Toolkit #4/#6 and use the Datapack manifest envelope.
+
+## CRS assignment policy
+
+[Owner decision](https://github.com/Chain-Frost/pmp-toolkit/issues/27#issuecomment-7242712454): assign EPSG:4283 to the
+original PMP vector and raster coordinates. This is a documented engineering
+assumption, not confirmed publisher CRS metadata. The earlier report of
+original projection files conflicts with the owner's source inspection.
+Preserve the existing EPSG:4283 GeoPackage, coordinates and attributes; do
+not transform. The four earlier WGS84-tagged TIFFs require metadata-only
+assignment to EPSG:4283 on new versioned copies, with unchanged registration,
+values and masks. Reference those exact prepared files in the release viewer.
+Do not rewrite data inside an admitted profile. Source datum research does not
+block the adopted assumption; preserve scientific and release review gates.
 
 ## Portable companion for each spatial release
 
@@ -62,11 +75,11 @@ From the repository root, generate the companion in a QGIS 4+ Python environment
 python -m gis.build_project PATH_TO_RELEASE_DIRECTORY --zones-file profiles/vectors/resources/pmp_boundaries.gpkg --limits-file profiles/vectors/resources/pmp_boundaries.gpkg --grid profiles/spatial/resources/annual_epw.tif --grid profiles/spatial/resources/winter_epw.tif
 ```
 
-The layer names must match the prepared schema; repeat `--grid` for each qualified published grid, including relevant DAF, TAF and seasonal EPW. Coordinate the actual profile layout with #6/#27/#28. The simpler default `resources/pmp_boundaries.gpkg` layout remains supported for standalone local vector-only preparation. Do not include grids with unresolved datum or numeric-value preservation, resample or re-encode rasters for this viewer, or imply that rendering settings change the numerical data.
+The layer names must match the prepared schema; repeat `--grid` for each qualified published grid, including relevant DAF, TAF and seasonal EPW. Coordinate the actual profile layout with #6/#27/#28. The simpler default `resources/pmp_boundaries.gpkg` layout remains supported for standalone local vector-only preparation. Only include grids prepared under the documented owner-adopted CRS with verified numeric-value preservation; do not resample or re-encode rasters for this viewer, or imply that rendering settings change the numerical data.
 
 The CLI defaults `GDAL_PAM_ENABLED` to `NO` to keep QGIS raster statistics from adding auxiliary files alongside GeoTIFFs. If calling the generator from an existing QGIS process, use a writable staging directory with read-only release inputs or disable GDAL PAM before initializing QGIS.
 
-The generator uses the original GDA94 map CRS, categorized translucent polygon styles, hatched transitions, explicit unlabelled styling and distinct 3-hour, 6-hour and 30°S line styles. Raster layers are initially unchecked so the vectors are visible. QGIS may reproject on the fly for display. The generator checks the saved data sources are relative and local, removes QGIS-generated account metadata and writes all styles inline. Open `pmp-gis.qgs` after extracting the companion and its pinned profiles. The project works offline without plugins or original BoM files.
+The generator uses the adopted GDA94 map CRS, categorized translucent polygon styles, hatched transitions, explicit unlabelled styling and distinct 3-hour, 6-hour and 30°S line styles. Raster layers are initially unchecked so the vectors are visible. QGIS may reproject on the fly for display. The generator checks the saved data sources are relative and local, removes QGIS-generated account metadata and writes all styles inline. Open `pmp-gis.qgs` after extracting the companion and its pinned profiles. The project works offline without plugins or original BoM files.
 
 The owner directs redistribution of the prepared GIS vectors and GeoTIFF release datasets. Record the actual item-specific rights basis, notices and disclaimers under Toolkit #3. This does not establish permission for redistribution of original archives or workbooks; the existing scientific admission and release approval gates still apply.
 
