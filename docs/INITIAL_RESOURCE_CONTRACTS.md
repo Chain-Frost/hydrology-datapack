@@ -90,7 +90,10 @@ Retain the Sorell 45-minute discrepancy and do not tune the source.
 [Toolkit PR #36](https://github.com/Chain-Frost/pmp-toolkit/pull/36) proposes
 three `gtsmr.depth-area.*` resources in profile `gtsmr` sharing
 `gtsmr.depth-area-v1`. This PR now matches its decoder and documents
-source-specific names in the catalogue. The prepared JSON carries
+source-specific names in the catalogue. The September 2005 CD uses
+`coastal_summer.xls` and `inland_summer.xls` for the tables mapped to
+the `coastal-annual` and `inland-annual` resource IDs. Retain the CD
+member names in source records. The prepared JSON carries
 `table_kind`, `interpolation`, `policy_evidence` and ordered curves
 with integer seconds, ordinary area (km²), depth (mm), and explicit
 nullable missing reason. Coastal annual uses six durations (24, 36,

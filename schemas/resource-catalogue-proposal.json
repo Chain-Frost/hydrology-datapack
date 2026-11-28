@@ -84,7 +84,7 @@
       "path": "resources/gtsmr_coastal_annual.json",
       "format": "json",
       "units": "mm",
-      "source": "GTSMR September 2005 coastal_annual.xls",
+      "source": "GTSMR September 2005 depth_area_data/coastal_summer.xls",
       "status": "draft-payload-schema"
     },
     {
@@ -94,7 +94,7 @@
       "path": "resources/gtsmr_inland_annual.json",
       "format": "json",
       "units": "mm",
-      "source": "GTSMR September 2005 inland_annual.xls",
+      "source": "GTSMR September 2005 depth_area_data/inland_summer.xls",
       "status": "draft-payload-schema"
     },
     {
@@ -104,7 +104,7 @@
       "path": "resources/gtsmr_swwa_winter.json",
       "format": "json",
       "units": "mm",
-      "source": "GTSMR September 2005 swwa_winter.xls",
+      "source": "GTSMR September 2005 depth_area_data/swwa_winter.xls",
       "status": "draft-payload-schema"
     }
   ]
