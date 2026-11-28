@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZipInfo
 
 import pytest
 
-from tools.contract import PackError, file_digest, json_bytes, parse_index, read_json
+from tools.contract import PackError, file_digest, json_bytes, parse_index, parse_manifest, read_json
 from tools.preparation.build_pack import build_pack
 from tools.verification.demo_pack import DATASET, TOOLKIT_VERSION, stage_synthetic
 from tools.verification.reference_install import install, verify_installed
@@ -93,6 +93,13 @@ def test_mismatched_profile_pin_rejected(tmp_path: Path, release: tuple[Path, Pa
         install(index_path, other_archive, tmp_path / "data", TOOLKIT_VERSION)
 
 
+def test_unsupported_schema_rejected(tmp_path: Path) -> None:
+    stage_synthetic(tmp_path, VERSION)
+    manifest = (tmp_path / "manifest.json").read_bytes().replace(b'"schema_version": 1', b'"schema_version": 2')
+    with pytest.raises(PackError, match="schema_version"):
+        parse_manifest(manifest)
+
+
 def _rewrite_zip(archive: Path, transform: Callable[[ZipInfo, bytes], tuple[ZipInfo, bytes]]) -> None:
     temporary = archive.with_suffix(".rewrite.zip")
     with ZipFile(archive) as original, ZipFile(temporary, "w") as changed:
@@ -152,6 +159,25 @@ def test_installed_mutation_is_detected_and_never_overwritten(tmp_path: Path, re
     with pytest.raises(PackError, match="does not match the manifest"):
         install(index_path, archive, root, TOOLKIT_VERSION)
     assert resource.read_bytes() == b"{}"
+
+
+def test_repacked_archive_cannot_replace_installed_version(tmp_path: Path, release: tuple[Path, Path]) -> None:
+    archive, index_path = release
+    root = tmp_path / "data"
+    installed = install(index_path, archive, root, TOOLKIT_VERSION)
+    index = load_index(index_path)
+    receipt = (installed / "installed-index.json").read_bytes()
+
+    def change_zip_metadata(member: ZipInfo, data: bytes) -> tuple[ZipInfo, bytes]:
+        member.date_time = (2000, 1, 1, 0, 0, 0)
+        return member, data
+
+    _rewrite_zip(archive, change_zip_metadata)
+    index["asset"] = {"name": archive.name, **file_digest(archive)}
+    index_path.write_bytes(json_bytes(index))
+    with pytest.raises(PackError, match="bound to a different asset"):
+        install(index_path, archive, root, TOOLKIT_VERSION)
+    assert (installed / "installed-index.json").read_bytes() == receipt
 
 
 def test_concurrent_identical_install_deduplicates(tmp_path: Path, release: tuple[Path, Path]) -> None:

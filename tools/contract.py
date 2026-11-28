@@ -135,6 +135,8 @@ def asset_name(version: str, profile: str) -> str:
 
 def parse_index(data: bytes) -> Index:
     index = cast(Index, _validate(data, "index"))
+    if _DEVICE.fullmatch(index["profile"].split(".")[0]):
+        raise PackError("Profile name is reserved on Windows")
     if index["asset"]["name"] != asset_name(index["pack_version"], index["profile"]):
         raise PackError("Asset name does not match the pinned version and profile")
     return index

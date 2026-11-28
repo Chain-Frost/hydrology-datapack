@@ -10,6 +10,17 @@ Store large GeoTIFFs and ready-to-use profile bundles as versioned GitHub Releas
 
 The same canonical bytes can be mirrored into a Toolkit wheel only by a reproducible build pinned to a cleared Datapack version and verified resource hashes. A normal wheel installation and calculations never run source conversion tooling.
 
+## Synthetic size evidence
+
+On Windows with Rasterio 1.5.2 and GDAL 3.12.2, two fictional 2048 × 2048 float64 rasters used 256 × 256 tiles and an identical explicit NoData mask. The smooth raster varied gradually by row and column. The noisy raster used seeded uniform random values. DEFLATE used floating-point predictor 3. Decoded values and masks matched exactly, and 128 seeded 64 × 64 window reads matched both inputs. One observed complete window batch took 0.030–0.031 seconds uncompressed and 0.123–0.161 seconds with DEFLATE, including file open and comparisons.
+
+| Pattern | Uncompressed | DEFLATE |
+| --- | ---: | ---: |
+| Smooth | 33,555,340 bytes | 3,934,803 bytes |
+| Noisy | 33,555,340 bytes | 29,485,920 bytes |
+
+The smooth DEFLATE TIFF also passed local packaging, installation and re-verification as a 3,938,219-byte synthetic spatial profile with a 357-byte detached index. This shows how data regularity affects size. Keep TIFF compression inside the file and store TIFF members in the bundle. Review measured full-resolution output sizes, mask parity and realistic window performance under #27 before freezing the real profiles.
+
 ## Review and release sequence
 
 1. Use a scoped PR and record the preparation commit, source identities and item-specific rights basis. Use the same rules as Toolkit for squash-only PRs to `main`, strict successful Datapack CI checks, linear history and resolved conversations. Use a PR-only owner bypass and record independent exact-head review.

@@ -14,6 +14,6 @@ python -m tools.verification.demo_pack build/synthetic
 python -m pytest
 ```
 
-Set `DATAPACK_TEST_TOOLKIT_WHEEL` to a wheel built from Toolkit foundation `e8215683c94c22ce4f15d1e1051efb626ca854c5` to include the clean-wheel lookup test. CI builds that exact wheel and runs the full suite on Windows and Linux with 3.11 and 3.14. The wheel test installs from the local file without an index or dependencies. Its isolated probe uses the installed Toolkit package for compatibility and standard-library reads of the prepared resource, notice and verification metadata with socket use disabled. Product provider verification will follow in Toolkit #6.
+Set `DATAPACK_TEST_TOOLKIT_WHEEL` to a wheel built from the merged Toolkit foundation `69750af8ea63222e2ebef45cff99c136ea3c4672` to include the clean-wheel lookup test. CI builds that exact wheel and runs the full suite on Windows and Linux with 3.11 and 3.14. The wheel test installs from the local file without an index or dependencies. Its isolated probe uses the installed Toolkit package for compatibility and standard-library reads of the prepared resource, notice and verification metadata with socket use disabled. Product provider verification will follow in Toolkit #6.
 
 Converters belong in `tools/preparation/`. Their permitted synthetic fixtures and independent verification belong in `tests/` and `tools/verification/`. Keep original bytes, restricted outputs and unpublished evidence outside the checkout. Review the source disposition before adding any real prepared asset.
