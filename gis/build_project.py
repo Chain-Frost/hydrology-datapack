@@ -261,6 +261,8 @@ def main() -> None:
     parser.add_argument("--grid", action="append", default=[], help="Relative path to a qualified prepared GeoTIFF")
     args = parser.parse_args()
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    # GDAL raster statistics can otherwise write PAM sidecars beside prepared grids.
+    os.environ.setdefault("GDAL_PAM_ENABLED", "NO")
     from qgis.core import QgsApplication
 
     app = QgsApplication([], False)
