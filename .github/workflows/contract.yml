@@ -1,0 +1,50 @@
+name: Datapack CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Datapack contract (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.14"]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: Chain-Frost/pmp-toolkit
+          ref: 69750af8ea63222e2ebef45cff99c136ea3c4672
+          path: build/toolkit
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade "pip>=25.1"
+      - run: python -m pip install --group dev
+      - run: python -m ruff check tools tests
+      - run: python -m ruff format --check tools tests
+      - run: python -m pyright
+      - run: python -m build --wheel --outdir build/toolkit-wheel build/toolkit
+      - name: Verify synthetic distributions and installed Toolkit wheel
+        run: |
+          set -euo pipefail
+          wheels=(build/toolkit-wheel/*.whl)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" python -m pytest
+      - run: python -m tools.verification.demo_pack build/synthetic-evidence
