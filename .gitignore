@@ -25,3 +25,5 @@ ref/
 *.ovr
 *.gpkg-wal
 *.gpkg-shm
+*.qgs~
+*.qgz~
