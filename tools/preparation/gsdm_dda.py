@@ -11,6 +11,7 @@ from tools.contract import SCHEMAS, PackError, read_json, read_limited
 
 SCHEMA_ID = "gsdm.dda-v1"
 RESOURCE_ID = "gsdm.dda"
+DURATIONS_MIN = (15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360)
 
 
 class Sample(TypedDict):
@@ -70,6 +71,9 @@ def validate_payload(value: object) -> DdaPayload:
             raise PackError("DDA log-area axes must include the declared 1 and 1000 km² limits")
         if any(left >= right for left, right in zip(coordinates, coordinates[1:], strict=False)):
             raise PackError("DDA log-area coordinates must strictly increase")
+        areas = [10**coordinate for coordinate in coordinates]
+        if any(left >= right for left, right in zip(areas, areas[1:], strict=False)):
+            raise PackError("DDA area nodes collapse in binary64")
         available = 0
         for index, sample in enumerate(samples):
             depth = sample["depth_mm"]
@@ -81,10 +85,8 @@ def validate_payload(value: object) -> DdaPayload:
                 available += 1
         if available < 2:
             raise PackError("DDA curve must retain at least two available areal samples")
-    short = {duration for duration in groups if duration <= 60}
-    long = set(groups) - short
-    if len(short) != 4 or len(long) != 7:
-        raise PackError("Expected four short-duration and seven longer-duration curve groups")
+    if set(groups) != set(DURATIONS_MIN):
+        raise PackError("Expected exactly the Figure 4 duration nodes")
     for duration, terrains in groups.items():
         expected = {"combined"} if duration <= 60 else {"smooth", "rough"}
         if terrains != expected:

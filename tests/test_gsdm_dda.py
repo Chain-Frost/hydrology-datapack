@@ -4,13 +4,13 @@ import copy
 
 import pytest
 
-from tools.contract import PackError, read_json
+from tools.contract import PackError, json_bytes, read_json
 from tools.preparation.gsdm_dda import DdaPayload, Terrain, validate_payload
 
 
 def fictional_payload() -> DdaPayload:
     payload: DdaPayload = {"schema": "gsdm.dda-v1", "curves": []}
-    # Only the number of source series and terrain grouping are under contract.
+    # Official duration keys; all numerical depths are invented.
     for duration in (15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360):
         terrains: tuple[Terrain, ...] = ("combined",) if duration <= 60 else ("smooth", "rough")
         for terrain in terrains:
@@ -100,4 +100,26 @@ def test_schema_mismatch_refused() -> None:
     payload = fictional_payload()
     payload["schema"] = "gsdm.dda-v2"
     with pytest.raises(PackError, match="DDA schema"):
+        validate_payload(payload)
+
+
+def test_nonstandard_duration_rejected_even_with_correct_group_count() -> None:
+    payload = fictional_payload()
+    payload["curves"][0]["duration_minutes"] = 20
+    with pytest.raises(PackError, match="DDA schema"):
+        validate_payload(payload)
+
+
+def test_duration_requires_integer_wire_token() -> None:
+    payload = fictional_payload()
+    # JSON Schema treats integral floats as integers; the semantic check must refuse.
+    raw = read_json(json_bytes(payload).replace(b'"duration_minutes": 15,', b'"duration_minutes": 15.0,', 1))
+    with pytest.raises(PackError, match="integer minute token"):
+        validate_payload(raw)
+
+
+def test_collapsed_ordinary_area_axis_refused() -> None:
+    payload = fictional_payload()
+    payload["curves"][0]["samples"][1]["log10_area_km2"] = 1e-20
+    with pytest.raises(PackError, match="collapse"):
         validate_payload(payload)

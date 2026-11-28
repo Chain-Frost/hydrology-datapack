@@ -76,6 +76,36 @@
       "units": "mm",
       "source": "GSDM June 2003 Figure 4 and printed point depths; independently reviewed local vector extraction",
       "status": "draft-payload-schema"
+    },
+    {
+      "id": "gtsmr.depth-area.coastal-annual",
+      "schema": "gtsmr.depth-area-v1",
+      "profile": "gtsmr",
+      "path": "resources/gtsmr_coastal_annual.json",
+      "format": "json",
+      "units": "mm",
+      "source": "GTSMR September 2005 coastal_annual.xls",
+      "status": "draft-payload-schema"
+    },
+    {
+      "id": "gtsmr.depth-area.inland-annual",
+      "schema": "gtsmr.depth-area-v1",
+      "profile": "gtsmr",
+      "path": "resources/gtsmr_inland_annual.json",
+      "format": "json",
+      "units": "mm",
+      "source": "GTSMR September 2005 inland_annual.xls",
+      "status": "draft-payload-schema"
+    },
+    {
+      "id": "gtsmr.depth-area.swwa-winter",
+      "schema": "gtsmr.depth-area-v1",
+      "profile": "gtsmr",
+      "path": "resources/gtsmr_swwa_winter.json",
+      "format": "json",
+      "units": "mm",
+      "source": "GTSMR September 2005 swwa_winter.xls",
+      "status": "draft-payload-schema"
     }
   ]
 }
