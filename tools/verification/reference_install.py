@@ -61,6 +61,7 @@ def _validate_member(stream: BinaryIO, boundary: int, info: ZipInfo, expected_by
         or info.external_attr & stat.FILE_ATTRIBUTE_REPARSE_POINT
         or info.comment
         or info.extra
+        or info.volume
         or info.flag_bits != 0
         or info.compress_type != ZIP_STORED
         or info.file_size != expected_bytes
@@ -72,14 +73,18 @@ def _validate_member(stream: BinaryIO, boundary: int, info: ZipInfo, expected_by
     if offset < 0 or offset + _LOCAL_HEADER.size + len(name) + expected_bytes > boundary:
         raise PackError(f"ZIP member is outside the file data: {info.filename}")
     stream.seek(offset)
-    signature, version, flags, method, _, _, crc, compressed, size, name_length, extra_length = _LOCAL_HEADER.unpack(
-        stream.read(_LOCAL_HEADER.size)
-    )
+    header = _LOCAL_HEADER.unpack(stream.read(_LOCAL_HEADER.size))
+    signature, version, flags, method, time, date, crc, compressed, size, name_length, extra_length = header
+    year, month, day, hour, minute, second = info.date_time
+    directory_time = (hour << 11) | (minute << 5) | (second // 2)
+    directory_date = ((year - 1980) << 9) | (month << 5) | day
     if (
         signature != b"PK\x03\x04"
         or version != info.extract_version
         or flags != info.flag_bits
         or method != info.compress_type
+        or time != directory_time
+        or date != directory_date
         or crc != info.CRC
         or compressed != info.compress_size
         or size != expected_bytes

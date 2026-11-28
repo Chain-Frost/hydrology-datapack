@@ -194,6 +194,7 @@ def _rewrite_zip(archive: Path, transform: Callable[[ZipInfo, bytes], tuple[ZipI
         ("member_comment", "Unsupported ZIP member"),
         ("archive_comment", "unsupported layout"),
         ("local_header", "ZIP local header disagrees"),
+        ("local_timestamp", "ZIP local header disagrees"),
         ("altered_payload", "does not match the manifest"),
         ("manifest_hash", "Manifest size or hash is invalid"),
     ],
@@ -223,12 +224,16 @@ def test_rejects_invalid_members_and_cleans_staging(
     if fault == "archive_comment":
         with ZipFile(archive, "a") as bundle:
             bundle.comment = b"unrecognised metadata"
-    if fault == "local_header":
+    if fault in {"local_header", "local_timestamp"}:
         with ZipFile(archive) as bundle:
             offset = bundle.getinfo("resources/signal.json").header_offset
         with archive.open("r+b") as raw:
-            raw.seek(offset + 8)
-            raw.write(b"\x08\x00")
+            if fault == "local_header":
+                raw.seek(offset + 8)
+                raw.write(b"\x08\x00")
+            else:
+                raw.seek(offset + 10)
+                raw.write(b"\x00\x08")
     index["asset"] = {"name": archive.name, **file_digest(archive)}
     if fault == "manifest_hash":
         index["manifest_sha256"] = hashlib.sha256(b"another manifest").hexdigest()
