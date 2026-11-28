@@ -1,0 +1,81 @@
+{
+  "status": "proposal-not-admission",
+  "resources": [
+    {
+      "id": "bom.epw.annual",
+      "schema": "bom.native-grid-v1",
+      "profile": "spatial",
+      "path": "resources/annual_epw.tif",
+      "format": "geotiff",
+      "crs": "EPSG:4326",
+      "units": "mm",
+      "source": "GSAM October 2006 annual EPW (held matching GTSMR member)",
+      "status": "verified-local-encoding"
+    },
+    {
+      "id": "bom.gtsmr.epw.winter",
+      "schema": "bom.native-grid-v1",
+      "profile": "spatial",
+      "path": "resources/winter_epw.tif",
+      "format": "geotiff",
+      "crs": "EPSG:4326",
+      "units": "mm",
+      "source": "GTSMR September 2005 winter EPW",
+      "status": "verified-local-encoding"
+    },
+    {
+      "id": "bom.gtsmr.daf",
+      "schema": "bom.native-grid-v1",
+      "profile": "spatial",
+      "path": "resources/daf.tif",
+      "format": "geotiff",
+      "crs": "EPSG:4326",
+      "units": "dimensionless",
+      "source": "GTSMR September 2005 DAF",
+      "status": "verified-local-encoding"
+    },
+    {
+      "id": "bom.gtsmr.taf",
+      "schema": "bom.native-grid-v1",
+      "profile": "spatial",
+      "path": "resources/taf.tif",
+      "format": "geotiff",
+      "crs": "EPSG:4326",
+      "units": "dimensionless",
+      "source": "GTSMR September 2005 TAF",
+      "status": "verified-local-encoding"
+    },
+    {
+      "id": "bom.pmp.method-zones",
+      "schema": "bom.pmp.method-zones-v1",
+      "profile": "vectors",
+      "path": "resources/pmp_boundaries.gpkg",
+      "format": "gpkg",
+      "layer": "pmp_zones",
+      "crs": "EPSG:4283",
+      "source": "GSAM October 2006 method/transition polygons",
+      "status": "verified-local-encoding"
+    },
+    {
+      "id": "bom.gsdm.duration-limits",
+      "schema": "bom.gsdm.duration-limits-v1",
+      "profile": "vectors",
+      "path": "resources/pmp_boundaries.gpkg",
+      "format": "gpkg",
+      "layer": "gsdm_limits",
+      "crs": "EPSG:4283",
+      "source": "GSAM October 2006 duration-limit lines",
+      "status": "verified-local-encoding"
+    },
+    {
+      "id": "gsdm.dda",
+      "schema": "gsdm.dda-v1",
+      "profile": "gsdm",
+      "path": "resources/gsdm_dda.json",
+      "format": "json",
+      "units": "mm",
+      "source": "GSDM June 2003 Figure 4 and printed point depths; independently reviewed local vector extraction",
+      "status": "draft-payload-schema"
+    }
+  ]
+}

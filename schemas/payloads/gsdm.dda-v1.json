@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed GSDM depth-duration-area tabulation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "curves"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gsdm.dda-v1"
+    },
+    "curves": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "items": {
+        "$ref": "#/$defs/curve"
+      }
+    }
+  },
+  "$defs": {
+    "curve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "duration_minutes",
+        "terrain",
+        "point_depth_mm",
+        "samples"
+      ],
+      "properties": {
+        "duration_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 360
+        },
+        "terrain": {
+          "enum": [
+            "combined",
+            "smooth",
+            "rough"
+          ]
+        },
+        "point_depth_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "samples": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10001,
+          "items": {
+            "$ref": "#/$defs/sample"
+          }
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "log10_area_km2",
+        "depth_mm"
+      ],
+      "properties": {
+        "log10_area_km2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "depth_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "unavailable_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        }
+      },
+      "if": {
+        "properties": {
+          "depth_mm": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unavailable_reason"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "unavailable_reason"
+          ]
+        }
+      }
+    }
+  }
+}

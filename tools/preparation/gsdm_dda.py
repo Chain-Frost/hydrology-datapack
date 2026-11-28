@@ -1,0 +1,105 @@
+"""Validate the proposed GSDM DDA payload, without calculating PMP or admitting data."""
+
+import argparse
+import math
+from pathlib import Path
+from typing import Literal, NotRequired, TypedDict, cast
+
+from jsonschema import Draft202012Validator, ValidationError, validate
+
+from tools.contract import SCHEMAS, PackError, read_json, read_limited
+
+SCHEMA_ID = "gsdm.dda-v1"
+RESOURCE_ID = "gsdm.dda"
+
+
+class Sample(TypedDict):
+    log10_area_km2: float
+    depth_mm: float | None
+    unavailable_reason: NotRequired[str]
+
+
+Terrain = Literal["combined", "smooth", "rough"]
+
+
+class Curve(TypedDict):
+    duration_minutes: int
+    terrain: Terrain
+    point_depth_mm: float
+    samples: list[Sample]
+
+
+class DdaPayload(TypedDict):
+    schema: str
+    curves: list[Curve]
+
+
+def _finite(number: float) -> None:
+    try:
+        finite = math.isfinite(number)
+    except OverflowError:
+        finite = False
+    if not finite:
+        raise PackError("DDA values must be finite binary64 numbers")
+
+
+def validate_payload(value: object) -> DdaPayload:
+    """Check structure and axis coverage; no interpolation or scientific approval."""
+    schema = cast(dict[str, object], read_json((SCHEMAS / "payloads" / f"{SCHEMA_ID}.json").read_bytes()))
+    try:
+        validate(value, schema, cls=Draft202012Validator)
+    except ValidationError as error:
+        raise PackError(f"DDA schema at {error.json_path}: {error.message}") from error
+    payload = cast(DdaPayload, value)
+    groups: dict[int, set[Terrain]] = {}
+    for curve in payload["curves"]:
+        duration = curve["duration_minutes"]
+        if type(duration) is not int:
+            raise PackError("DDA duration must use an integer minute token")
+        terrain = curve["terrain"]
+        terrains = groups.setdefault(duration, set())
+        if terrain in terrains:
+            raise PackError(f"Duplicate DDA curve: {duration} min, {terrain}")
+        terrains.add(terrain)
+        _finite(curve["point_depth_mm"])
+        samples = curve["samples"]
+        coordinates = [sample["log10_area_km2"] for sample in samples]
+        for coordinate in coordinates:
+            _finite(coordinate)
+        if coordinates[0] != 0 or coordinates[-1] != 3:
+            raise PackError("DDA log-area axes must include the declared 1 and 1000 km² limits")
+        if any(left >= right for left, right in zip(coordinates, coordinates[1:], strict=False)):
+            raise PackError("DDA log-area coordinates must strictly increase")
+        available = 0
+        for index, sample in enumerate(samples):
+            depth = sample["depth_mm"]
+            if depth is None:
+                if index not in (0, len(samples) - 1):
+                    raise PackError("DDA unqualified interior samples are not supported by this proposal")
+            else:
+                _finite(depth)
+                available += 1
+        if available < 2:
+            raise PackError("DDA curve must retain at least two available areal samples")
+    short = {duration for duration in groups if duration <= 60}
+    long = set(groups) - short
+    if len(short) != 4 or len(long) != 7:
+        raise PackError("Expected four short-duration and seven longer-duration curve groups")
+    for duration, terrains in groups.items():
+        expected = {"combined"} if duration <= 60 else {"smooth", "rough"}
+        if terrains != expected:
+            raise PackError(f"Incorrect terrain grouping for {duration} min")
+    return payload
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("payload", type=Path, help="authorised local JSON or invented test data")
+    args = parser.parse_args()
+    path = cast(Path, args.payload)
+    payload = validate_payload(read_json(read_limited(path, 16 * 1024**2)))
+    print(f"Structurally valid: {SCHEMA_ID}, {len(payload['curves'])} curves; not scientific admission")
+
+
+if __name__ == "__main__":
+    main()
