@@ -7,10 +7,10 @@
       "profile": "spatial",
       "path": "resources/annual_epw.tif",
       "format": "geotiff",
-      "crs": "EPSG:4326",
+      "crs": "EPSG:4283",
       "units": "mm",
       "source": "GSAM October 2006 annual EPW (held matching GTSMR member)",
-      "status": "verified-local-encoding-provisional-crs"
+      "status": "verified-local-encoding-adopted-crs-assumption"
     },
     {
       "id": "bom.gtsmr.epw.winter",
@@ -18,10 +18,10 @@
       "profile": "spatial",
       "path": "resources/winter_epw.tif",
       "format": "geotiff",
-      "crs": "EPSG:4326",
+      "crs": "EPSG:4283",
       "units": "mm",
       "source": "GTSMR September 2005 winter EPW",
-      "status": "verified-local-encoding-provisional-crs"
+      "status": "verified-local-encoding-adopted-crs-assumption"
     },
     {
       "id": "bom.gtsmr.daf",
@@ -29,10 +29,10 @@
       "profile": "spatial",
       "path": "resources/daf.tif",
       "format": "geotiff",
-      "crs": "EPSG:4326",
+      "crs": "EPSG:4283",
       "units": "dimensionless",
       "source": "GTSMR September 2005 DAF",
-      "status": "verified-local-encoding-provisional-crs"
+      "status": "verified-local-encoding-adopted-crs-assumption"
     },
     {
       "id": "bom.gtsmr.taf",
@@ -40,10 +40,10 @@
       "profile": "spatial",
       "path": "resources/taf.tif",
       "format": "geotiff",
-      "crs": "EPSG:4326",
+      "crs": "EPSG:4283",
       "units": "dimensionless",
       "source": "GTSMR September 2005 TAF",
-      "status": "verified-local-encoding-provisional-crs"
+      "status": "verified-local-encoding-adopted-crs-assumption"
     },
     {
       "id": "bom.pmp.method-zones",
@@ -54,7 +54,7 @@
       "layer": "pmp_zones",
       "crs": "EPSG:4283",
       "source": "GSAM October 2006 method/transition polygons",
-      "status": "verified-local-encoding"
+      "status": "verified-local-encoding-adopted-crs-assumption"
     },
     {
       "id": "bom.gsdm.duration-limits",
@@ -65,7 +65,7 @@
       "layer": "gsdm_limits",
       "crs": "EPSG:4283",
       "source": "GSAM October 2006 duration-limit lines",
-      "status": "verified-local-encoding"
+      "status": "verified-local-encoding-adopted-crs-assumption"
     },
     {
       "id": "gsdm.dda",

@@ -15,17 +15,17 @@ The shared annual EPW ID is method-independent because the held GSAM and
 GTSMR native annual bytes match. Winter EPW, DAF and TAF remain GTSMR-specific
 IDs. Do not use them as substitutes for the unresolved GSAM autumn EPW or GSAM
 TAF candidates. The GSDM engine applies its moisture divisor, not the provider.
-The four raster candidates carry **provisionally assigned EPSG:4326**; the
-original ASCII headers have no CRS, and the separately held WGS84 projection
-sidecars have unconfirmed provenance. Numerical encoding and native numeric
-registration are verified, not the original geographic datum. GSAM vectors
-have original EPSG:4283 projection evidence. Neither vector CRS nor the TIFF
-tags establish the raster CRS. The `spatial` catalogue entries describe the
-existing owner-local trial only; preflight and installed replay under the
-assumed CRS are not scientific admission. See the [controlling correction](https://github.com/Chain-Frost/pmp-toolkit/issues/27#issuecomment-7240388555).
-Public spatial-profile release requires source-specific raster datum evidence
-and review. If the datum changes, revise the catalogue and issue a new
-versioned profile; no silent relabelling, reprojection, resampling or fallback. The proposed native grid
+The owner adopts **EPSG:4283 (GDA94 geographic)** for all original PMP
+shapefiles and ASCII adjustment grids as an explicit working assumption,
+not a verified publisher datum. Assign metadata only, with unchanged
+numeric coordinates, geotransform, raster values and masks. Existing
+EPSG:4283 vector files need no conversion. The four earlier EPSG:4326
+TIFFs retain their numerical verification but require metadata assignment
+on new copies and new versioned manifest, resource and index hashes.
+Prior installed-profile replay is conditional on its earlier label.
+Preserve the earlier evidence and repeat only affected spatial replay.
+No datum transformation, raster warp or resampling of source data.
+See the [owner decision](https://github.com/Chain-Frost/pmp-toolkit/issues/27#issuecomment-7242712454). The proposed native grid
 schema requires a verified single-band north-up Float64 TIFF, original
 registration and actual mask. Use the v1 manifest for source/rights/CRS/units,
 notice links, versions, exact file hashes and verification records. No
@@ -148,7 +148,7 @@ accepted v1 envelope. Proposed next compatibility candidate:
 provider/decoder commit and pinned by exact version, commit and wheel SHA-256.
 Do not bump a concurrent Toolkit branch or weaken the version gate from this
 PR. Use an independently reviewed detached-index SHA-256, explicit root and
-single version selection. Start with the provisional-CRS raster and verified vector profiles
+single version selection. Start with the adopted GDA94-assumption raster and vector profiles
 before the first method-specific numerical payload; use `authorised-local`
 distribution and source-specific rights/verification entries where permitted.
 Do not relabel real data synthetic or populate fictitious review records.
@@ -176,8 +176,8 @@ makes rights decisions, reads original source files, builds or installs a
 pack. This is a check of an owner-controlled staging snapshot: keep the
 staging bytes unchanged between review, preflight and build. Raster/vector
 format and scientific verification remain separate; matching hashes alone
-cannot prove those decisions. The current raster CRS is a trial assignment,
-and passing preflight is not evidence of source datum or public admission. The existing builder checks file identity again.
+cannot prove those decisions. The adopted CRS is an explicit engineering assumption;
+passing preflight is not evidence of the historical source datum or public admission. The existing builder checks file identity again.
 Use a reviewed external index pin for installed replay. If a proposal changes,
 revise the catalogue by review rather than bypassing preflight.
 
