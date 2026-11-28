@@ -15,41 +15,57 @@ The method-zone SHP/SHX/DBF match the GTSMR September 2005 copies (`pmp_zones/zo
 
 No native layer bytes are included in this tooling PR. Reuse the locally verified conversion evidence. Do not digitise these maps again. Coordinate stable resource IDs and payload schemas with Toolkit #4/#6 and use the Datapack manifest envelope. The canonical proposed compact file is `resources/pmp_boundaries.gpkg`, with both layer names above. Record source and prepared SHA-256, source notice, format/driver versions and independent review. A multi-layer GeoPackage must preserve the parity of both locally verified conversions.
 
-## Portable companion
+## Portable companion for each spatial release
 
-The current v1 pack contract requires exactly its declared scientific resources, source notices and verification records. It does not admit QGS files as scientific resources. Do not change that contract or write inside an installed immutable profile just to add a viewer. Instead, prepare a separate version-pinned GIS viewer companion from **byte-identical copies** of canonical prepared resources:
+The owner has confirmed that the national EPW and other adjustment datasets will be distributed as prepared GeoTIFFs in versioned Datapack releases (Toolkit #27/#28). The QGIS project must load **the same canonical GeoPackage and every admitted, published relevant GeoTIFF**. Do not generate second display-only rasters or require a second download of the scientific datasets.
+
+The v1 pack contract requires exactly its declared scientific resources, source notices and verification records. It does not admit QGS files as scientific resources. Provide a small, separately versioned QGIS companion asset, proposed as `pmp-datapack-VERSION-qgis.zip`, containing the actual generated `pmp-gis.qgs`, viewing instructions, checksum receipt and applicable project/source attribution. Do not modify the installer contract or an immutable installed profile to add the viewer.
+
+Extract the QGIS companion at a common release directory and unpack each required, verified data profile under `profiles/PROFILE/`. The following names are illustrative: use the actual released profile names, manifest resource paths and exact version, not an independently maintained naming scheme.
 
 ```text
-pmp-datapack-VERSION-gis-viewer/
+pmp-datapack-VERSION/
   pmp-gis.qgs
-  resources/
-    pmp_boundaries.gpkg
-  THIRD_PARTY_NOTICES.md
-  notices/
-    ...
-  verification/
-    ...
   README.md
   viewer-checksums.json
+  profiles/
+    vectors/
+      manifest.json
+      resources/
+        pmp_boundaries.gpkg
+      THIRD_PARTY_NOTICES.md
+      notices/
+      verification/
+    spatial/
+      manifest.json
+      resources/
+        annual_epw.tif
+        winter_epw.tif
+        ...
+      THIRD_PARTY_NOTICES.md
+      notices/
+      verification/
 ```
 
-Copy applicable notices and rights-cleared verification metadata. Record pack version/profile, exact resource IDs, canonical file hashes, QGIS version and all viewer file sizes/hashes in the companion receipt; independently pin the companion ZIP digest in the release acceptance record. Include only approved assets in any public release. The owner has directed redistribution of the prepared GIS vectors. Record that scope and the actual item-specific rights basis, notices and disclaimers under Toolkit #3; this direction does not establish a grant for source archives, workbooks, or all national rasters. Public release still requires the existing admission and owner release gates.
+The profile directories above contain the canonical release ZIP contents, not extra copies distributed in the QGIS companion. Use exactly the published data assets and their pinned indices. The companion receipt identifies the pack version, required profiles, profile asset/index/manifest digests, exact resource IDs, canonical relative paths and SHA-256 values, QGIS version and companion file hashes (excluding the receipt itself); independently pin the companion ZIP digest in the release acceptance record. Verify all referenced resources before opening. Preserve all applicable notices in each profile. A vector-only local viewer remains possible, but the release companion should load all relevant qualified grids published for that version. Unqualified or unadmitted grids are omitted and explicitly listed as unavailable.
 
-From the repository root, in a QGIS 3.40+ Python environment (e.g. the QGIS/OSGeo4W shell, not the ordinary Toolkit virtual environment):
+From the repository root, in a QGIS 3.40+ Python environment (e.g. the QGIS/OSGeo4W shell, not the ordinary Toolkit virtual environment), generate the companion using the actual qualified release layout. Illustrative invocation:
 
 ```sh
-python -m gis.build_project PATH_TO_VIEWER_DIRECTORY
+python -m gis.build_project PATH_TO_RELEASE_DIRECTORY --zones-file profiles/vectors/resources/pmp_boundaries.gpkg --limits-file profiles/vectors/resources/pmp_boundaries.gpkg --grid profiles/spatial/resources/annual_epw.tif --grid profiles/spatial/resources/winter_epw.tif
 ```
 
-If the two canonical layers are stored in separate files, pass `--zones-file resources/pmp_zones.gpkg --limits-file resources/gsdm_limits.gpkg`. Layer names still must match the prepared schema. Add already qualified GeoTIFFs explicitly with repeated `--grid resources/NAME.tif` options when a local viewer includes them. The first public viewer need not duplicate large national raster assets; build a local extended viewer or separately version a justified raster companion later. Never include grids with unresolved datum or numeric-value preservation.
+The layer names must match the prepared schema; repeat `--grid` for each qualified published grid, including relevant DAF, TAF and seasonal EPW. Coordinate the actual profile layout with #6/#27/#28. The simpler default `resources/pmp_boundaries.gpkg` layout remains supported for standalone local vector-only preparation. Do not include grids with unresolved datum or numeric-value preservation, resample or re-encode rasters for this viewer, or imply that rendering settings change the numerical data.
 
-The generator uses the original GDA94 map CRS, categorized translucent polygon styles, hatched transitions, explicit unlabelled styling and distinct 3-hour, 6-hour and 30°S line styles. Optional grids load unchecked to avoid obscuring the vectors. It refuses external input references and checks the saved XML references are relative and local. QGIS styling is for display only, not scientific classification or duration interpolation. Users open `pmp-gis.qgs` after extracting the whole companion folder; no plugin, internet connection or original BoM file is required.
+The generator uses the original GDA94 map CRS, categorized translucent polygon styles, hatched transitions, explicit unlabelled styling and distinct 3-hour, 6-hour and 30°S line styles. Raster layers are loaded but initially unchecked to avoid obscuring the vectors. QGIS may reproject on the fly for display only. The generator refuses external input references and checks the saved XML references are relative and local. Users open `pmp-gis.qgs` after extracting the companion and its pinned profiles in the specified layout; no plugin, internet connection or original BoM file is required.
+
+The owner directs redistribution of the prepared GIS vectors and GeoTIFF release datasets. Record the actual item-specific rights basis, notices and disclaimers under Toolkit #3. This does not establish permission for redistribution of original archives or workbooks; the existing scientific admission and release approval gates still apply.
 
 ## Acceptance before publication
 
 - Run `python -m unittest discover -s gis -p "test_*.py"` for portable path and project-source checks.
-- With real QGIS, generate the project from admitted prepared assets and reopen it. Confirm both layers are valid, the exact counts/fields/CRS above, all categories and overlaps visible, the missing category identified, and initial extent suitable for Australia. Check each optional raster's valid provider, evidenced CRS, units and display range. Test a moved copy in a directory containing spaces, with no access to original preparation paths or network. Inspect the QGS for private local paths and personal metadata. Preserve source-layer bytes before and after generating/opening the project.
-- Independently review the conversion and compare the viewer copy hashes to the admitted pack manifest. Test that the normal Toolkit install/verification still passes unchanged. Capture versioned hashes, QGIS versions and screenshots for public-safe evidence. No generated GIS assets or release until rights and scientific admission are recorded.
+- With real QGIS, generate the project from admitted prepared assets and reopen it. Confirm both layers are valid, the exact counts/fields/CRS above, all categories and overlaps visible, the missing category identified, and initial extent suitable for Australia. Check each released relevant raster is loaded exactly once with a valid provider, evidenced CRS, units and display range. Compare the complete viewer layer inventory against the admitted release manifests. Test a moved copy in a directory containing spaces, with no access to original preparation paths or network. Inspect the QGS for private local paths and personal metadata. Preserve source-layer bytes before and after generating/opening the project.
+- Independently review the conversion and compare all viewer-referenced data hashes to the admitted pack manifests; verify the companion includes no duplicate scientific data. Test that the normal Toolkit install/verification still passes unchanged. Capture versioned hashes, QGIS versions and screenshots for public-safe evidence. No generated GIS assets or release until rights and scientific admission are recorded.
 - Store the original source drop outside version control; `ref/` is ignored as a safeguard. Keep unadmitted viewer builds under ignored `work/` or outside the checkout.
 
 [BoM GSAM information](https://www.bom.gov.au/water/designRainfalls/pmp/gsam_cd.shtml) · [GTSMR errata](https://www.bom.gov.au/water/designRainfalls/pmp/gtsmr_cd.shtml) · [GSDM manual](https://www.bom.gov.au/water/designRainfalls/document/GSDM.pdf) · [BoM copyright](https://www.bom.gov.au/copyright)
