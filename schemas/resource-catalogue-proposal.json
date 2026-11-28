@@ -10,7 +10,7 @@
       "crs": "EPSG:4326",
       "units": "mm",
       "source": "GSAM October 2006 annual EPW (held matching GTSMR member)",
-      "status": "verified-local-encoding"
+      "status": "verified-local-encoding-provisional-crs"
     },
     {
       "id": "bom.gtsmr.epw.winter",
@@ -21,7 +21,7 @@
       "crs": "EPSG:4326",
       "units": "mm",
       "source": "GTSMR September 2005 winter EPW",
-      "status": "verified-local-encoding"
+      "status": "verified-local-encoding-provisional-crs"
     },
     {
       "id": "bom.gtsmr.daf",
@@ -32,7 +32,7 @@
       "crs": "EPSG:4326",
       "units": "dimensionless",
       "source": "GTSMR September 2005 DAF",
-      "status": "verified-local-encoding"
+      "status": "verified-local-encoding-provisional-crs"
     },
     {
       "id": "bom.gtsmr.taf",
@@ -43,7 +43,7 @@
       "crs": "EPSG:4326",
       "units": "dimensionless",
       "source": "GTSMR September 2005 TAF",
-      "status": "verified-local-encoding"
+      "status": "verified-local-encoding-provisional-crs"
     },
     {
       "id": "bom.pmp.method-zones",
