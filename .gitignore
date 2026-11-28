@@ -10,6 +10,7 @@ private/
 originals/
 reference/
 references/
+ref/
 *.zip
 *.7z
 *.asc
@@ -24,3 +25,5 @@ references/
 *.ovr
 *.gpkg-wal
 *.gpkg-shm
+*.qgs~
+*.qgz~
