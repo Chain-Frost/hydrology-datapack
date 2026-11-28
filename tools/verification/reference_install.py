@@ -57,6 +57,7 @@ def _validate_member(info: ZipInfo, expected_bytes: int) -> None:
         or info.is_dir()
         or stat.S_IFMT(mode) != stat.S_IFREG
         or info.external_attr & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        or info.comment
         or info.flag_bits != 0
         or info.compress_type != ZIP_STORED
         or info.file_size != expected_bytes

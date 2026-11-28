@@ -19,6 +19,7 @@ MAX_MEMBERS = 1024
 NOTICE_INDEX = "THIRD_PARTY_NOTICES.md"
 MANIFEST_NAME = "manifest.json"
 INSTALL_RECEIPT = "installed-index.json"
+BOOTSTRAP_TOOLKIT_VERSION = "0.0.0.dev0"
 _COMPONENT = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*")
 _DEVICE = re.compile(r"CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]", re.IGNORECASE)
 
@@ -133,10 +134,22 @@ def asset_name(version: str, profile: str) -> str:
     return f"pmp-datapack-{version}-{profile}.zip"
 
 
+def _check_profile(profile: str) -> None:
+    if _DEVICE.fullmatch(profile.split(".")[0]):
+        raise PackError("Profile name is reserved on Windows")
+
+
+def _check_integer(value: int, context: str) -> None:
+    # JSON Schema considers 1.0 an integer. The wire format uses integer tokens.
+    if type(value) is not int:
+        raise PackError(f"Expected a JSON integer for {context}")
+
+
 def parse_index(data: bytes) -> Index:
     index = cast(Index, _validate(data, "index"))
-    if _DEVICE.fullmatch(index["profile"].split(".")[0]):
-        raise PackError("Profile name is reserved on Windows")
+    _check_profile(index["profile"])
+    _check_integer(index["schema_version"], "schema version")
+    _check_integer(index["asset"]["bytes"], "archive byte count")
     if index["asset"]["name"] != asset_name(index["pack_version"], index["profile"]):
         raise PackError("Asset name does not match the pinned version and profile")
     return index
@@ -162,7 +175,11 @@ def check_paths(files: Mapping[str, Digest]) -> None:
 
 def parse_manifest(data: bytes) -> Manifest:
     manifest = cast(Manifest, _validate(data, "manifest"))
+    _check_profile(manifest["profile"])
+    _check_integer(manifest["schema_version"], "schema version")
     files = manifest["files"]
+    for filename, digest in files.items():
+        _check_integer(digest["bytes"], f"byte count for {filename}")
     if any(name.split("/", 1)[0].casefold() in {MANIFEST_NAME, INSTALL_RECEIPT} for name in files):
         raise PackError("Pack metadata paths are reserved")
     if sum(file["bytes"] for file in files.values()) > MAX_ASSET:
@@ -181,6 +198,8 @@ def parse_manifest(data: bytes) -> Manifest:
     synthetic = distribution == "synthetic"
     if synthetic != (re.fullmatch(r"\d+\.\d+\.\d+-synthetic\.[1-9][0-9]*", manifest["pack_version"]) is not None):
         raise PackError("Synthetic packs must have a version ending in -synthetic.N")
+    if not synthetic and BOOTSTRAP_TOOLKIT_VERSION in manifest["toolkit_versions"]:
+        raise PackError("The foundation Toolkit version is reserved for synthetic packs")
     rights_status = "public-admitted" if distribution == "public" else distribution
     for resource in manifest["resources"]:
         resource_id = resource["id"]

@@ -36,7 +36,7 @@
       "properties": {
         "name": {
           "type": "string",
-          "pattern": "^pmp-datapack-[a-z0-9.-]+\\.zip$"
+          "pattern": "^pmp-datapack-[a-z0-9._-]+\\.zip$"
         },
         "bytes": {
           "type": "integer",

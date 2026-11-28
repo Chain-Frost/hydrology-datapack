@@ -1,6 +1,7 @@
 """Exercise deterministic packaging and the offline install contract with invented data."""
 
 import hashlib
+import json
 import os
 import shutil
 import stat
@@ -100,6 +101,64 @@ def test_unsupported_schema_rejected(tmp_path: Path) -> None:
         parse_manifest(manifest)
 
 
+def test_profile_named_with_underscore_round_trips(tmp_path: Path) -> None:
+    staged = tmp_path / "staged"
+    stage_synthetic(staged, VERSION)
+    manifest = staged / "manifest.json"
+    manifest.write_bytes(manifest.read_bytes().replace(b'"profile": "core"', b'"profile": "spatial_east"'))
+    archive, index_path = build_pack(staged, tmp_path / "release")
+    assert install(index_path, archive, tmp_path / "data", TOOLKIT_VERSION).name == "spatial_east"
+
+
+def test_bad_profile_rejects_build_before_creating_output(tmp_path: Path) -> None:
+    staged = tmp_path / "staged"
+    stage_synthetic(staged, VERSION)
+    manifest = staged / "manifest.json"
+    manifest.write_bytes(manifest.read_bytes().replace(b'"profile": "core"', b'"profile": "con"'))
+    output = tmp_path / "release"
+    with pytest.raises(PackError, match="reserved on Windows"):
+        build_pack(staged, output)
+    assert not output.exists()
+
+
+def test_metadata_rejects_decimal_byte_counts(tmp_path: Path, release: tuple[Path, Path]) -> None:
+    _, index = release
+    envelope = json.loads(index.read_bytes())
+    envelope["asset"]["bytes"] = float(envelope["asset"]["bytes"])
+    with pytest.raises(PackError, match="Expected a JSON integer for archive byte count"):
+        parse_index(json_bytes(envelope))
+
+    staged = tmp_path / "staged"
+    stage_synthetic(staged, VERSION)
+    body = json.loads((staged / "manifest.json").read_bytes())
+    body["files"]["resources/signal.json"]["bytes"] = float(body["files"]["resources/signal.json"]["bytes"])
+    with pytest.raises(PackError, match="Expected a JSON integer for byte count"):
+        parse_manifest(json_bytes(body))
+
+
+def test_public_compatibility_and_independent_identities(tmp_path: Path) -> None:
+    stage_synthetic(tmp_path, VERSION)
+    manifest = json.loads((tmp_path / "manifest.json").read_bytes())
+    manifest.update(pack_version="1.0.0", distribution="public")
+    resource = manifest["resources"][0]
+    resource["conversion"]["method"] = "transcription"
+    resource["rights"]["status"] = "public-admitted"
+    resource["verification"]["status"] = "independently-verified"
+
+    with pytest.raises(PackError, match="reserved for synthetic"):
+        parse_manifest(json_bytes(manifest))
+    manifest["toolkit_versions"] = ["1.0.0"]
+    for record, field in (("conversion", "operator"), ("verification", "reviewer"), ("rights", "reviewer")):
+        original = resource[record][field]
+        resource[record][field] = " \t "
+        with pytest.raises(PackError, match=field):
+            parse_manifest(json_bytes(manifest))
+        resource[record][field] = original
+    resource["verification"]["reviewer"] = resource["conversion"]["operator"].upper()
+    with pytest.raises(PackError, match="Independent verification"):
+        parse_manifest(json_bytes(manifest))
+
+
 def _rewrite_zip(archive: Path, transform: Callable[[ZipInfo, bytes], tuple[ZipInfo, bytes]]) -> None:
     temporary = archive.with_suffix(".rewrite.zip")
     with ZipFile(archive) as original, ZipFile(temporary, "w") as changed:
@@ -114,6 +173,8 @@ def _rewrite_zip(archive: Path, transform: Callable[[ZipInfo, bytes], tuple[ZipI
     [
         ("unexpected_path", "unexpected members"),
         ("symlink", "Unsupported ZIP member"),
+        ("member_comment", "Unsupported ZIP member"),
+        ("archive_comment", "unsupported layout"),
         ("altered_payload", "does not match the manifest"),
         ("manifest_hash", "Manifest size or hash is invalid"),
     ],
@@ -133,11 +194,16 @@ def test_rejects_invalid_members_and_cleans_staging(
                 member.filename = "../outside.json"
             elif fault == "symlink":
                 member.external_attr = (stat.S_IFLNK | 0o777) << 16
+            elif fault == "member_comment":
+                member.comment = b"unrecognised metadata"
             elif fault == "altered_payload":
                 data = bytes([data[0] ^ 1]) + data[1:]
         return member, data
 
     _rewrite_zip(archive, corrupt)
+    if fault == "archive_comment":
+        with ZipFile(archive, "a") as bundle:
+            bundle.comment = b"unrecognised metadata"
     index["asset"] = {"name": archive.name, **file_digest(archive)}
     if fault == "manifest_hash":
         index["manifest_sha256"] = hashlib.sha256(b"another manifest").hexdigest()

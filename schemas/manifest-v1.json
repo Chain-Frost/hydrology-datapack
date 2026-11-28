@@ -103,22 +103,26 @@
           "publisher": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "rightsholder": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "title": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "edition": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "official_url": {
             "type": "string",
@@ -128,12 +132,14 @@
           "acquisition_id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "original_name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "sha256": {
             "type": "string",
@@ -203,7 +209,8 @@
           "layer": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "source_ids": {
             "type": "array",
@@ -219,7 +226,8 @@
           "locator": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "conversion": {
             "type": "object",
@@ -243,49 +251,58 @@
               "tool": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 4096
+                "maxLength": 4096,
+                "pattern": "\\S"
               },
               "version": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 4096
+                "maxLength": 4096,
+                "pattern": "\\S"
               },
               "operator": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 4096
+                "maxLength": 4096,
+                "pattern": "\\S"
               }
             }
           },
           "units": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "crs": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "precision": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "uncertainty": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "coverage": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "interpolation": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 4096
+            "maxLength": 4096,
+            "pattern": "\\S"
           },
           "rights": {
             "type": "object",
@@ -307,12 +324,14 @@
               "basis": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 4096
+                "maxLength": 4096,
+                "pattern": "\\S"
               },
               "reviewer": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 4096
+                "maxLength": 4096,
+                "pattern": "\\S"
               },
               "date": {
                 "type": "string",
@@ -341,7 +360,8 @@
               "reviewer": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 4096
+                "maxLength": 4096,
+                "pattern": "\\S"
               },
               "evidence": {
                 "type": "string",
@@ -355,12 +375,14 @@
               "tolerance": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 4096
+                "maxLength": 4096,
+                "pattern": "\\S"
               },
               "known_limitations": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 4096
+                "maxLength": 4096,
+                "pattern": "\\S"
               }
             }
           }

@@ -5,11 +5,11 @@ import csv
 import shutil
 from pathlib import Path
 
-from tools.contract import NOTICE_INDEX, file_digest, json_bytes
+from tools.contract import BOOTSTRAP_TOOLKIT_VERSION, NOTICE_INDEX, file_digest, json_bytes
 from tools.preparation.build_pack import build_pack
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
-TOOLKIT_VERSION = "0.0.0.dev0"
+TOOLKIT_VERSION = BOOTSTRAP_TOOLKIT_VERSION
 DATASET = "synthetic.signal"
 
 

@@ -15,6 +15,7 @@ from tools.contract import (
     asset_name,
     file_digest,
     json_bytes,
+    parse_index,
     parse_manifest,
     read_limited,
     require_regular,
@@ -66,7 +67,9 @@ def build_pack(staged: Path, output: Path) -> tuple[Path, Path]:
             "asset": {"name": name, **file_digest(bundle)},
             "manifest_sha256": hashlib.sha256(manifest_data).hexdigest(),
         }
-        (result / index_name).write_bytes(json_bytes(index))
+        index_data = json_bytes(index)
+        parse_index(index_data)
+        (result / index_name).write_bytes(index_data)
         result.rename(output)
     return output / name, output / index_name
 
