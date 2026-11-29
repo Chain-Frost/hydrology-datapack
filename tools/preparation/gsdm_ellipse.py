@@ -183,13 +183,13 @@ def prepare(value: object) -> tuple[dict[str, object], dict[str, object]]:
         "anchor_evidence": _text(fields["anchor_evidence"]),
         "contours": contours,
     }
-    receipt = {
+    summary: dict[str, object] = {
         "algorithm": ALGORITHM,
         "status": "candidate; verify nesting, fit and projection convergence in Toolkit before admission",
         "contours": evidence,
         "numpy_version": np.__version__,
     }
-    return payload, receipt
+    return payload, summary
 
 
 def main() -> None:
