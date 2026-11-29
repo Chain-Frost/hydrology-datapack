@@ -33,9 +33,12 @@ def _object(value: object, keys: set[str]) -> dict[str, object]:
 
 
 def _array(value: object, minimum: int, maximum: int) -> list[object]:
-    if not isinstance(value, list) or not minimum <= len(value) <= maximum:
+    if not isinstance(value, list):
         raise PackError("Invalid trace array length")
-    return cast(list[object], value)
+    items = cast(list[object], value)
+    if not minimum <= len(items) <= maximum:
+        raise PackError("Invalid trace array length")
+    return items
 
 
 def _number(value: object) -> float:
@@ -62,10 +65,10 @@ def _point(value: object) -> tuple[float, float]:
 
 
 def _radial_residuals(coordinates: NDArray[np.float64], axes: NDArray[np.float64]) -> tuple[float, float]:
-    radius = np.linalg.norm(coordinates / axes, axis=1)
+    radius: NDArray[np.float64] = np.linalg.norm(coordinates / axes, axis=1)
     if np.any(radius <= 0) or not np.all(np.isfinite(radius)):
         raise PackError("Invalid radial fit residual")
-    residual = np.linalg.norm(coordinates * (1 - 1 / radius[:, None]), axis=1)
+    residual: NDArray[np.float64] = np.linalg.norm(coordinates * (1 - 1 / radius[:, None]), axis=1)
     return float(np.sqrt(np.mean(residual**2))), float(np.max(residual))
 
 
@@ -138,7 +141,7 @@ def fit_contour(row: object) -> tuple[FittedContour, dict[str, object]]:
         "fitted_semi_minor_m": _number(minor),
         "major_axis_deg": _number(angle),
     }
-    receipt = {
+    receipt: dict[str, object] = {
         "ellipse_id": identifier,
         "point_count": len(values),
         "aspect_ratio": major / minor,
