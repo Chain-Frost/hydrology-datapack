@@ -24,7 +24,9 @@ def trace(
     for index in range(160):
         t = 0.03 + (2 * math.pi - 0.06) * (index / 159) ** 1.5
         u, v = a * math.cos(t), b * math.sin(t)
-        coordinates.append([x + u * math.cos(theta) - v * math.sin(theta), y + u * math.sin(theta) + v * math.cos(theta)])
+        coordinates.append(
+            [x + u * math.cos(theta) - v * math.sin(theta), y + u * math.sin(theta) + v * math.cos(theta)]
+        )
     coordinates.append(coordinates[0])
     return {"ellipse_id": name, "nominal_area_km2": nominal, "coordinates": coordinates}
 

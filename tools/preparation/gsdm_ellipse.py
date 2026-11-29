@@ -61,9 +61,7 @@ def _point(value: object) -> tuple[float, float]:
     return _number(x), _number(y)
 
 
-def _radial_residuals(
-    coordinates: NDArray[np.float64], axes: NDArray[np.float64]
-) -> tuple[float, float]:
+def _radial_residuals(coordinates: NDArray[np.float64], axes: NDArray[np.float64]) -> tuple[float, float]:
     radius = np.linalg.norm(coordinates / axes, axis=1)
     if np.any(radius <= 0) or not np.all(np.isfinite(radius)):
         raise PackError("Invalid radial fit residual")
@@ -71,9 +69,7 @@ def _radial_residuals(
     return float(np.sqrt(np.mean(residual**2))), float(np.max(residual))
 
 
-def fit_contour(
-    row: object,
-) -> tuple[FittedContour, dict[str, object]]:
+def fit_contour(row: object) -> tuple[FittedContour, dict[str, object]]:
     """Fit independent axes/centre; ignore the artificial closing chord's weight."""
     fields = _object(row, {"ellipse_id", "nominal_area_km2", "coordinates"})
     identifier = _text(fields["ellipse_id"])
