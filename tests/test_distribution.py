@@ -10,9 +10,11 @@ import venv
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import cast
 from zipfile import ZipFile, ZipInfo
 
 import pytest
+from packaging.utils import parse_wheel_filename
 
 from tools.contract import PackError, file_digest, json_bytes, parse_index, parse_manifest, read_json
 from tools.preparation.build_pack import build_pack
@@ -296,23 +298,82 @@ def test_concurrent_identical_install_deduplicates(tmp_path: Path, release: tupl
     assert not list(root.rglob(".staging-*"))
 
 
-def test_clean_toolkit_wheel_offline_lookup(tmp_path: Path, release: tuple[Path, Path]) -> None:
+def test_clean_toolkit_wheel_offline_lookup(tmp_path: Path) -> None:
     wheel_arg = os.environ.get("DATAPACK_TEST_TOOLKIT_WHEEL")
     if wheel_arg is None:
-        pytest.skip("Set DATAPACK_TEST_TOOLKIT_WHEEL to the pinned foundation wheel")
+        pytest.skip("Set DATAPACK_TEST_TOOLKIT_WHEEL to a current compatible Toolkit wheel")
+    wheelhouse_arg = os.environ.get("DATAPACK_TEST_TOOLKIT_WHEELHOUSE")
+    if wheelhouse_arg is None:
+        pytest.fail("Set DATAPACK_TEST_TOOLKIT_WHEELHOUSE to the prepared local dependency wheels")
     wheel = Path(wheel_arg).resolve(strict=True)
-    archive, index_path = release
-    installed = install(index_path, archive, tmp_path / "data", TOOLKIT_VERSION)
-    archive.unlink()
-    index_path.unlink()
+    wheelhouse = Path(wheelhouse_arg).resolve(strict=True)
+    distribution, wheel_version, _, _ = parse_wheel_filename(wheel.name)
+    assert distribution == "pmp-toolkit"
+    staged = tmp_path / "current-wheel-staged"
+    wheel_pack_version = "0.1.0-synthetic.3"
+    stage_synthetic(staged, wheel_pack_version)
+    manifest_path = staged / "manifest.json"
+    manifest = parse_manifest(manifest_path.read_bytes())
+    manifest["toolkit_versions"] = [str(wheel_version)]
+    manifest_path.write_bytes(json_bytes(manifest))
+    archive, index_path = build_pack(staged, tmp_path / "current-wheel-release")
+    shutil.rmtree(staged)
     environment = tmp_path / "venv"
     venv.create(environment, with_pip=True)
     python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     subprocess.run(
-        [python, "-I", "-m", "pip", "--isolated", "install", "--no-index", "--no-deps", wheel],
+        [
+            python,
+            "-I",
+            "-m",
+            "pip",
+            "--isolated",
+            "install",
+            "--no-index",
+            "--only-binary=:all:",
+            "--find-links",
+            wheelhouse,
+            wheel,
+        ],
         cwd=tmp_path,
         check=True,
     )
+    request = tmp_path / "probe-request.json"
+    request.write_bytes(
+        json_bytes(
+            {
+                "data_root": str(tmp_path / "data"),
+                "allow_synthetic": True,
+                "profiles": [
+                    {
+                        "archive": str(archive),
+                        "index": str(index_path),
+                        "index_sha256": file_digest(index_path)["sha256"],
+                    }
+                ],
+            }
+        )
+    )
     probe = Path(__file__).resolve().parents[1] / "tools" / "verification" / "wheel_probe.py"
-    result = subprocess.check_output([python, "-I", probe, installed], cwd=tmp_path)
-    assert read_json(result) == {"pack_version": VERSION, "resource": VALUES}
+    result = cast(dict[str, object], read_json(subprocess.check_output([python, "-I", probe, request], cwd=tmp_path)))
+    assert result["toolkit_version"] == str(wheel_version)
+    assert result["synthetic_signal"] == VALUES
+    assert result["profiles"] == [
+        {
+            "pack_version": wheel_pack_version,
+            "profile": "core",
+            "manifest_sha256": load_index(index_path)["manifest_sha256"],
+            "resource_ids": [DATASET],
+            "resources": [
+                {
+                    "id": DATASET,
+                    "version": "1.0.0",
+                    "schema": "synthetic.signal-v1",
+                    "path": "resources/signal.json",
+                    "sha256": manifest["files"]["resources/signal.json"]["sha256"],
+                    "source_ids": ["synthetic.samples"],
+                    "json_verified": True,
+                }
+            ],
+        }
+    ]

@@ -5,9 +5,9 @@ Every runtime resource links one or more stable source IDs to local notices and 
 | Source family | Proposed preparation | Public disposition |
 | --- | --- | --- |
 | Fictional signal fixture | Four invented sample pairs, deterministic CSV-to-JSON preparation | Synthetic test use under the accompanying permission |
-| BoM Generalised Short-Duration Method | Numeric tables, curves and spatial templates | Pending #3. Review source and prepared representation separately. |
-| BoM Generalised Tropical Storm Method and grids | Numerical data, zone vectors and native-cell adjustment grids | Pending #3. Resolve product and sponsoring-agency terms. |
-| BoM Generalised Southeast Australia Method | Later method-specific resources | Pending #3. Include applicable third-party rights. |
+| BoM Generalised Short-Duration Method | Numeric tables, curves and spatial templates | Owner cleared the discussed prepared resources in #3; retain actual source terms and per-resource admission/verification evidence. |
+| BoM Generalised Tropical Storm Method and grids | Numerical data, zone vectors and native-cell adjustment grids | Owner cleared the discussed prepared resources in #3; retain actual product and sponsoring-agency terms and verification evidence. |
+| BoM Generalised Southeast Australia Method | Later method-specific resources | Separately qualify any additional resources; include applicable third-party rights. |
 
 ## Preparing an admission record
 
@@ -87,13 +87,28 @@ document). Bind the file bytes in the manifest. A section has this format
 - Preserved: Source row order and all values.
 ```
 
-Each required field is a single nonblank line. Use exactly one heading
-per resource and one instance of each field. The parser recognises ATX closing
-hashes, indentation, tabs, setext transformation headings and ordinary list
-markers when checking uniqueness; use plain field labels (no emphasis).
-Repeated headings or fields in alternate syntax are rejected. Detailed methods, numerical
-comparisons, tolerances, checksums, plots, and explanations may follow in
-the same verification document. Value treatment must be one of
+Each required field is a single nonblank line. Use exactly one level-two
+ATX heading per resource and one instance of each field. The parser accepts
+zero to three leading spaces, horizontal whitespace after heading/list
+markers, optional closing heading hashes, and the unordered-list markers
+`-`, `+` and `*`. These forms are normalised only for interpretation and
+duplicate detection; the original evidence bytes and their bound hash are
+never rewritten. Duplicate records or fields are refused even when their
+values agree or their Markdown forms differ.
+
+Put detailed methods, numerical comparisons, tolerances, checksums, plots,
+and explanations under a separate level-one or level-two heading in the
+same verification document. Within a transformation record, unknown fields,
+continuation text, nested headings, ordered/quoted lists, emphasis around
+field names and other unsupported syntax are refused, rather than silently
+discarded. A transformation heading inside a code example or written as a
+Setext/quoted heading is also refused. Do not include template records in
+the bound evidence document. Use plain-text section headings: inline Markdown,
+HTML tags and character entities in other headings are refused because they
+can disguise another transformation record. The five reserved field labels
+must occur inside a transformation record, not in a later narrative section.
+Multiple real resource records may share one
+document, with each record independently complete. Value treatment must be one of
 `unchanged`, `changed`, `reconstructed`, `mixed`, or
 `not-applicable`. Explain the classification, including any limits of
 available original data. Use `unchanged` only with evidence of numerical

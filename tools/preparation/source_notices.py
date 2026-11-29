@@ -48,20 +48,94 @@ _TRANSFORMATION_FIELDS = (
     "Preserved",
 )
 _VALUE_TREATMENTS = ("unchanged", "changed", "reconstructed", "mixed", "not-applicable")
+_ATX_HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]+(.*)|$)")
+_CLOSING_HEADING = re.compile(r"[ \t]+#+[ \t]*$")
+_TRANSFORMATION_HEADING = re.compile(r"Transformation:[ \t]+([a-zA-Z0-9][a-zA-Z0-9_.-]*)")
+_TRANSFORMATION_MARKER = re.compile(r"\bTransformation[ \t`*_\\]*:", re.IGNORECASE)
+_INLINE_HEADING = re.compile(r"[`*_<>\[\]\\]|&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);")
+_FIELD = re.compile(r" {0,3}[-+*][ \t]+([^:]+):(.*)")
+_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 
 
-def _heading(lines: list[str], index: int) -> tuple[int, str] | None:
-    text = lines[index].strip()
-    match = re.fullmatch(r"(#{1,6})[ \t]+(.+)", text)
-    if match is not None:
-        return len(match[1]), re.sub(r"[ \t]+#+$", "", match[2]).strip()
-    # Recognise setext variants of a transformation heading too, so they
-    # cannot hide a second record from the uniqueness check.
-    if text.startswith("Transformation:") and index + 1 < len(lines):
-        underline = lines[index + 1].strip()
-        if re.fullmatch(r"=+|-+", underline):
-            return (1 if underline.startswith("=") else 2), text
-    return None
+def _transformation_records(lines: list[str]) -> dict[str, dict[str, str]]:
+    """Parse a deliberately bounded Markdown record grammar without changing bytes.
+
+    Normalise ATX closing markers and ordinary unordered-list syntax before
+    checking uniqueness. Inside a record, do not silently skip unsupported
+    Markdown, continuation lines or unknown fields: they could contradict the
+    machine-readable summary. Put narrative evidence under a separate heading.
+    """
+    records: dict[str, dict[str, str]] = {}
+    current: str | None = None
+    fence: str | None = None
+    for number, line in enumerate(lines, start=1):
+        marker = _TRANSFORMATION_MARKER.search(line)
+        fence_match = _FENCE.fullmatch(line)
+        if fence is not None:
+            if marker:
+                raise PackError(f"Transformation record inside a code fence at line {number}")
+            if (
+                fence_match
+                and fence_match[1][0] == fence[0]
+                and len(fence_match[1]) >= len(fence)
+                and not fence_match[2].strip()
+            ):
+                fence = None
+            continue
+        if fence_match:
+            if current is not None or marker:
+                raise PackError(f"Unsupported transformation record syntax at line {number}")
+            fence = fence_match[1]
+            continue
+
+        heading = _ATX_HEADING.fullmatch(line)
+        if heading:
+            title = _CLOSING_HEADING.sub("", heading[2] or "").strip(" \t")
+            if marker:
+                record = _TRANSFORMATION_HEADING.fullmatch(title)
+                if len(heading[1]) != 2 or record is None:
+                    raise PackError(f"Malformed transformation heading at line {number}")
+                record_id: str = record.group(1)
+                if record_id in records:
+                    raise PackError(f"Expected exactly one transformation record: {record_id}")
+                records[record_id] = {}
+                current = record_id
+            elif _INLINE_HEADING.search(title):
+                # Inline Markdown/HTML can spell the reserved title differently
+                # while rendering identically. Never use it to end a record.
+                raise PackError(f"Unsupported inline syntax in transformation evidence heading at line {number}")
+            elif len(heading[1]) <= 2:
+                current = None
+            elif current is not None:
+                raise PackError(f"Unsupported heading inside transformation record: {current}")
+            continue
+        if marker:
+            raise PackError(f"Malformed transformation heading at line {number}")
+        if not line.strip():
+            continue
+
+        field = _FIELD.fullmatch(line)
+        if current is None:
+            if field is not None and field[1].strip(" \t") in _TRANSFORMATION_FIELDS:
+                raise PackError(f"Transformation field outside a record at line {number}")
+            continue
+        if field is None:
+            raise PackError(f"Unsupported transformation field syntax at line {number}: {current}")
+        name, value = field[1].strip(" \t"), field[2].strip()
+        if name not in _TRANSFORMATION_FIELDS:
+            raise PackError(f"Unknown transformation field {name}: {current}")
+        fields = records[current]
+        if not value or name in fields:
+            raise PackError(f"Missing or duplicate transformation field {name}: {current}")
+        fields[name] = value
+
+    for identifier, fields in records.items():
+        missing = set(_TRANSFORMATION_FIELDS) - fields.keys()
+        if missing:
+            raise PackError(f"Missing transformation fields {', '.join(sorted(missing))}: {identifier}")
+        if fields["Value treatment"] not in _VALUE_TREATMENTS:
+            raise PackError(f"Unknown value treatment: {identifier}")
+    return records
 
 
 def _transformation(staged: Path, manifest: Manifest, resource: Resource) -> dict[str, str]:
@@ -72,35 +146,10 @@ def _transformation(staged: Path, manifest: Manifest, resource: Resource) -> dic
         lines = data.decode("utf-8-sig").splitlines()
     except UnicodeDecodeError as error:
         raise PackError(f"Transformation record must be UTF-8: {identifier}") from error
-    title = f"Transformation: {identifier}"
-    headings = [(i, _heading(lines, i)) for i in range(len(lines))]
-    starts = [(i, item[0]) for i, item in headings if item is not None and item[1] == title]
-    if len(starts) != 1 or starts[0][1] != 2:
-        raise PackError(f"Expected exactly one transformation record (level 2): {identifier}")
-    start = starts[0][0]
-    fields: dict[str, str] = {}
-    for i, heading in headings[start + 1 :]:
-        if heading is not None and heading[0] <= 2:
-            break
-        match = re.fullmatch(r"(?:[-+*]|\d{1,9}[.)])[ \t]+(.+)", lines[i].strip())
-        if match is None:
-            continue
-        name, separator, value = match[1].partition(":")
-        name = name.strip()
-        plain_name = name.strip("*_").strip()
-        if plain_name not in _TRANSFORMATION_FIELDS:
-            continue
-        if name != plain_name:
-            raise PackError(f"Unsupported transformation field syntax {plain_name}: {identifier}")
-        if not separator or not value.strip() or name in fields:
-            raise PackError(f"Missing or duplicate transformation field {name}: {identifier}")
-        fields[name] = value.strip()
-    if fields.keys() != set(_TRANSFORMATION_FIELDS):
-        missing = set(_TRANSFORMATION_FIELDS) - fields.keys()
-        raise PackError(f"Missing transformation fields {', '.join(sorted(missing))}: {identifier}")
-    if fields["Value treatment"] not in _VALUE_TREATMENTS:
-        raise PackError(f"Unknown value treatment: {identifier}")
-    return fields
+    records = _transformation_records(lines)
+    if identifier not in records:
+        raise PackError(f"Expected exactly one transformation record: {identifier}")
+    return records[identifier]
 
 
 def render_notice_index(staged: Path, manifest: Manifest) -> bytes:

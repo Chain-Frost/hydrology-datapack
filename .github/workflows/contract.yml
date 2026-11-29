@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Reproducible compatibility-test input, not a runtime wheel/commit restriction.
+  TOOLKIT_TEST_COMMIT: 7949789dce3504ba9a29f38ab75e7dc34919bb21
+
 jobs:
   contract:
     name: Datapack contract (${{ matrix.os }}, Python ${{ matrix.python }})
@@ -28,7 +32,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: Chain-Frost/pmp-toolkit
-          ref: 69750af8ea63222e2ebef45cff99c136ea3c4672
+          ref: ${{ env.TOOLKIT_TEST_COMMIT }}
           path: build/toolkit
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
@@ -47,5 +51,8 @@ jobs:
           wheels=(build/toolkit-wheel/*.whl)
           test "${#wheels[@]}" -eq 1
           test -f "${wheels[0]}"
-          DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" python -m pytest
+          python -m pip download --only-binary=:all: --dest build/toolkit-wheelhouse "${wheels[0]}"
+          python -c 'import hashlib,json,os,pathlib; p=next(pathlib.Path("build/toolkit-wheel").glob("*.whl")); print(json.dumps({"toolkit_commit":os.environ["TOOLKIT_TEST_COMMIT"],"wheel":p.name,"wheel_sha256":hashlib.sha256(p.read_bytes()).hexdigest()}))'
+          DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" \
+            DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m pytest
       - run: python -m tools.verification.demo_pack build/synthetic-evidence

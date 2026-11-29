@@ -109,15 +109,26 @@ def test_public_profile_refuses_empty_or_changed_notice(tmp_path: Path) -> None:
         (TRANSFORMATION + b"- Value treatment: changed\n", "duplicate transformation field"),
         (TRANSFORMATION + TRANSFORMATION, "exactly one transformation record"),
         (TRANSFORMATION + b" - Value treatment: changed\n", "duplicate transformation field"),
-        (TRANSFORMATION + b"\t* Value treatment: changed\n", "duplicate transformation field"),
+        (TRANSFORMATION + b"\t* Value treatment: changed\n", "Unsupported transformation field"),
         (TRANSFORMATION + b"+ Value treatment: changed\n", "duplicate transformation field"),
-        (TRANSFORMATION + b"1. Value treatment: changed\n", "duplicate transformation field"),
-        (TRANSFORMATION + b"- **Value treatment:** changed\n", "Unsupported transformation field"),
+        (TRANSFORMATION + b"1. Value treatment: changed\n", "Unsupported transformation field"),
+        (TRANSFORMATION + b"- **Value treatment:** changed\n", "Unknown transformation field"),
         (TRANSFORMATION + b"## Transformation: synthetic.signal ##\n", "exactly one transformation record"),
         (TRANSFORMATION + b" ##\tTransformation: synthetic.signal\n", "exactly one transformation record"),
-        (TRANSFORMATION + b"Transformation: synthetic.signal\n---\n", "exactly one transformation record"),
-        (TRANSFORMATION + b"### Transformation: synthetic.signal\n", "exactly one transformation record"),
+        (TRANSFORMATION + b"Transformation: synthetic.signal\n---\n", "Malformed transformation heading"),
+        (TRANSFORMATION + b"### Transformation: synthetic.signal\n", "Malformed transformation heading"),
         (TRANSFORMATION.replace(b"Columns represented as arrays.", b""), "Missing or duplicate transformation"),
+        (TRANSFORMATION + b"   +\tValue treatment : changed\n", "duplicate transformation field"),
+        (TRANSFORMATION + b"* Value treatment: unchanged\n", "duplicate transformation field"),
+        (
+            TRANSFORMATION
+            + TRANSFORMATION.replace(b"## Transformation: synthetic.signal", b"## Transformation: synthetic.signal ##"),
+            "exactly one transformation record",
+        ),
+        (
+            TRANSFORMATION + b"   ##\tTransformation:\tsynthetic.signal ###\t\n",
+            "exactly one transformation record",
+        ),
     ],
 )
 def test_public_profile_refuses_incomplete_transformation(tmp_path: Path, data: bytes, match: str) -> None:
@@ -130,6 +141,124 @@ def test_public_profile_refuses_incomplete_transformation(tmp_path: Path, data: 
     with pytest.raises(PackError, match=match):
         build_pack(staged, tmp_path / "release")
     assert not (tmp_path / "release").exists()
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        b"    - Value treatment: changed\n",
+        b"\t- Value treatment: changed\n",
+        b"1. Value treatment: changed\n",
+        b"> - Value treatment: changed\n",
+        b"- **Value treatment:** changed\n",
+        b"- Value treatment changed\n",
+        b"- Unexpected field: changed\n",
+        b"  continuation contradicting the recorded value treatment\n",
+        b"### Other fields\n- Value treatment: changed\n",
+        b"```markdown\n- Value treatment: changed\n```\n",
+        b"## Transformation: synthetic.signal trailing-text\n",
+        b"## Transformation: synthetic.signal##\n",
+        b"### Transformation: synthetic.signal\n",
+        b"    ## Transformation: synthetic.signal\n",
+        b"> ## Transformation: synthetic.signal\n",
+        b"Transformation: synthetic.signal\n-------------------------------\n",
+        b"## **Transformation:** synthetic.signal\n",
+        b"## Transformation:\n",
+    ],
+)
+def test_public_profile_rejects_unsupported_or_malformed_record_lines(tmp_path: Path, line: bytes) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    (staged / evidence).write_bytes(TRANSFORMATION + line)
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    (staged / "manifest.json").write_bytes(json_bytes(manifest))
+    with pytest.raises(PackError, match="[Tt]ransformation"):
+        build_pack(staged, tmp_path / "release")
+    assert not (tmp_path / "release").exists()
+
+
+@pytest.mark.parametrize("fence", [b"```", b"~~~"])
+def test_public_profile_rejects_records_in_code_examples(tmp_path: Path, fence: bytes) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    (staged / evidence).write_bytes(fence + b"markdown\n" + TRANSFORMATION + fence + b"\n")
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    with pytest.raises(PackError, match="code fence"):
+        render_notice_index(staged, manifest)
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        b"## Transformation&#58; synthetic.signal",
+        b"## Transformation&#x3a; synthetic.signal",
+        b"## Transformation&colon; synthetic.signal",
+        b"## <span>Transformation</span>: synthetic.signal",
+        b"## Trans**formation**: synthetic.signal",
+        b"## Trans_formation_: synthetic.signal",
+        b"## [Transformation](#record): synthetic.signal",
+        b"## &#84;ransformation: synthetic.signal",
+    ],
+)
+def test_public_build_refuses_rendered_heading_aliases(tmp_path: Path, heading: bytes) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    bind_notice(staged, manifest, render_notice_index(staged, manifest))
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    conflicting = TRANSFORMATION.replace(b"## Transformation: synthetic.signal", heading).replace(
+        b"Value treatment: unchanged", b"Value treatment: changed"
+    )
+    (staged / evidence).write_bytes(TRANSFORMATION + conflicting)
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    (staged / "manifest.json").write_bytes(json_bytes(manifest))
+    with pytest.raises(PackError, match="[Tt]ransformation"):
+        build_pack(staged, tmp_path / "release")
+    assert not (tmp_path / "release").exists()
+
+
+def test_transformation_field_cannot_be_hidden_after_section_boundary(tmp_path: Path) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    (staged / evidence).write_bytes(TRANSFORMATION + b"## Other evidence\n\n- Value treatment: changed\n")
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    with pytest.raises(PackError, match="Transformation field outside a record"):
+        render_notice_index(staged, manifest)
+
+
+@pytest.mark.parametrize("indent, bullet", [(b"", b"- "), (b" ", b"*\t"), (b"   ", b"+  ")])
+def test_supported_markdown_forms_preserve_pinned_evidence(tmp_path: Path, indent: bytes, bullet: bytes) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    expected_index = render_notice_index(staged, manifest)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    lines = TRANSFORMATION.splitlines()
+    alternative = b"\xef\xbb\xbf" + b"\r\n".join(
+        indent + (line + b" ###" if line.startswith(b"## ") else bullet + line[2:]) if line else b"" for line in lines
+    )
+    alternative += b"\r\n\r\n   ## Detailed verification ##\r\nEvidence narrative may follow here.\r\n"
+    (staged / evidence).write_bytes(alternative)
+    digest = file_digest(staged / evidence)
+    manifest["files"][evidence] = digest
+    index = render_notice_index(staged, manifest)
+    assert index == expected_index
+    assert (staged / evidence).read_bytes() == alternative
+    assert file_digest(staged / evidence) == digest
+    bind_notice(staged, manifest, index)
+    archive, _ = build_pack(staged, tmp_path / "release")
+    with ZipFile(archive) as bundle:
+        assert bundle.read(evidence) == alternative
+
+
+def test_transformation_requires_existing_evidence_hash(tmp_path: Path) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    (staged / evidence).write_bytes(TRANSFORMATION.replace(b"unchanged", b"changed  "))
+    with pytest.raises(PackError, match="SHA-256"):
+        render_notice_index(staged, manifest)
 
 
 def test_public_profile_refuses_stale_transformation_summary(tmp_path: Path) -> None:

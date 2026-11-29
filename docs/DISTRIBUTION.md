@@ -23,6 +23,14 @@ The smooth DEFLATE TIFF also passed local packaging, installation and re-verific
 
 ## Review and release sequence
 
+The [combined candidate inventory](DISTRIBUTION_CANDIDATE.md) records the
+retained prepared profiles and unresolved final membership/pins. Use the
+[distribution acceptance command](DISTRIBUTION_ACCEPTANCE.md) on reviewed
+new staging profiles to check the complete selection, reproduce the assets
+and exercise a current compatible installed Toolkit offline. The helper
+records the tested wheel hash as evidence, without changing runtime
+compatibility or granting source/scientific admission.
+
 1. Use a scoped PR and record the preparation commit, source identities and item-specific rights basis. Use the same rules as Toolkit for squash-only PRs to `main`, strict successful Datapack CI checks, linear history and resolved conversations. Use a PR-only owner bypass and record independent exact-head review.
 2. Prepare immutable resources. Pass schema and pack checks, replacement and offline replay tests, conversion-specific criterion checks, source notice inspection and clean installed Toolkit verification on the supported OS/Python lanes.
 3. Review the release inventory, per-file actual sizes, profile scope, independent scientific verification, licensing and Toolkit compatibility. Stage each version and index with `python -m tools.preparation.build_pack STAGED NEW_OUTPUT`. No uploads are performed by this command.
