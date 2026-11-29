@@ -43,7 +43,8 @@ and actual notice contents independently before release. A structural
 check cannot establish legal authority or that an HTTPS link is still live.
 
 For a **new, unsealed** staging profile, populate the v1 manifest with the
-reviewed source metadata, complete source notices and their hashes. Include
+reviewed source metadata, complete source notices and their hashes, and
+the explicit [transformation records](#dataset-transformation-records). Include
 a provisional notice index file and its digest. Generate the deterministic
 source directory to a new output file:
 
@@ -61,3 +62,68 @@ a directory, not a substitute for original copyright information. Existing
 immutable private and synthetic builds retain their identity and remain
 reproducible. Generate the index for new local candidates too; do not
 rewrite a previously pinned profile to retrofit it.
+
+
+## Dataset transformation records
+
+The owner requires every distributed prepared resource to explain what
+has changed and what remains unchanged relative to the original. The
+root notice index presents a concise summary and a link to the detailed,
+locally delivered verification document. Do not infer that values are
+unchanged simply because the preparation is labelled lossless conversion.
+
+Use the existing manifest verification evidence file, with one section per
+resource (including separate sections for layers or resources sharing a
+document). Bind the file bytes in the manifest. A section has this format
+(the following is a fictional example; replace the ID and descriptions):
+
+```markdown
+## Transformation: synthetic.signal
+
+- Preparation steps: Read invented CSV columns and write JSON arrays.
+- Value treatment: unchanged
+- Values and precision: All integer values copied exactly; no rounding.
+- Structure and metadata: CSV columns represented as JSON arrays.
+- Preserved: Source row order and all values.
+```
+
+Each required field is a single nonblank line. Use exactly one heading
+per resource and one instance of each field. Detailed methods, numerical
+comparisons, tolerances, checksums, plots, and explanations may follow in
+the same verification document. Value treatment must be one of
+`unchanged`, `changed`, `reconstructed`, `mixed`, or
+`not-applicable`. Explain the classification, including any limits of
+available original data. Use `unchanged` only with evidence of numerical
+preservation; `not-applicable` is for a genuinely nonnumeric resource,
+not an absence of validation.
+
+The record must cover applicable operations: extraction/digitisation,
+unit conversion, rounding, normalization, corrections, omitted or
+reconstructed entries, compression, storage type, coordinate or geometry
+changes, CRS assignment versus reprojection, grid registration and
+NoData handling. Distinguish operations applied in preparation from
+interpolation or adjustments performed only during calculations. State
+explicitly when an applicable operation was not performed. Use the
+manifest's tool/version, precision, units, CRS, coverage, interpolation,
+uncertainty and verification tolerance/known limitations fields; the
+index includes these with the prepared-file digest. Preserve the original
+source notices separately, without editing their copyright text.
+
+Reuse the existing reviewed preparation receipts; do not repeat source
+digitisation or conversion just to write the disclosure. For example,
+the verified native GeoTIFF preparation is a format/CRS metadata change
+with native values, masks and registration preserved; chart-derived
+data must describe digitisation/approximation, not claim exact original
+values. Temporal pattern normalization must identify any changes to
+percentages and their rationale. A policy-only interpolation candidate
+must distinguish unchanged stored source nodes from changed calculation
+policy. Explain the actual resource-specific evidence rather than applying
+these examples indiscriminately.
+
+Public packaging refuses absent, ambiguous, incomplete or stale
+transformation summaries and verifies the bound evidence file bytes.
+The generator does not establish whether statements are scientifically
+correct; independent review of the actual source and comparisons remains
+required. Existing installed/private versions are not changed. Add
+these records before building a new profile and rebind the index/evidence
+hashes before pinning. No manifest schema or runtime dependency changes.

@@ -10,6 +10,7 @@ from tools.contract import (
     NOTICE_INDEX,
     Manifest,
     PackError,
+    Resource,
     parse_manifest,
     read_limited,
     require_regular,
@@ -38,11 +39,54 @@ def _read_pinned(staged: Path, manifest: Manifest, filename: str) -> bytes:
     return data
 
 
+_TRANSFORMATION_FIELDS = (
+    "Preparation steps",
+    "Value treatment",
+    "Values and precision",
+    "Structure and metadata",
+    "Preserved",
+)
+_VALUE_TREATMENTS = ("unchanged", "changed", "reconstructed", "mixed", "not-applicable")
+
+
+def _transformation(staged: Path, manifest: Manifest, resource: Resource) -> dict[str, str]:
+    """Read explicit, independently reviewed descriptions, not inferred changes."""
+    identifier = resource["id"]
+    data = _read_pinned(staged, manifest, resource["verification"]["evidence"])
+    try:
+        lines = data.decode("utf-8-sig").splitlines()
+    except UnicodeDecodeError as error:
+        raise PackError(f"Transformation record must be UTF-8: {identifier}") from error
+    heading = f"## Transformation: {identifier}"
+    starts = [i for i, line in enumerate(lines) if line.strip() == heading]
+    if len(starts) != 1:
+        raise PackError(f"Expected exactly one transformation record: {identifier}")
+    fields: dict[str, str] = {}
+    for line in lines[starts[0] + 1 :]:
+        if line.startswith(("# ", "## ")):
+            break
+        if not line.startswith("- "):
+            continue
+        name, separator, value = line[2:].partition(":")
+        if name not in _TRANSFORMATION_FIELDS:
+            continue
+        if not separator or not value.strip() or name in fields:
+            raise PackError(f"Missing or duplicate transformation field {name}: {identifier}")
+        fields[name] = value.strip()
+    if fields.keys() != set(_TRANSFORMATION_FIELDS):
+        missing = set(_TRANSFORMATION_FIELDS) - fields.keys()
+        raise PackError(f"Missing transformation fields {', '.join(sorted(missing))}: {identifier}")
+    if fields["Value treatment"] not in _VALUE_TREATMENTS:
+        raise PackError(f"Unknown value treatment: {identifier}")
+    return fields
+
+
 def render_notice_index(staged: Path, manifest: Manifest) -> bytes:
     """Render original-source links and pointers to the unchanged local notices.
 
     The manifest must have passed v1 validation. This checks the actual notice
-    bytes and their identity, not legal authority or online source availability.
+    and transformation record bytes, not legal authority, scientific correctness
+    or online source availability.
     """
     require_regular(staged, directory=True)
     lines = [
@@ -54,6 +98,7 @@ def render_notice_index(staged: Path, manifest: Manifest) -> bytes:
         "The original, unmodified data can be obtained from the publisher links below.",
         "The accompanying source notices contain the applicable original copyright, licence and disclaimer.",
         "Third-party terms remain distinct from the Toolkit software licence.",
+        "The transformation section explains what was changed or preserved in each prepared dataset.",
         "",
     ]
     for source_id, source in sorted(manifest["sources"].items()):
@@ -93,6 +138,42 @@ def render_notice_index(staged: Path, manifest: Manifest) -> bytes:
                 ]
             )
         lines.append("")
+    lines.extend(["# Prepared resources and transformations", ""])
+    for resource in sorted(manifest["resources"], key=lambda item: item["id"]):
+        fields = _transformation(staged, manifest, resource)
+        conversion = resource["conversion"]
+        verification = resource["verification"]
+        lines.extend(
+            [
+                f"## {resource['id']}",
+                "",
+                f"- Prepared file: [{resource['path']}](<{resource['path']}>)",
+                f"- Prepared file SHA-256: `{manifest['files'][resource['path']]['sha256']}`",
+                f"- Source IDs: {', '.join(resource['source_ids'])}",
+                f"- Source locator: {_one_line(resource['locator'])}",
+                f"- Method: {_one_line(conversion['method'])}",
+                f"- Preparation tool and version: {_one_line(conversion['tool'])} / {_one_line(conversion['version'])}",
+                *[f"- {name}: {_one_line(fields[name])}" for name in _TRANSFORMATION_FIELDS],
+                f"- Units: {_one_line(resource['units'])}",
+                f"- Recorded precision: {_one_line(resource['precision'])}",
+                f"- Coverage: {_one_line(resource['coverage'])}",
+                f"- Interpolation policy: {_one_line(resource['interpolation'])}",
+                f"- Uncertainty: {_one_line(resource['uncertainty'])}",
+            ]
+        )
+        if "crs" in resource:
+            lines.append(f"- Prepared CRS: {_one_line(resource['crs'])}")
+        if "layer" in resource:
+            lines.append(f"- Prepared layer: {_one_line(resource['layer'])}")
+        lines.extend(
+            [
+                f"- Verification status: {_one_line(verification['status'])} ({verification['date']})",
+                f"- Verification tolerance: {_one_line(verification['tolerance'])}",
+                f"- Known limitations: {_one_line(verification['known_limitations'])}",
+                f"- [Full transformation and verification record](<{verification['evidence']}>)",
+                "",
+            ]
+        )
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 

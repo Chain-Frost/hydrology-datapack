@@ -61,6 +61,8 @@ class Source(TypedDict):
 class Conversion(TypedDict):
     operator: str
     method: str
+    tool: str
+    version: str
 
 
 class Decision(TypedDict):
@@ -70,6 +72,9 @@ class Decision(TypedDict):
 
 class Verification(Decision):
     evidence: str
+    date: str
+    tolerance: str
+    known_limitations: str
 
 
 class Resource(TypedDict):
@@ -82,6 +87,11 @@ class Resource(TypedDict):
     crs: NotRequired[str]
     source_ids: list[str]
     locator: str
+    units: str
+    precision: str
+    uncertainty: str
+    coverage: str
+    interpolation: str
     conversion: Conversion
     rights: Decision
     verification: Verification
