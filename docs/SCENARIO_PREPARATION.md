@@ -52,3 +52,36 @@ pp. 165, 174 and 166; CC BY 4.0 except marked material, attribution
 IPCC AR6 and has separate source rights review. GSDM June 2003 Figure 7
 remains under the existing BoM-specific rights disposition. Do not put
 private BoM data or unresolved-rights projections in public Git.
+
+
+## Reproduce the independently compared ARR candidates
+
+The source download and extracted tables were verified in
+[one-off hosted run 46246066457](https://github.com/Chain-Frost/pmp-toolkit/actions/runs/46246066457)
+against the separately transcribed rendered source pages. The original
+publisher PDF is 7,613,021 bytes, SHA-256
+`f88aa9cbf5130c3182921f68c33c4817aaed02a465a57949baedf7b6167408e3`.
+Retrieve the [original ARR v4.2 PDF](https://www.arr-software.org/pdfs/ARR_190514_Book1_V4.2.pdf)
+into authorised local custody. Run the preparation-only PDF command after
+installing the existing preparation dependency group:
+
+```text
+python -m pip install --group preparation --group dev
+python -m tools.preparation.arr_v42 ORIGINAL_PDF NEW_PRIVATE_DIRECTORY
+```
+
+The PDF command uses the exact verified edition and page indices, creates
+both CSV transcriptions, canonical JSON and a hash receipt only in a new
+directory. It refuses any difference from the two independently compared
+canonical JSON hashes; no manual retranscription is necessary. All values
+are checked against the existing runtime contract. The receipt is candidate
+evidence, not a source-rights decision. No original PDF, source payload or
+receipt is included in public distribution by the command.
+
+- Rates JSON: `fc0cfe84ae1daad8ecc48d3a2a5e185b8d91ff5473dba5b784a7bda7383c3667`.
+- Projections JSON: `eca68615c601c4396a3b7006c33fc14a0d02937b450cc91493a14d11e249c76e`.
+
+The separate runtime source run reproduced published examples 1a–1c
+(361, 369 and 355 mm after display rounding). The numerical comparison is
+not a substitute for independent scientific and rights approval. No runtime
+dependency on PDF reading is introduced.
