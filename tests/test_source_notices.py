@@ -145,7 +145,6 @@ def test_public_profile_refuses_stale_transformation_summary(tmp_path: Path) -> 
         build_pack(staged, tmp_path / "release")
 
 
-
 def test_public_profile_accepts_unambiguous_markdown_variants(tmp_path: Path) -> None:
     staged = tmp_path / "staged"
     manifest = public_stage(staged)

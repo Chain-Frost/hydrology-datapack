@@ -102,6 +102,7 @@ def _transformation(staged: Path, manifest: Manifest, resource: Resource) -> dic
         raise PackError(f"Unknown value treatment: {identifier}")
     return fields
 
+
 def render_notice_index(staged: Path, manifest: Manifest) -> bytes:
     """Render original-source links and pointers to the unchanged local notices.
 
