@@ -107,6 +107,14 @@ the bound evidence document. Use plain-text section headings: inline Markdown,
 HTML tags and character entities in other headings are refused because they
 can disguise another transformation record. The five reserved field labels
 must occur inside a transformation record, not in a later narrative section.
+This also applies when those labels use emphasis, code spans, links, HTML
+or character entities, or appear in an ordered/quoted list or code example.
+Soft-wrapped labels, HTML line breaks and table cells are covered by the
+same refusal policy; do not restate reserved labels as structured fields
+in later narrative evidence.
+The detector only refuses these aliases; it never uses them to infer a
+field value. Ordinary narrative links and inline formatting remain allowed
+outside transformation records when they do not disguise reserved fields.
 Multiple real resource records may share one
 document, with each record independently complete. Value treatment must be one of
 `unchanged`, `changed`, `reconstructed`, `mixed`, or

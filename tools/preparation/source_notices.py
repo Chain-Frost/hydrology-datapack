@@ -2,6 +2,7 @@
 
 import argparse
 import re
+from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
 
@@ -55,6 +56,86 @@ _TRANSFORMATION_MARKER = re.compile(r"\bTransformation[ \t`*_\\]*:", re.IGNORECA
 _INLINE_HEADING = re.compile(r"[`*_<>\[\]\\]|&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);")
 _FIELD = re.compile(r" {0,3}[-+*][ \t]+([^:]+):(.*)")
 _FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+_LINK_LABEL = re.compile(r"!?\[([^\[\]]*)\]")
+_LIST_PREFIX = re.compile(r"^(?:[-+*]|[0-9]{1,9}[.)])[ \t]+")
+_MARKUP = str.maketrans("", "", "\\`*_~")
+_RESERVED_LABELS = {field.casefold() for field in _TRANSFORMATION_FIELDS}
+_RESERVED_WORDS = "(?:" + "|".join(r"\s+".join(field.split()) for field in _TRANSFORMATION_FIELDS) + ")"
+_FIELD_ALIAS = re.compile(rf"(?<!\w){_RESERVED_WORDS}\s*:", re.IGNORECASE)
+_FIELD_CELL = re.compile(rf"\|\s*{_RESERVED_WORDS}\s*(?::[^|\n]*)?\|", re.IGNORECASE)
+_FIELD_ALONE = re.compile(
+    rf"^[ \t>]*(?:(?:[-+*]|[0-9]{{1,9}}[.)])[ \t]+)?{_RESERVED_WORDS}[ \t]*$", re.IGNORECASE | re.MULTILINE
+)
+
+
+class _EvidenceText(HTMLParser):
+    """A conservative visible-text view used only to reject reserved aliases."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+
+    def handle_data(self, data: str) -> None:
+        self.parts.append(data)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"td", "th", "dt", "dd"}:
+            self.parts.append("|")
+        elif tag in {"br", "p", "div", "li", "tr", "table", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6"}:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        self.handle_starttag(tag, [])
+
+
+def _link_text(text: str) -> str:
+    """Discard destinations for alias detection, including nested URL parentheses."""
+    match = _LINK_LABEL.search(text)
+    while match is not None:
+        end = match.end()
+        if end < len(text) and text[end] == "(":
+            depth, cursor = 1, end + 1
+            while cursor < len(text) and depth:
+                if text[cursor] == "\\":
+                    cursor += 2
+                    continue
+                if text[cursor] == "(":
+                    depth += 1
+                elif text[cursor] == ")":
+                    depth -= 1
+                cursor += 1
+            if depth == 0:
+                end = cursor
+        elif end < len(text) and text[end] == "[":
+            close = text.find("]", end + 1)
+            if close != -1:
+                end = close + 1
+        text = text[: match.start()] + match[1] + text[end:]
+        match = _LINK_LABEL.search(text)
+    return text
+
+
+def _reserved_field_alias(line: str) -> bool:
+    """Recognise reserved labels only to refuse them outside explicit records.
+
+    This is not a Markdown renderer and never accepts a transformed field.
+    Plain prose and ordinary evidence links remain usable after a section
+    boundary, but formatting must not conceal a conflicting reserved label.
+    """
+    visible = _EvidenceText()
+    visible.feed(line)
+    visible.close()
+    text = "".join(visible.parts).strip().lstrip("> \t")
+    text = _LIST_PREFIX.sub("", text)
+    # Inspect displayed labels independently of URL parsing; link destinations
+    # may themselves contain nested parentheses or reference-link syntax.
+    for label in _LINK_LABEL.finditer(text):
+        plain_label = " ".join(label[1].translate(_MARKUP).split()).rstrip(":").casefold()
+        if plain_label in _RESERVED_LABELS:
+            return True
+    text = _link_text(text)
+    text = _LIST_PREFIX.sub("", text.translate(_MARKUP).strip().lstrip("> \t"))
+    return any(pattern.search(text) is not None for pattern in (_FIELD_ALIAS, _FIELD_CELL, _FIELD_ALONE))
 
 
 def _transformation_records(lines: list[str]) -> dict[str, dict[str, str]]:
@@ -68,12 +149,14 @@ def _transformation_records(lines: list[str]) -> dict[str, dict[str, str]]:
     records: dict[str, dict[str, str]] = {}
     current: str | None = None
     fence: str | None = None
+    narrative: list[str] = []
     for number, line in enumerate(lines, start=1):
         marker = _TRANSFORMATION_MARKER.search(line)
         fence_match = _FENCE.fullmatch(line)
         if fence is not None:
-            if marker:
+            if marker or _reserved_field_alias(line):
                 raise PackError(f"Transformation record inside a code fence at line {number}")
+            narrative.append(line)
             if (
                 fence_match
                 and fence_match[1][0] == fence[0]
@@ -104,6 +187,8 @@ def _transformation_records(lines: list[str]) -> dict[str, dict[str, str]]:
                 # Inline Markdown/HTML can spell the reserved title differently
                 # while rendering identically. Never use it to end a record.
                 raise PackError(f"Unsupported inline syntax in transformation evidence heading at line {number}")
+            elif _reserved_field_alias(title):
+                raise PackError(f"Transformation field outside a record at line {number}")
             elif len(heading[1]) <= 2:
                 current = None
             elif current is not None:
@@ -116,8 +201,9 @@ def _transformation_records(lines: list[str]) -> dict[str, dict[str, str]]:
 
         field = _FIELD.fullmatch(line)
         if current is None:
-            if field is not None and field[1].strip(" \t") in _TRANSFORMATION_FIELDS:
+            if _reserved_field_alias(line):
                 raise PackError(f"Transformation field outside a record at line {number}")
+            narrative.append(line)
             continue
         if field is None:
             raise PackError(f"Unsupported transformation field syntax at line {number}: {current}")
@@ -129,6 +215,10 @@ def _transformation_records(lines: list[str]) -> dict[str, dict[str, str]]:
             raise PackError(f"Missing or duplicate transformation field {name}: {current}")
         fields[name] = value
 
+    # A soft wrap is still one rendered label. Check the outside-record text as
+    # well as each line, without feeding it back into record/value extraction.
+    if _reserved_field_alias("\n".join(narrative)):
+        raise PackError("Transformation field outside a record in narrative evidence")
     for identifier, fields in records.items():
         missing = set(_TRANSFORMATION_FIELDS) - fields.keys()
         if missing:

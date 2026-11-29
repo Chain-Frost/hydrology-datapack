@@ -228,6 +228,84 @@ def test_transformation_field_cannot_be_hidden_after_section_boundary(tmp_path: 
         render_notice_index(staged, manifest)
 
 
+@pytest.mark.parametrize(
+    "field",
+    [
+        b"- **Value treatment:** changed",
+        b"- **Value treatment**: changed",
+        b"- Val**ue** treat_ment: changed",
+        b"- `Value treatment`: changed",
+        b"- ~~Value treatment~~: changed",
+        b"- <span>Value treatment:</span> changed",
+        b"- Value treatm<span>e</span>nt: changed",
+        b"- Val<!-- x -->ue treatment: changed",
+        b"- Value<br>treatment: changed",
+        b"- Value treatm&#101;nt: changed",
+        b"- Value treatment&#58; changed",
+        b"- Value&nbsp;treatment: changed",
+        b"- [Value treatment](https://example.org/evidence): changed",
+        b"- [Value treatment](https://example.org/a(b)c): changed",
+        b"- [Value treatment:](https://example.org/a(b)c) changed",
+        b"- Val[ue](https://example.org/a(b(c))d) treatment: changed",
+        b"- [Value treatment][evidence]: changed",
+        b"  1. **Value treatment:** changed",
+        b"> - **Value treatment:** changed",
+        b"    - **Value treatment:** changed",
+        b"**Value treatment:** changed",
+        b"Value\ntreatment: changed",
+        b"- **Value\n  treatment:** changed",
+        b"| Value treatment | changed |",
+        b"| **Value treatment:** | changed |",
+        b"<table><tr><th>Value treatment</th><td>changed</td></tr></table>",
+        b"<dl><dt>Value treatment</dt><dd>changed</dd></dl>",
+        b"## Value treatment: changed",
+        b"```text\n- **Value treatment:** changed\n```",
+    ],
+)
+def test_public_build_refuses_orphaned_reserved_field_aliases(tmp_path: Path, field: bytes) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    bind_notice(staged, manifest, render_notice_index(staged, manifest))
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    (staged / evidence).write_bytes(TRANSFORMATION + b"## Detailed verification\n\n" + field + b"\n")
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    (staged / "manifest.json").write_bytes(json_bytes(manifest))
+    with pytest.raises(PackError, match="Transformation (field outside a record|record inside a code fence)"):
+        build_pack(staged, tmp_path / "release")
+    assert not (tmp_path / "release").exists()
+
+
+@pytest.mark.parametrize(
+    "label",
+    [b"Preparation steps", b"Value treatment", b"Values and precision", b"Structure and metadata", b"Preserved"],
+)
+def test_all_reserved_labels_refuse_aliases_after_boundary(tmp_path: Path, label: bytes) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    (staged / evidence).write_bytes(TRANSFORMATION + b"## Detailed verification\n\n- **" + label + b":** conflicting\n")
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    with pytest.raises(PackError, match="Transformation field outside a record"):
+        render_notice_index(staged, manifest)
+
+
+def test_narrative_links_after_record_remain_supported(tmp_path: Path) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    expected = render_notice_index(staged, manifest)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    content = TRANSFORMATION + (
+        b"## Detailed verification\n\n"
+        b"- Comparison: [independent evidence](https://example.org/evidence).\n"
+        b"- Exact tolerance: **zero**.\n"
+        b"Additional narrative can retain its links and inline formatting.\n"
+    )
+    (staged / evidence).write_bytes(content)
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    assert render_notice_index(staged, manifest) == expected
+    assert (staged / evidence).read_bytes() == content
+
+
 @pytest.mark.parametrize("indent, bullet", [(b"", b"- "), (b" ", b"*\t"), (b"   ", b"+  ")])
 def test_supported_markdown_forms_preserve_pinned_evidence(tmp_path: Path, indent: bytes, bullet: bytes) -> None:
     staged = tmp_path / "staged"
