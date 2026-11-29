@@ -108,6 +108,15 @@ def test_public_profile_refuses_empty_or_changed_notice(tmp_path: Path) -> None:
         (TRANSFORMATION.replace(b"Value treatment: unchanged", b"Value treatment: inferred"), "Unknown value"),
         (TRANSFORMATION + b"- Value treatment: changed\n", "duplicate transformation field"),
         (TRANSFORMATION + TRANSFORMATION, "exactly one transformation record"),
+        (TRANSFORMATION + b" - Value treatment: changed\n", "duplicate transformation field"),
+        (TRANSFORMATION + b"\t* Value treatment: changed\n", "duplicate transformation field"),
+        (TRANSFORMATION + b"+ Value treatment: changed\n", "duplicate transformation field"),
+        (TRANSFORMATION + b"1. Value treatment: changed\n", "duplicate transformation field"),
+        (TRANSFORMATION + b"- **Value treatment:** changed\n", "Unsupported transformation field"),
+        (TRANSFORMATION + b"## Transformation: synthetic.signal ##\n", "exactly one transformation record"),
+        (TRANSFORMATION + b" ##\tTransformation: synthetic.signal\n", "exactly one transformation record"),
+        (TRANSFORMATION + b"Transformation: synthetic.signal\n---\n", "exactly one transformation record"),
+        (TRANSFORMATION + b"### Transformation: synthetic.signal\n", "exactly one transformation record"),
         (TRANSFORMATION.replace(b"Columns represented as arrays.", b""), "Missing or duplicate transformation"),
     ],
 )
@@ -134,3 +143,18 @@ def test_public_profile_refuses_stale_transformation_summary(tmp_path: Path) -> 
     (staged / "manifest.json").write_bytes(json_bytes(manifest))
     with pytest.raises(PackError, match="Public notice index"):
         build_pack(staged, tmp_path / "release")
+
+
+
+def test_public_profile_accepts_unambiguous_markdown_variants(tmp_path: Path) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    index = render_notice_index(staged, manifest)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    content = TRANSFORMATION.replace(
+        b"## Transformation: synthetic.signal", b"##\tTransformation: synthetic.signal ##"
+    ).replace(b"- Value treatment:", b" + Value treatment:")
+    (staged / evidence).write_bytes(content)
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    (staged / "manifest.json").write_bytes(json_bytes(manifest))
+    assert render_notice_index(staged, manifest) == index

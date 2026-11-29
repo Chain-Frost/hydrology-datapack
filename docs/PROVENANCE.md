@@ -88,7 +88,10 @@ document). Bind the file bytes in the manifest. A section has this format
 ```
 
 Each required field is a single nonblank line. Use exactly one heading
-per resource and one instance of each field. Detailed methods, numerical
+per resource and one instance of each field. The parser recognises ATX closing
+hashes, indentation, tabs, setext transformation headings and ordinary list
+markers when checking uniqueness; use plain field labels (no emphasis).
+Repeated headings or fields in alternate syntax are rejected. Detailed methods, numerical
 comparisons, tolerances, checksums, plots, and explanations may follow in
 the same verification document. Value treatment must be one of
 `unchanged`, `changed`, `reconstructed`, `mixed`, or

@@ -1,6 +1,7 @@
 """Create a user-facing original-source and copyright index for a prepared profile."""
 
 import argparse
+import re
 from io import BytesIO
 from pathlib import Path
 
@@ -49,6 +50,20 @@ _TRANSFORMATION_FIELDS = (
 _VALUE_TREATMENTS = ("unchanged", "changed", "reconstructed", "mixed", "not-applicable")
 
 
+def _heading(lines: list[str], index: int) -> tuple[int, str] | None:
+    text = lines[index].strip()
+    match = re.fullmatch(r"(#{1,6})[ \t]+(.+)", text)
+    if match is not None:
+        return len(match[1]), re.sub(r"[ \t]+#+$", "", match[2]).strip()
+    # Recognise setext variants of a transformation heading too, so they
+    # cannot hide a second record from the uniqueness check.
+    if text.startswith("Transformation:") and index + 1 < len(lines):
+        underline = lines[index + 1].strip()
+        if re.fullmatch(r"=+|-+", underline):
+            return (1 if underline.startswith("=") else 2), text
+    return None
+
+
 def _transformation(staged: Path, manifest: Manifest, resource: Resource) -> dict[str, str]:
     """Read explicit, independently reviewed descriptions, not inferred changes."""
     identifier = resource["id"]
@@ -57,19 +72,26 @@ def _transformation(staged: Path, manifest: Manifest, resource: Resource) -> dic
         lines = data.decode("utf-8-sig").splitlines()
     except UnicodeDecodeError as error:
         raise PackError(f"Transformation record must be UTF-8: {identifier}") from error
-    heading = f"## Transformation: {identifier}"
-    starts = [i for i, line in enumerate(lines) if line.strip() == heading]
-    if len(starts) != 1:
-        raise PackError(f"Expected exactly one transformation record: {identifier}")
+    title = f"Transformation: {identifier}"
+    headings = [(i, _heading(lines, i)) for i in range(len(lines))]
+    starts = [(i, item[0]) for i, item in headings if item is not None and item[1] == title]
+    if len(starts) != 1 or starts[0][1] != 2:
+        raise PackError(f"Expected exactly one transformation record (level 2): {identifier}")
+    start = starts[0][0]
     fields: dict[str, str] = {}
-    for line in lines[starts[0] + 1 :]:
-        if line.startswith(("# ", "## ")):
+    for i, heading in headings[start + 1 :]:
+        if heading is not None and heading[0] <= 2:
             break
-        if not line.startswith("- "):
+        match = re.fullmatch(r"(?:[-+*]|\d{1,9}[.)])[ \t]+(.+)", lines[i].strip())
+        if match is None:
             continue
-        name, separator, value = line[2:].partition(":")
-        if name not in _TRANSFORMATION_FIELDS:
+        name, separator, value = match[1].partition(":")
+        name = name.strip()
+        plain_name = name.strip("*_").strip()
+        if plain_name not in _TRANSFORMATION_FIELDS:
             continue
+        if name != plain_name:
+            raise PackError(f"Unsupported transformation field syntax {plain_name}: {identifier}")
         if not separator or not value.strip() or name in fields:
             raise PackError(f"Missing or duplicate transformation field {name}: {identifier}")
         fields[name] = value.strip()
@@ -79,7 +101,6 @@ def _transformation(staged: Path, manifest: Manifest, resource: Resource) -> dic
     if fields["Value treatment"] not in _VALUE_TREATMENTS:
         raise PackError(f"Unknown value treatment: {identifier}")
     return fields
-
 
 def render_notice_index(staged: Path, manifest: Manifest) -> bytes:
     """Render original-source links and pointers to the unchanged local notices.
