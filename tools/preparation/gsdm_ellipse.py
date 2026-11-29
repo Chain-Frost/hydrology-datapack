@@ -1,5 +1,8 @@
 """Fit analytic GSDM ellipses to an existing private v1 trace, without re-extraction."""
 
+# NumPy 3.14 wheel stubs expose partly unknown overloads; retain strict value/argument checks.
+# pyright: reportUnknownMemberType=false
+
 import argparse
 import hashlib
 import math
