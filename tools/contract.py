@@ -47,6 +47,14 @@ class Index(TypedDict):
 
 
 class Source(TypedDict):
+    publisher: str
+    rightsholder: str
+    title: str
+    edition: str
+    official_url: str
+    acquisition_id: str
+    original_name: str
+    sha256: str
     notice: str
 
 
@@ -73,6 +81,7 @@ class Resource(TypedDict):
     layer: NotRequired[str]
     crs: NotRequired[str]
     source_ids: list[str]
+    locator: str
     conversion: Conversion
     rights: Decision
     verification: Verification

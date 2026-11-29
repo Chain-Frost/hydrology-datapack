@@ -21,6 +21,7 @@ from tools.contract import (
     require_regular,
     verify_stream,
 )
+from tools.preparation.source_notices import verify_notice_index
 
 
 def build_pack(staged: Path, output: Path) -> tuple[Path, Path]:
@@ -28,6 +29,8 @@ def build_pack(staged: Path, output: Path) -> tuple[Path, Path]:
     require_regular(staged / MANIFEST_NAME)
     manifest_data = read_limited(staged / MANIFEST_NAME, MAX_MANIFEST)
     manifest = parse_manifest(manifest_data)
+    if manifest["distribution"] == "public":
+        verify_notice_index(staged, manifest)
     version, profile = manifest["pack_version"], manifest["profile"]
     name = asset_name(version, profile)
     index_name = f"{name.removesuffix('.zip')}.index.json"
