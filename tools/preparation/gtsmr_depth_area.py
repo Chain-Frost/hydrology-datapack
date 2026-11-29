@@ -1,13 +1,15 @@
 """Validate GTSMR depth-area preparation against the proposed Toolkit decoder."""
 
 import argparse
+import copy
+import hashlib
 import math
 from pathlib import Path
 from typing import Literal, TypedDict, cast
 
 from jsonschema import Draft202012Validator, ValidationError, validate
 
-from tools.contract import SCHEMAS, PackError, read_json, read_limited
+from tools.contract import SCHEMAS, PackError, json_bytes, read_json, read_limited
 
 SCHEMA_ID = "gtsmr.depth-area-v1"
 TableKind = Literal["coastal-annual", "inland-annual", "swwa-winter"]
@@ -74,11 +76,57 @@ def validate_payload(value: object) -> DepthAreaPayload:
     return payload
 
 
+def prepare_log_area_payload(value: object, *, policy_evidence: str) -> DepthAreaPayload:
+    """Prepare a new candidate from an exact-only table without changing its source samples."""
+    original = validate_payload(value)
+    if original["interpolation"] != "exact-only":
+        raise PackError("Expected the retained exact-only GTSMR payload")
+    candidate = copy.deepcopy(original)
+    candidate["interpolation"] = "log-area"
+    candidate["policy_evidence"] = policy_evidence
+    return validate_payload(candidate)
+
+
+def write_log_area_candidate(
+    source: Path, output: Path, *, expected_sha256: str, policy_evidence: str
+) -> tuple[str, str]:
+    """Bind the input digest and exclusively create a new candidate file."""
+    original = read_limited(source, 16 * 1024**2)
+    source_digest = hashlib.sha256(original).hexdigest()
+    if source_digest != expected_sha256:
+        raise PackError("Source payload SHA-256 does not match the expected identity")
+    candidate = prepare_log_area_payload(read_json(original), policy_evidence=policy_evidence)
+    encoded = json_bytes(candidate)
+    # Revalidate the serialized candidate before writing; never alter the retained input.
+    validate_payload(read_json(encoded))
+    with output.open("xb") as stream:
+        stream.write(encoded)
+    return source_digest, hashlib.sha256(encoded).hexdigest()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path, help="authorised local JSON or invented test data")
+    parser.add_argument("--log-area-output", type=Path, help="new candidate output; must not exist")
+    parser.add_argument("--source-sha256", help="expected SHA-256 of the retained exact-only payload")
+    parser.add_argument("--policy-evidence", help="explicit interpolation decision/evidence reference")
     args = parser.parse_args()
     path = cast(Path, args.payload)
+    output = cast(Path | None, args.log_area_output)
+    digest = cast(str | None, args.source_sha256)
+    evidence = cast(str | None, args.policy_evidence)
+    if output is not None:
+        if digest is None or evidence is None:
+            parser.error("--log-area-output requires --source-sha256 and --policy-evidence")
+        old_digest, new_digest = write_log_area_candidate(
+            path, output, expected_sha256=digest, policy_evidence=evidence
+        )
+        print(f"Source SHA-256: {old_digest}")
+        print(f"Candidate SHA-256: {new_digest}")
+        print("Candidate prepared; not installed, scientifically admitted, or published")
+        return
+    if digest is not None or evidence is not None:
+        parser.error("--source-sha256 and --policy-evidence require --log-area-output")
     payload = validate_payload(read_json(read_limited(path, 16 * 1024**2)))
     print(f"Structurally valid: {SCHEMA_ID}, {payload['table_kind']}; not scientific admission")
 

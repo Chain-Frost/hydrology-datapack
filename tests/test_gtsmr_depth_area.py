@@ -1,11 +1,19 @@
 """Synthetic GTSMR preparation checks. All source depths are invented."""
 
 import copy
+import hashlib
+from pathlib import Path
 
 import pytest
 
 from tools.contract import PackError, json_bytes, read_json
-from tools.preparation.gtsmr_depth_area import DepthAreaPayload, TableKind, validate_payload
+from tools.preparation.gtsmr_depth_area import (
+    DepthAreaPayload,
+    TableKind,
+    prepare_log_area_payload,
+    validate_payload,
+    write_log_area_candidate,
+)
 
 
 def fictional_payload(kind: TableKind = "inland-annual") -> DepthAreaPayload:
@@ -105,3 +113,48 @@ def test_interpolation_policy_needs_evidence() -> None:
     payload["policy_evidence"] = "  "
     with pytest.raises(PackError, match="GTSMR schema"):
         validate_payload(payload)
+
+
+@pytest.mark.parametrize("kind", ["coastal-annual", "inland-annual", "swwa-winter"])
+def test_log_area_candidate_preserves_all_source_nodes(kind: TableKind) -> None:
+    original = fictional_payload(kind)
+    original["curves"][0]["samples"][1].update(depth_mm=None, missing_reason="Invented gap")
+    snapshot = copy.deepcopy(original)
+    candidate = prepare_log_area_payload(original, policy_evidence="Invented decision")
+    assert candidate == {**snapshot, "interpolation": "log-area", "policy_evidence": "Invented decision"}
+    assert original == snapshot
+    candidate["curves"][0]["samples"][0]["depth_mm"] = 123.0
+    assert original == snapshot
+
+
+def test_log_area_requires_valid_source_and_reference() -> None:
+    original = fictional_payload()
+    with pytest.raises(PackError, match="GTSMR schema"):
+        prepare_log_area_payload(original, policy_evidence=" ")
+    original["interpolation"] = "linear-area"
+    with pytest.raises(PackError, match="exact-only"):
+        prepare_log_area_payload(original, policy_evidence="Invented decision")
+
+
+def test_log_area_file_preparation_is_pinned_and_non_overwriting(tmp_path: Path) -> None:
+    original = fictional_payload("coastal-annual")
+    source = tmp_path / "original.json"
+    output = tmp_path / "candidate.json"
+    original_bytes = json_bytes(original)
+    source.write_bytes(original_bytes)
+    digest = hashlib.sha256(original_bytes).hexdigest()
+    with pytest.raises(PackError, match="SHA-256"):
+        write_log_area_candidate(source, output, expected_sha256="0" * 64, policy_evidence="Invented")
+    assert not output.exists()
+    with pytest.raises(FileExistsError):
+        write_log_area_candidate(source, source, expected_sha256=digest, policy_evidence="Invented")
+    old, new = write_log_area_candidate(source, output, expected_sha256=digest, policy_evidence="Invented")
+    encoded = output.read_bytes()
+    assert old == digest
+    assert new == hashlib.sha256(encoded).hexdigest()
+    assert new != old
+    assert read_json(encoded) == {**original, "interpolation": "log-area", "policy_evidence": "Invented"}
+    with pytest.raises(FileExistsError):
+        write_log_area_candidate(source, output, expected_sha256=digest, policy_evidence="Other")
+    assert source.read_bytes() == original_bytes
+    assert output.read_bytes() == encoded
