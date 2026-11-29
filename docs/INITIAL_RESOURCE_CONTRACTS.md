@@ -111,11 +111,16 @@ Each curve retains at least two ordered area nodes in 1–150,000 km² and
 at least one available sample. Preserve original values, null gaps and
 published nonmonotonic segments; do not sort, smooth, fill or extrapolate
 silently. Source-cell identity and verification belong in the associated
-private evidence. Exact-only is the interim conservative lookup policy;
-linear-area and log-area are represented for reviewed alternatives, not
-accepted merely by passing validation. Method owners/#20 must qualify
-actual interpolation, missing/edge policy and both corrected guidebook
-worked examples before admitting production resources.
+private evidence. Exact-only remains a supported historical policy. Following the
+[working interpolation decision](https://github.com/Chain-Frost/pmp-toolkit/issues/20#issuecomment-7253075667),
+prepare new log-area candidates for development and diagnostic replay.
+The original XLS nodes are unchanged; the 4,560 companion-curve comparisons
+favor log-area (maximum residual 0.715 mm versus 7.720 mm for linear area).
+This preparation does not establish engineering acceptance or redistribution
+rights. Retain the original source identity and exact-only payload, and
+reissue changed payload/manifest/archive identities under a new immutable
+pack version. Independent #20 engineering qualification remains separate;
+ordinary candidate tests and diagnostic replays need not wait for it.
 
 [JSON Schema](../schemas/payloads/gtsmr.depth-area-v1.json) ·
 [Preparation validator](../tools/preparation/gtsmr_depth_area.py).
@@ -124,6 +129,24 @@ worked examples before admitting production resources.
 python -m tools.preparation.gtsmr_depth_area PRIVATE_TABLE_JSON
 python -m pytest tests/test_gtsmr_depth_area.py
 ```
+
+To prepare a new candidate from each retained source-bound exact-only JSON:
+
+```sh
+python -m tools.preparation.gtsmr_depth_area PRIVATE_TABLE_JSON \
+  --log-area-output NEW_PRIVATE_TABLE_JSON \
+  --source-sha256 ORIGINAL_PAYLOAD_SHA256 \
+  --policy-evidence https://github.com/Chain-Frost/pmp-toolkit/issues/20#issuecomment-7253075667
+```
+
+The command verifies the source digest, preserves all curve samples, validates
+both payloads and prints old/new SHA-256 identities. It refuses existing output
+paths, including the input. It does not modify manifests or install data. The
+local custodian must update the new version's metadata, source notices and
+trusted pins and verify the combined profiles with the current compatible
+Toolkit build. Record actual wheel/commit/hash per replay as evidence, not as
+a permanent wheel-specific compatibility restriction. Retain missing brackets,
+source increases and domain refusal. No re-extraction is required.
 
 ## Subsequent numerical payloads
 
