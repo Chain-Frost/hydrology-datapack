@@ -22,11 +22,14 @@ donor pack, notice, payload and historical receipt unchanged.
 ## Candidate inventory and ownership
 
 The [machine-readable draft inventory](../schemas/distribution-candidate-v1.json)
-contains 19 resource IDs, exact payload schemas and the 15 prepared hashes
-already recorded in GitHub acceptance receipts. It is an acceptance-input
-template, not a new runtime manifest or JSON Schema. Its null pack version,
+retains the provisional 19-resource donor baseline, exact payload schemas
+and the 15 prepared hashes already recorded in GitHub acceptance receipts.
+It is an acceptance-input template, not a new runtime manifest or JSON
+Schema. Its null pack version,
 seven null target-manifest hashes and four null temporal-resource hashes
 are deliberately unresolved. The acceptance command refuses these nulls.
+The named conditional applicability resource below is not yet included:
+its real payload, hash and source qualification have not been established.
 
 Complete and independently review a private copy after assembling the new
 staging profiles. Obtain the four temporal hashes from the verified WPI.2
@@ -71,12 +74,68 @@ The initial ten-resource catalogue remains historical preflight scope;
 it does not describe this combined distribution. Use the completed
 distribution inventory for final acceptance.
 
-Agent B owns source-backed applicability under #7/#25. Before membership
-is frozen, obtain its decision on the native attributes, boundary sides,
-overlap/transition, season, area, duration and coverage rules, including any
-additional required rule-resource ID and schema. The two raw vector
-resources do not by themselves implement that mapping. Amend this
-candidate through review if an extra resource is required.
+Agent B owns source-backed applicability under #7/#25. Its
+[distribution response](https://github.com/Chain-Frost/pmp-toolkit/issues/25#issuecomment-7258076843)
+identifies the additional resource and same-profile contract described
+below. The two raw vector resources do not by themselves implement that
+mapping. Retain this 19-resource baseline provisionally until the actual
+edition-specific qualification is complete; do not manufacture a rule
+payload from synthetic examples or infer its hash from the schema.
+
+### Conditional applicability resource
+
+| Target profile | Conditional resource ID | Payload schema | Prepared hash / status |
+| --- | --- | --- | --- |
+| vectors | bom.pmp.applicability-rules | bom.pmp.applicability-rules-v1 | Pending actual reviewed payload and source qualification |
+
+The preferred integrated distribution would contain **20 resources across
+the same seven profiles**, with this JSON alongside both existing vector
+resources. Toolkit [PR #53](https://github.com/Chain-Frost/pmp-toolkit/pull/53)
+implements the loader contract; the
+[versioned interface documentation](https://github.com/Chain-Frost/pmp-toolkit/blob/7b1580b0a11c6818ccc1448e91177f23131a5dfc/docs/APPLICABILITY.md#qualification-record-schema-1)
+describes the required record. Software support does not supply or qualify
+the real policy record.
+
+The JSON must bind the exact shared GeoPackage SHA-256
+`85032e6323a498a5869a451d44f4b5de82610415b4328ad1e49905a94a96b3a6`,
+native feature IDs, raw `PMP_ZONE` labels and typed `Area` values, and the
+independently reviewed source edition and semantic roles. Preserve the
+integer/real attribute distinction and explicit blank/sentinel handling.
+The record also carries qualified duration/season/area rules, uncertainty,
+coverage/boundary decisions, GSDM controls and any reviewed distance policy.
+The [source-qualification update](https://github.com/Chain-Frost/pmp-toolkit/issues/25#issuecomment-7258208476)
+still requires actual held-edition feature binding, GSDM topology and
+distance/coverage/boundary acceptance. Missing or unsupported external
+domains remain unqualified; schema examples are not source evidence.
+
+For a bundled record, `vector_manifest_sha256: null` is valid **inside the
+qualification payload only**, when that record and both GeoPackage-layer
+resources are installed from the same profile. This avoids a circular
+manifest digest: the independently trusted index/manifest pins all three
+resources, and the loader verifies co-membership and records the actual
+installed manifest. It does not permit null manifest/resource hashes in
+the completed distribution-acceptance inventory.
+
+During owner-local qualification, the separate sidecar route instead binds
+the exact installed vector manifest and an independently trusted JSON
+SHA-256. It can reuse immutable WPD.2 without changing that profile. A
+sidecar is not silently part of the 19-resource distribution or a substitute
+for admitting and recording the bundled twentieth resource.
+
+Once Agent B supplies the qualified actual payload and Agent E records
+scientific disposition of its declared coverage, amend a reviewed inventory
+copy by adding
+`bom.pmp.applicability-rules` with schema `bom.pmp.applicability-rules-v1`
+and its actual SHA-256 under `profiles.vectors.resources`. Add the resource,
+notices and verification record to the new vectors manifest, then pin that
+new manifest in the inventory. Preserve every existing donor payload hash.
+Use a new version if the baseline profiles have already been sealed.
+
+Keep pending membership in this document until then; the strict inventory
+has no optional-resource or pending-membership field. Acceptance of a
+completed 19-resource baseline proves only that declared baseline. It does
+not complete the automatic-applicability distribution. State the actual
+19- or 20-resource scope and remaining qualification gate in the handoff.
 
 Agent E owns scientific disposition and final integrated assessment under
 [#20](https://github.com/Chain-Frost/pmp-toolkit/issues/20). Its
@@ -200,7 +259,9 @@ notice/evidence files. No original source extraction is required.
    the selected canonical payloads and required original notice bytes.
    Preserve the resource paths where practical; if evidence filenames
    collide, use distinct paths in the new manifest without changing the
-   retained evidence bytes.
+   retained evidence bytes. Include the conditional rule JSON in vectors
+   only after its actual qualification and hash are available; otherwise
+   identify the result as the provisional 19-resource baseline.
 3. Create new v1 manifests and complete source/rights/verification metadata.
    Use `authorised-local` for this candidate. Preserve unresolved
    scientific limitations; do not relabel them verified to pass a check.
@@ -212,13 +273,18 @@ notice/evidence files. No original source extraction is required.
    Finalize the manifest only after all content is complete.
 5. Complete a private copy of the draft inventory with the chosen version,
    all seven new manifest hashes and the four verified temporal hashes.
+   For the qualified 20-resource target, add the exact rule-resource pin
+   to vectors before final manifest/inventory review as described above.
    Independently review that inventory. Never recompute its expected hashes
    merely to make changed files pass.
 6. Run distribution acceptance with a current compatible Toolkit wheel and
    local wheelhouse on Python 3.11, then Python 3.14 for integration.
    The wheel must contain the accepted v2 GSDM spatial decoder from #44
-   and any required Agent B integration. Toolkit main
-   `7949789dce3504ba9a29f38ab75e7dc34919bb21` alone lacks #44.
+   and the accepted #53 loader when testing the applicability record.
+   The earlier transport-test build from Toolkit
+   `7949789dce3504ba9a29f38ab75e7dc34919bb21` is harness evidence, not a
+   method-complete acceptance build; it lacks #44. Refresh the live
+   integration state before selecting the final compatible build.
    Record actual commit/wheel hash and dependencies in the acceptance
    evidence; do not impose a permanent historical-wheel restriction.
 7. Have Agent E run the bounded integrated method/output checks against
@@ -298,7 +364,7 @@ are unchanged.
 | --- | --- |
 | #3 / distribution | Actual source-specific notices, original links, transformation records and reviewed admission dispositions in every delivered profile |
 | #24 / distribution + Agent E | Complete numerical, temporal, spatial and scenario membership; preserved donor hashes; new-profile acceptance and explicit policy limitations |
-| #25 / Agent B + distribution | Authoritative applicability mapping and any added rule resource; existing vector bytes/attributes preserved in final distribution |
+| #25 / Agent B + distribution | Actual edition-specific qualification and reviewed bom.pmp.applicability-rules payload/hash; co-membership with unchanged vector bytes/attributes in the conditional 20-resource distribution |
 | #27 / completed | Bounded national-grid preparation is closed; reuse its conversion/parity evidence and keep final packaging in #24/#28 and notices in #3 |
 | #28 / distribution + Agent A | Reproducible profiles, offline installed inventory, refreshed companion and release documentation; infrastructure already integrated |
 | #20 / Agent E | Final integrated scientific/engineering disposition using the exact current wheel and new candidate, with retained discrepancies |
