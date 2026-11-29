@@ -58,8 +58,8 @@ def prepare_table(kind: Kind, transcription: bytes) -> dict[str, object]:
         raise PackError("Unsupported scenario table kind")
     try:
         reader = csv.reader(io.StringIO(transcription.decode("utf-8-sig"), newline=""), strict=True)
-        header = next(reader, [])
-        if tuple(header) != HEADERS[kind]:
+        header = next(reader, None)
+        if header is None or tuple(header) != HEADERS[kind]:
             raise PackError("Unexpected scenario source columns")
         rows = list(reader)
     except (UnicodeDecodeError, csv.Error) as error:
