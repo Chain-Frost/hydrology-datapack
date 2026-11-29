@@ -115,6 +115,17 @@ def _link_text(text: str) -> str:
     return text
 
 
+def _without_containers(text: str) -> str:
+    """Remove quote/list prefixes from every line in the refusal-only view."""
+    lines: list[str] = []
+    for line in text.splitlines():
+        line = line.lstrip()
+        while line.startswith(">"):
+            line = line[1:].lstrip()
+        lines.append(_LIST_PREFIX.sub("", line))
+    return "\n".join(lines)
+
+
 def _reserved_field_alias(line: str) -> bool:
     """Recognise reserved labels only to refuse them outside explicit records.
 
@@ -125,8 +136,7 @@ def _reserved_field_alias(line: str) -> bool:
     visible = _EvidenceText()
     visible.feed(line)
     visible.close()
-    text = "".join(visible.parts).strip().lstrip("> \t")
-    text = _LIST_PREFIX.sub("", text)
+    text = _without_containers("".join(visible.parts))
     # Inspect displayed labels independently of URL parsing; link destinations
     # may themselves contain nested parentheses or reference-link syntax.
     for label in _LINK_LABEL.finditer(text):
@@ -134,7 +144,7 @@ def _reserved_field_alias(line: str) -> bool:
         if plain_label in _RESERVED_LABELS:
             return True
     text = _link_text(text)
-    text = _LIST_PREFIX.sub("", text.translate(_MARKUP).strip().lstrip("> \t"))
+    text = _without_containers(text.translate(_MARKUP))
     return any(pattern.search(text) is not None for pattern in (_FIELD_ALIAS, _FIELD_CELL, _FIELD_ALONE))
 
 

@@ -254,6 +254,7 @@ def test_transformation_field_cannot_be_hidden_after_section_boundary(tmp_path: 
         b"**Value treatment:** changed",
         b"Value\ntreatment: changed",
         b"- **Value\n  treatment:** changed",
+        b"> - **Value\n>   treatment:** changed",
         b"| Value treatment | changed |",
         b"| **Value treatment:** | changed |",
         b"<table><tr><th>Value treatment</th><td>changed</td></tr></table>",
@@ -284,6 +285,30 @@ def test_all_reserved_labels_refuse_aliases_after_boundary(tmp_path: Path, label
     manifest = public_stage(staged)
     evidence = manifest["resources"][0]["verification"]["evidence"]
     (staged / evidence).write_bytes(TRANSFORMATION + b"## Detailed verification\n\n- **" + label + b":** conflicting\n")
+    manifest["files"][evidence] = file_digest(staged / evidence)
+    with pytest.raises(PackError, match="Transformation field outside a record"):
+        render_notice_index(staged, manifest)
+
+
+@pytest.mark.parametrize(
+    "label",
+    [b"Preparation steps", b"Value treatment", b"Values and precision", b"Structure and metadata", b"Preserved"],
+)
+@pytest.mark.parametrize(
+    "first, continuation",
+    [(b"> - ", b">   "), (b"> > 1. ", b"> >    "), (b"  > * ", b" > "), (b"\\> - ", b"\\>   ")],
+)
+def test_quoted_soft_wrapped_reserved_fields_refused(
+    tmp_path: Path, label: bytes, first: bytes, continuation: bytes
+) -> None:
+    staged = tmp_path / "staged"
+    manifest = public_stage(staged)
+    evidence = manifest["resources"][0]["verification"]["evidence"]
+    start, separator, end = label.partition(b" ")
+    field = first + b"**" + start + b"\n" + continuation + end + b":** conflicting\n"
+    # The one-word label also exercises a soft wrap between the label and colon.
+    assert separator or label == b"Preserved"
+    (staged / evidence).write_bytes(TRANSFORMATION + b"## Detailed verification\n\n" + field)
     manifest["files"][evidence] = file_digest(staged / evidence)
     with pytest.raises(PackError, match="Transformation field outside a record"):
         render_notice_index(staged, manifest)
