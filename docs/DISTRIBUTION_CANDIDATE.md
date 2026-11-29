@@ -149,6 +149,40 @@ coordinates integration, issue closure and release sequencing through
 [#1](https://github.com/Chain-Frost/pmp-toolkit/issues/1). These are distinct
 from checking the integrity of an assembled distribution.
 
+### Agent E disposition and public subset
+
+Agent E's [follow-up disposition](https://github.com/Chain-Frost/pmp-toolkit/issues/20#issuecomment-7259888653)
+accepts this preparation/transport approach and the exact-hash, feature-ID,
+raw-label and typed-attribute rule-binding design. The same-profile rule
+resource and pinned sidecar routes are accepted contracts. Actual rule
+payload qualification, coverage and its prepared hash remain outstanding;
+this decision does not qualify national automatic applicability.
+
+The 19-resource/seven-profile inventory remains an owner-local provisional
+candidate, or 20 resources if the actual rule record passes. Public admission
+is a separate reviewed selection. If item-specific redistribution terms for
+the ARR-adapted IPCC SPM.1 projection table are not documented, **omit the
+`climate-projection` profile from the public release** and retain the manual
+sourced warming route. The `climate-rate` profile and other admitted resources
+are unaffected. Existing owner clearance for the bounded scope stands; do
+not request it again or describe it as an independent publisher grant.
+
+With that omission, the public selection would contain 18 resources across
+six profiles, or 19 resources across six profiles with the qualified rules
+record. These counts assume every other selected resource is admitted; they
+do not establish those admissions or authorise publication. Create a separate
+reviewed public inventory, omit the entire projection profile and pin all
+new public manifests under a new immutable version using the existing
+`public` distribution class. Do not
+change the owner-local draft or silently remove a resource from a sealed pack.
+
+Keep the verified WP13 projection bytes and historical evidence unchanged in
+authorised custody. Licensing of archived IPCC figure data does not by itself
+establish the adapted table's rights. The related CEDA figure dataset cited
+by Agent E has no established exact-table or baseline equivalence here; do
+not substitute it, regenerate values or claim that it clears the held table.
+Record the actual public scope and any omitted capability in release evidence.
+
 ## Immutable donor selection
 
 Reuse the following existing payloads and evidence. Do not re-extract
@@ -248,8 +282,10 @@ does not establish value preservation.
 
 ## Owner-local assembly and acceptance
 
-This remaining work requires the retained private profiles and original
-notice/evidence files. No original source extraction is required.
+This remaining work requires access to the retained private profiles and
+original notice/evidence files. Composition and offline acceptance can run
+in an authorised cloud or owner-local environment once those bytes are
+available. No original source extraction is required.
 
 1. Verify the nine donor profile identities above against the actual
    retained index, archive and embedded manifest bytes. Read the WPI.2
