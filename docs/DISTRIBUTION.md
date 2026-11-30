@@ -23,12 +23,22 @@ The smooth DEFLATE TIFF also passed local packaging, installation and re-verific
 
 ## Review and release sequence
 
+The [combined candidate inventory](DISTRIBUTION_CANDIDATE.md) records the
+retained prepared profiles and unresolved final membership/pins. Use the
+[distribution acceptance command](DISTRIBUTION_ACCEPTANCE.md) on reviewed
+new staging profiles to check the complete selection, reproduce the assets
+and exercise a current compatible installed Toolkit offline. The helper
+records the tested wheel hash as evidence, without changing runtime
+compatibility or granting source/scientific admission.
+
 1. Use a scoped PR and record the preparation commit, source identities and item-specific rights basis. Use the same rules as Toolkit for squash-only PRs to `main`, strict successful Datapack CI checks, linear history and resolved conversations. Use a PR-only owner bypass and record independent exact-head review.
 2. Prepare immutable resources. Pass schema and pack checks, replacement and offline replay tests, conversion-specific criterion checks, source notice inspection and clean installed Toolkit verification on the supported OS/Python lanes.
 3. Review the release inventory, per-file actual sizes, profile scope, independent scientific verification, licensing and Toolkit compatibility. Stage each version and index with `python -m tools.preparation.build_pack STAGED NEW_OUTPUT`. No uploads are performed by this command.
 4. Obtain explicit owner approval for the admitted release. Confirm the selected exact `main` commit, tag guard and GitHub immutable release setting. Draft a release for that exact commit, attach each pinned versioned bundle and its index, record the SHA-256 of each index independently in the release acceptance record, and verify the draft attachments against that record. Publish only after the owner authorises the verified draft.
 5. Treat the version, tag, checksums and assets as permanent. Publish corrected data under a new version with a changelog entry. Keep previously installed versions usable for replay.
 
-Publishing is disabled by default. CI has read-only permissions and no publish job. Require affirmative item-specific permission and independent scientific verification before distributing BoM-derived material. Keep originals in authorised reference storage, outside this repository and release artifacts.
+Publishing is disabled by default. CI has read-only permissions and no publish job. The [owner redistribution decision](https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7254376356) records project-owner clearance for the discussed prepared numerical and spatial data; record it with the applicable original source terms and limits, not as a new publisher licence. Independent scientific verification and explicit release approval remain required. Keep originals in authorised reference storage, outside this repository and release artifacts.
+
+Every public profile must include the generated `THIRD_PARTY_NOTICES.md` in its delivered folder, the complete applicable original source notices, and the exact public publisher source links for users to obtain the unmodified data. The public build checks the generated index, pinned notices and per-resource transformation disclosures (including value changes, metadata, preservation and verification); see [the preparation instructions](PROVENANCE.md#delivered-folder-source-directory).
 
 [Immutable Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) · [Programme assignment #28](https://github.com/Chain-Frost/pmp-toolkit/issues/28)

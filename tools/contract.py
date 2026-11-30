@@ -47,12 +47,22 @@ class Index(TypedDict):
 
 
 class Source(TypedDict):
+    publisher: str
+    rightsholder: str
+    title: str
+    edition: str
+    official_url: str
+    acquisition_id: str
+    original_name: str
+    sha256: str
     notice: str
 
 
 class Conversion(TypedDict):
     operator: str
     method: str
+    tool: str
+    version: str
 
 
 class Decision(TypedDict):
@@ -62,6 +72,9 @@ class Decision(TypedDict):
 
 class Verification(Decision):
     evidence: str
+    date: str
+    tolerance: str
+    known_limitations: str
 
 
 class Resource(TypedDict):
@@ -73,6 +86,12 @@ class Resource(TypedDict):
     layer: NotRequired[str]
     crs: NotRequired[str]
     source_ids: list[str]
+    locator: str
+    units: str
+    precision: str
+    uncertainty: str
+    coverage: str
+    interpolation: str
     conversion: Conversion
     rights: Decision
     verification: Verification

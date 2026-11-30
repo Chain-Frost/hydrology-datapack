@@ -7,6 +7,8 @@ This foundation demonstrates distribution with fictional data. Australian PMP da
 - [Manifest and compatibility contract](docs/CONTRACT.md)
 - [Architecture, governance and release procedure](docs/DISTRIBUTION.md)
 - [Source attribution and licence records](docs/PROVENANCE.md)
+- [Combined distribution candidate and retained profile identities](docs/DISTRIBUTION_CANDIDATE.md)
+- [Reproducible multi-profile and current Toolkit acceptance](docs/DISTRIBUTION_ACCEPTANCE.md)
 - [Development and synthetic verification](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 

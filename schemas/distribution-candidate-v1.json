@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "pack_version": null,
+  "profiles": {
+    "gsdm": {
+      "manifest_sha256": null,
+      "resources": {
+        "gsdm.dda": {
+          "schema": "gsdm.dda-v1",
+          "sha256": "52433cea8ef85e41165e8961b120b617cee74d4b42417f9b8641d727c710d4c5"
+        },
+        "gsdm.temporal": {
+          "schema": "pmp.temporal-v1",
+          "sha256": null
+        },
+        "gsdm.table2": {
+          "schema": "gsdm.table2-v1",
+          "sha256": "17757c9be5f8315bc4b6a6749ad89991f77591b581a41030c448073f2299928f"
+        },
+        "gsdm.spatial-template": {
+          "schema": "gsdm.spatial-template-v2",
+          "sha256": "2d489e78828df468c2b3369df79f06e411b5476c922cf146932fb69641bf6f03"
+        }
+      }
+    },
+    "gtsmr": {
+      "manifest_sha256": null,
+      "resources": {
+        "gtsmr.depth-area.coastal-annual": {
+          "schema": "gtsmr.depth-area-v1",
+          "sha256": "eda69fcb38b5922901eee6a732cd80c6f3989842c1b65eb49ce44de9f49a5dbe"
+        },
+        "gtsmr.depth-area.inland-annual": {
+          "schema": "gtsmr.depth-area-v1",
+          "sha256": "b043eb88b62aa563087d95168d803c30acd57e25caf2b8b4fa90e0dd1f430b73"
+        },
+        "gtsmr.depth-area.swwa-winter": {
+          "schema": "gtsmr.depth-area-v1",
+          "sha256": "0bc433b67c04b0324663f17f991c4661a26ff161322ee5b9b2554850c38cd38e"
+        },
+        "gtsmr.temporal.coastal": {
+          "schema": "pmp.temporal-v1",
+          "sha256": null
+        },
+        "gtsmr.temporal.inland": {
+          "schema": "pmp.temporal-v1",
+          "sha256": null
+        },
+        "gtsmr.temporal.swwa": {
+          "schema": "pmp.temporal-v1",
+          "sha256": null
+        }
+      }
+    },
+    "spatial": {
+      "manifest_sha256": null,
+      "resources": {
+        "bom.epw.annual": {
+          "schema": "bom.native-grid-v1",
+          "sha256": "447f171688aa69daf5e3e012b13297dc2ed9f95d1f6cd52830aaa19b6b72e6de"
+        },
+        "bom.gtsmr.epw.winter": {
+          "schema": "bom.native-grid-v1",
+          "sha256": "69fadac82a1ca658f4187a779747f8a13946d6aa5e1debfabd509eec2cc8742b"
+        },
+        "bom.gtsmr.daf": {
+          "schema": "bom.native-grid-v1",
+          "sha256": "4c0fcff623bfe93f38526aaa7f1213da7a7e87a377a6aa168d7d965d54da5402"
+        },
+        "bom.gtsmr.taf": {
+          "schema": "bom.native-grid-v1",
+          "sha256": "623f5a699b93dee51bdf17640c75ad35f2a37f84f7f897508230880af1d0432b"
+        }
+      }
+    },
+    "vectors": {
+      "manifest_sha256": null,
+      "resources": {
+        "bom.pmp.method-zones": {
+          "schema": "bom.pmp.method-zones-v1",
+          "sha256": "85032e6323a498a5869a451d44f4b5de82610415b4328ad1e49905a94a96b3a6"
+        },
+        "bom.gsdm.duration-limits": {
+          "schema": "bom.gsdm.duration-limits-v1",
+          "sha256": "85032e6323a498a5869a451d44f4b5de82610415b4328ad1e49905a94a96b3a6"
+        }
+      }
+    },
+    "climate-rate": {
+      "manifest_sha256": null,
+      "resources": {
+        "arr.climate.rainfall-rates": {
+          "schema": "arr.climate.rainfall-rates-v1",
+          "sha256": "fc0cfe84ae1daad8ecc48d3a2a5e185b8d91ff5473dba5b784a7bda7383c3667"
+        }
+      }
+    },
+    "climate-projection": {
+      "manifest_sha256": null,
+      "resources": {
+        "arr.climate.global-warming": {
+          "schema": "arr.climate.global-warming-v1",
+          "sha256": "eca68615c601c4396a3b7006c33fc14a0d02937b450cc91493a14d11e249c76e"
+        }
+      }
+    },
+    "gsdm-seasonal": {
+      "manifest_sha256": null,
+      "resources": {
+        "gsdm.monthly-moisture": {
+          "schema": "gsdm.monthly-moisture-v1",
+          "sha256": "7d1f8cab3e8296ed0a00f0db44d6376c798a4e534329ec54d1735ff563f8ca69"
+        }
+      }
+    }
+  }
+}
