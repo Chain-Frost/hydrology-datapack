@@ -6,36 +6,108 @@ distribution, coordinated through Toolkit [#3](https://github.com/Chain-Frost/pm
 [#25](https://github.com/Chain-Frost/pmp-toolkit/issues/25),
 [#27](https://github.com/Chain-Frost/pmp-toolkit/issues/27) and
 [#28](https://github.com/Chain-Frost/pmp-toolkit/issues/28).
-It does not assert that the private files have been assembled, that source
-policies are qualified, or that a public release has been authorised.
+The completed owner-local baseline and remaining admission gates are recorded
+below. No public release has been authorised.
 The [bounded national-grid preparation in #27 is closed](https://github.com/Chain-Frost/pmp-toolkit/issues/27#issuecomment-7257783654).
 Its remaining distribution work is tracked in #24/#28 and notices in #3;
 do not reopen the completed conversion/parity scope for this assembly.
 
-Use a new immutable owner-local candidate, proposed as
-`0.1.0-local.dist.1`, with one version across the seven selected profiles.
-If that version already exists, compare its trusted identity and select a
-new version for different bytes. Select a public version only after the
-required scientific/source dispositions and release approval. Retain every
-donor pack, notice, payload and historical receipt unchanged.
+## Current disposition — 30 November 2026
+
+The [owner-local acceptance receipt](https://github.com/Chain-Frost/pmp-toolkit/issues/20#issuecomment-7265695763)
+records immutable `0.1.0-local.dist.2`, with 19 resources across seven
+profiles, original retained BoM and ARR notices, source locators, transformation
+records and donor evidence. All nine donor ZIP/index/manifest sets matched
+the authoritative pins below, including the first-pinned WPD.2 selection.
+The four temporal payload hashes are now recorded in the accepted receipt.
+The seven archive/index pairs were byte-identical across Windows Python
+3.11.16 and 3.14.6 offline acceptance runs. QGIS 4.2.3 reopened all six
+relocated layers with the new profile bindings.
+[WP18 accepted this baseline preparation and transport](https://github.com/Chain-Frost/pmp-toolkit/issues/20#issuecomment-7265738246).
+This is recorded owner-local evidence, not a new independent byte inspection
+or final integrated scientific assessment.
+
+| Retained dist.2 evidence | SHA-256 |
+| --- | --- |
+| Reviewed inventory | `5fd1da314d5214fd4375ab78fd65cb257f03268e05268dd9ea90bebe14c77c71` |
+| Python 3.11.16 acceptance receipt | `2796f6819d427a1809ad3d5c550a3cee14352a206dfa2d2d2e54c896a58947a0` |
+| Python 3.14.6 acceptance receipt | `bd1699fb1511cce1997b92f97e93004d861a45d563b34446f362f0cc7569461b` |
+| Refreshed QGIS companion | `dc96770e1fefa4a8d747655860ebd7397cfa449b2d1fbf11e33691f3c1e80f60` |
+| Viewer receipt | `3cb2de4d5b98e90a09709c05310b1f53c408ef521aec568e8642631292eb83ad` |
+
+The transport Toolkit commit was `4d9a35c2a11a5ef5a4ccc0a23d274b3ba806116d`
+and its wheel SHA-256 was
+`814ca692f7e27ee0614db1fee82868b4b64cff14e74136616d052b01894af9e8`.
+The test records that wheel as evidence, not a permanent compatibility pin.
+Keep the complete existing reviewed inventory, original receipts and assets
+in authorised custody. Do not reconstruct the inventory from the public
+hash table or repeat the accepted baseline assembly.
+
+### Next owner-local version
+
+The [bounded rule disposition](https://github.com/Chain-Frost/pmp-toolkit/issues/20#issuecomment-7265738246)
+conditionally accepts the prepared same-profile rule candidate
+`b07a1a8a6062e6ac8110840a4f6e4bc401e369b343bcb0787d01a6138238b58d`
+subject to confirmation by the custodian and Agent B of its exact content
+and accompanying review/provenance/limitations. The 5,000 m distance is a
+conservative project review/screening convention, not BoM-prescribed
+accuracy, a measured source positional error, or a guarantee beyond that
+distance. Source-specific positional error remains unknown; EPSG:4283 is the
+owner-adopted assignment. Retain the three-hour automatic GSDM floor only,
+qualified coverage, ordinary area up to 1,000 km² and seasonal area up to
+500 km² south of 30° S, no nearest-line interpolation, and unresolved
+external domains. Preserve the original 54/56 control receipt and the
+supplementary supported-area seam checks.
+
+Confirm the payload's review text as well as its numerical policy. The
+Toolkit rule loader carries the JSON review string into the returned
+qualification reference; do not present a pre-disposition status as the
+current acceptance. Where the payload clearly records historical evidence
+and the new disposition can be supplied unambiguously by bound verification
+and manifest records, preserve its exact digest. Where current runtime
+review text needs updating, retain the original candidate and pin a new
+payload digest after review. No scientific numerical rule changes are
+implied by this disclosure update. Preserve original notices and receipts
+and create new hash-bound evidence for the added resource.
+
+After confirmation, prepare a new immutable 20-resource/seven-profile
+`authorised-local` version (propose `0.1.0-local.dist.3` if unused).
+Use the sealed dist.2 payloads and approved rule JSON; keep all 19 existing
+resource digests unchanged. Create new metadata, notices, manifest/index
+pins and companion bindings as required by the common version.
+The existing acceptance procedure applies to this new selection.
+Use Agent A's exact reviewed integrated Toolkit wheel for the focused
+installed rule-load/identity and representative eligibility checks and
+Agent E's final integrated assessment. Do not repeat source extraction,
+conversion, the full historical 56-control campaign or unrelated replays.
+
+Packaging and verification may use the authorised custody PC directly;
+a cloud copy of the national binaries is not a prerequisite for using
+existing accepted custody evidence. Use private transfer only if an
+actual inspection or build requires it. No original archives, private
+fixtures or unnecessary trace geometry belong in public Git or CI.
+Public selection remains separate: exclude climate-projection pending
+item-specific terms and retain the manual sourced warming route; admit
+other resources individually and obtain explicit owner release approval.
+
+The remainder of this document preserves the original donor plan and
+reproducible assembly procedure for traceability. For the next version,
+reuse the accepted baseline and the current rule disposition above instead
+of repeating the original donor-assembly steps.
 
 ## Candidate inventory and ownership
 
 The [machine-readable draft inventory](../schemas/distribution-candidate-v1.json)
-retains the provisional 19-resource donor baseline, exact payload schemas
-and the 15 prepared hashes already recorded in GitHub acceptance receipts.
-It is an acceptance-input template, not a new runtime manifest or JSON
-Schema. Its null pack version,
-seven null target-manifest hashes and four null temporal-resource hashes
-are deliberately unresolved. The acceptance command refuses these nulls.
-The named conditional applicability resource below is not yet included:
-its real payload, hash and source qualification have not been established.
-
-Complete and independently review a private copy after assembling the new
-staging profiles. Obtain the four temporal hashes from the verified WPI.2
-manifests and actual file bytes; no temporal hashes are inferred from this
-document. A matching resource ID or a hash copied from an unverified
-manifest does not establish donor identity.
+retains the original 19-resource donor plan, exact payload schemas and the
+15 prepared hashes known before dist.2 assembly. It is a historical
+acceptance-input template, not a new runtime manifest or JSON Schema.
+The acceptance command refuses its unresolved null pins. The completed
+dist.2 inventory exists separately in authorised custody and contains all
+actual pins. Use that reviewed inventory unchanged for baseline reference;
+prepare a new reviewed inventory from the new target manifests for the
+conditional twentieth resource. Do not replace its trusted expected hashes
+merely to make changed bytes pass. A matching resource ID or a hash copied
+from an unverified manifest does not establish donor identity.
 
 | Target profile | Resource ID | Payload schema | Format / units |
 | --- | --- | --- | --- |
@@ -78,15 +150,15 @@ Agent B owns source-backed applicability under #7/#25. Its
 [distribution response](https://github.com/Chain-Frost/pmp-toolkit/issues/25#issuecomment-7258076843)
 identifies the additional resource and same-profile contract described
 below. The two raw vector resources do not by themselves implement that
-mapping. Retain this 19-resource baseline provisionally until the actual
-edition-specific qualification is complete; do not manufacture a rule
-payload from synthetic examples or infer its hash from the schema.
+mapping. Retain the accepted 19-resource baseline unchanged until the conditional
+rule admission is complete; do not manufacture a rule payload from
+synthetic examples or infer its hash from the schema.
 
 ### Conditional applicability resource
 
 | Target profile | Conditional resource ID | Payload schema | Prepared hash / status |
 | --- | --- | --- | --- |
-| vectors | bom.pmp.applicability-rules | bom.pmp.applicability-rules-v1 | Pending actual reviewed payload and source qualification |
+| vectors | bom.pmp.applicability-rules | bom.pmp.applicability-rules-v1 | Prepared candidate; exact payload/disclosure confirmation pending |
 
 The preferred integrated distribution would contain **20 resources across
 the same seven profiles**, with this JSON alongside both existing vector
@@ -104,9 +176,9 @@ integer/real attribute distinction and explicit blank/sentinel handling.
 The record also carries qualified duration/season/area rules, uncertainty,
 coverage/boundary decisions, GSDM controls and any reviewed distance policy.
 The [source-qualification update](https://github.com/Chain-Frost/pmp-toolkit/issues/25#issuecomment-7258208476)
-still requires actual held-edition feature binding, GSDM topology and
-distance/coverage/boundary acceptance. Missing or unsupported external
-domains remain unqualified; schema examples are not source evidence.
+is superseded for bounded admission by the current WP18 disposition above.
+Missing or unsupported external domains and longer automatic GSDM duration
+bands remain unqualified; schema examples are not source evidence.
 
 For a bundled record, `vector_manifest_sha256: null` is valid **inside the
 qualification payload only**, when that record and both GeoPackage-layer
@@ -154,12 +226,11 @@ from checking the integrity of an assembled distribution.
 Agent E's [follow-up disposition](https://github.com/Chain-Frost/pmp-toolkit/issues/20#issuecomment-7259888653)
 accepts this preparation/transport approach and the exact-hash, feature-ID,
 raw-label and typed-attribute rule-binding design. The same-profile rule
-resource and pinned sidecar routes are accepted contracts. Actual rule
-payload qualification, coverage and its prepared hash remain outstanding;
-this decision does not qualify national automatic applicability.
+resource and pinned sidecar routes are accepted contracts. The subsequent bounded rule disposition above supplies conditional
+acceptance, not unrestricted national automatic applicability.
 
-The 19-resource/seven-profile inventory remains an owner-local provisional
-candidate, or 20 resources if the actual rule record passes. Public admission
+The completed 19-resource/seven-profile owner-local baseline remains sealed.
+A new version may contain 20 resources once the exact rule record is admitted. Public admission
 is a separate reviewed selection. If item-specific redistribution terms for
 the ARR-adapted IPCC SPM.1 projection table are not documented, **omit the
 `climate-projection` profile from the public release** and retain the manual
@@ -280,12 +351,14 @@ Scenario tables retain original precision, source editions and derivations.
 These statements need the actual existing evidence; a format label alone
 does not establish value preservation.
 
-## Owner-local assembly and acceptance
+## Original owner-local assembly and acceptance procedure
 
-This remaining work requires access to the retained private profiles and
-original notice/evidence files. Composition and offline acceptance can run
-in an authorised cloud or owner-local environment once those bytes are
-available. No original source extraction is required.
+This procedure records how the completed baseline was planned and built.
+For subsequent versions, start with its accepted prepared payloads and
+reviewed inventory rather than repeating donor selection or baseline
+verification. Composition and offline acceptance can run in an authorised
+owner-local or cloud environment with access to the prepared bytes. No
+original source extraction is required.
 
 1. Verify the nine donor profile identities above against the actual
    retained index, archive and embedded manifest bytes. Read the WPI.2
@@ -365,9 +438,10 @@ resources. The retained QGIS companion ZIP
 and receipt
 `12573c1571e75d0397e4e8bf9e9e2f8e34fff16b01004f1750cb5b1f118daded`
 bind the historical second WPD.2 build (now WPD.3), not the new candidate.
-Refresh the new companion's relative profile paths and manifest/index
-checksum metadata, and verify the relocated project against the new
-inventory. Do not claim the old companion receipt validates new pins.
+The refreshed dist.2 companion and receipt are recorded above. For each
+new version refresh its relative profile paths and manifest/index checksum
+metadata, and verify the relocated project against the new inventory.
+Do not claim a historical companion receipt validates new pins.
 The companion must reference the same four TIFFs and two vector layers;
 it must not duplicate the national binaries.
 
