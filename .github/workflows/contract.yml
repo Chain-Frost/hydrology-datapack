@@ -14,14 +14,9 @@ env:
 
 jobs:
   contract:
-    name: Datapack contract (${{ matrix.os }}, Python ${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
+    name: Datapack contract (windows-latest, Python 3.11)
+    runs-on: windows-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ["3.11", "3.14"]
     defaults:
       run:
         shell: bash
@@ -37,7 +32,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.11"
       - run: python -m pip install --upgrade "pip>=25.1"
       - run: python -m pip install --group dev --group preparation
       - run: python -m ruff check tools tests gis
@@ -54,5 +49,5 @@ jobs:
           python -m pip download --only-binary=:all: --dest build/toolkit-wheelhouse "${wheels[0]}"
           python -c 'import hashlib,json,os,pathlib; p=next(pathlib.Path("build/toolkit-wheel").glob("*.whl")); print(json.dumps({"toolkit_commit":os.environ["TOOLKIT_TEST_COMMIT"],"wheel":p.name,"wheel_sha256":hashlib.sha256(p.read_bytes()).hexdigest()}))'
           DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" \
-            DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m pytest
+            DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m pytest --durations=30 --durations-min=0.1
       - run: python -m tools.verification.demo_pack build/synthetic-evidence

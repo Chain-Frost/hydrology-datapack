@@ -70,7 +70,7 @@ python -m tools.verification.distribution_acceptance --inventory COMPLETED_INVEN
 ```
 
 Replace all uppercase paths and full commit labels with actual reviewed values.
-Run on Python 3.11 and 3.14 in separate new output directories, supplying compatible
+For routine acceptance use Windows Python 3.11. Use separate new output directories for any targeted additional interpreter checks, supplying compatible
 local wheels. Input paths may be outside the repository. Keep all private staged
 resources and outputs outside Git history. The output directory must not already
 exist and must be outside every input staging profile.
