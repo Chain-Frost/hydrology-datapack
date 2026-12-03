@@ -1,5 +1,12 @@
 # Reproducible distribution acceptance
 
+**Current disposition:** the complete [public.3 release](https://github.com/Chain-Frost/pmp-datapack/releases/tag/v0.1.0-public.3) (20 resources,
+seven profiles plus QGIS companion) was independently verified and published;
+see [#11 receipt](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7296341904) and [closure](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7297504567). The procedures and
+earlier candidate records below are retained for reproducibility and future
+*new* reviewed versions, not outstanding gates for public.3. Do not rebuild
+or republish unchanged assets or alter existing immutable manifests.
+
 `tools.verification.distribution_acceptance` verifies an explicitly reviewed set
 of **new** staging profiles and prepares its release assets. It does not prepare
 scientific source data, invent admission decisions, modify an existing immutable
