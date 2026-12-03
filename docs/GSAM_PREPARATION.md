@@ -105,17 +105,18 @@ rainfall source listing][source] links the [unmodified GSAM archive][archive]
 The [edition-specific media description][media] identifies the October
 2006 product. These are original-source locators, not proof of the identity
 or licence of every downloadable member. The source listing's CC BY 4.0
-statement refers to material on that page; the [BoM copyright notice][copyright]
-requires checking applicable content-specific terms. The public archive
-link could be identified, but its binary contents and enclosed notice
-could not be inspected in this session. The held-edition notice was
-previously inspected and retained by the owner-local preparer.
+statement refers to material on that page. The [BoM copyright notice][copyright]
+limits default website use to personal or internal use and excludes onward
+supply and commercial use unless other terms apply. The owner-local readback
+verified the physical-media copy and its nested grid archives. Byte equivalence
+to the linked public archive is unestablished.
 
 The [29 November project-owner clearance][owner29], [1 December exact
 20-resource scope][owner1] and [owner-confirmed resolution of those
 source-specific conditions][ownerresolved] remain effective for the
-already-admitted resources. In particular, the GSAM-derived annual EPW
-and method-zone GeoPackage are already covered. The December 1 decision
+already-admitted resources. The GSAM-derived annual EPW, both geometry
+layers in the shared GeoPackage and the applicability-rules JSON were
+verified against the retained public.3 donors. The December 1 decision
 resolved the specified 16 holdbacks, not every other member of the 2006
 GSAM media. The six additional resources below were not in that inventory.
 Apply the existing owner support for BoM redistribution subject to actual
@@ -140,20 +141,33 @@ authorised-local calculation software.
 | `gsam.temporal.coastal` | JSON / `pmp.temporal-v1`; normalized fractions | Eight coastal standard-area design XLS files in `temporal_distributions/standard_area_*` | 40 design AVM patterns, 3-hour increments normalized into cumulative fractions using the existing preparation rule; source totals exactly 100.00%; no change of source clock or standard area. |
 | `gsam.temporal.inland` | JSON / `pmp.temporal-v1`; normalized fractions | Eight inland standard-area design XLS files in `temporal_distributions/standard_area_*` | 40 design AVM patterns, same conversion and independent comparison, separate inland source. |
 
-All six payload digests are listed above (including the two TIFFs in the
-native-grid table). The exact per-workbook original names and digests, any
-outer ZIP member paths, acquisition reference, and the notice file digests
-must be transcribed from the existing sealed source records/manifest in
-owner custody. The public receipts bind the manifest and payloads but do
-not enumerate those individual workbook hashes. The group labels above
-are not substitutes for exact per-member source records. Do not guess
-names, claim the linked archive is byte-identical, download another edition
-as a replacement, or rerun cell conversion to fill this metadata gap.
-The same member-specific evidence is needed to determine whether the
-existing 2006 media permission or a retained resolved term already covers
-these two grids, four depth workbooks and sixteen design workbooks. Keep
-their original source notices, any acquisition/permission correspondence,
-example geometry and source or derivative bytes within authorised custody.
+The owner-local readback matched all 22 source SHA-256 bindings to the
+actual media: four depth XLS files, sixteen design AVM XLS files and
+two ASCII members. The grid source records name the outer ZIPs and
+carry the inner ASCII digests. The owner-local receipt records both
+levels, the exact media-relative member locators, source IDs and original
+filenames. The two ASCII hashes also match the native-grid ledger above.
+The exact receipt and original media are held with the PMP2-F handoff.
+
+For each row below, owner-controlled internal preparation and verification
+are authorised-local. Commercial use of each prepared resource and onward
+redistribution of that representation are held pending the scope shown.
+The retained October 2006 media notice identifies Commonwealth copyright and
+requires both the copyright and disclaimer with any distribution. The
+disclaimer describes the guide's scope, excludes BoM liability and puts
+responsibility for the resulting estimates with the user. The notice does
+not expressly grant commercial use or onward supply of the prepared
+representations. The previously resolved public.3 inventory does not cover
+these six payloads.
+
+| Resource | Onward redistribution scope unestablished | Commercial-use scope unestablished |
+| --- | --- | --- |
+| `bom.gsam.epw.autumn` | Supply of the autumn EPW member as Float64 GeoTIFF with assigned CRS | Commercial use of that prepared autumn EPW grid |
+| `bom.gsam.taf` | Supply of the already-modified GSAM TAF member as Float64 GeoTIFF with assigned CRS | Commercial use of that prepared GSAM TAF grid |
+| `gsam.depth-area.coastal` | Supply of both coastal seasonal XLS series as exact JSON nodes | Commercial use of the prepared coastal table |
+| `gsam.depth-area.inland` | Supply of both inland seasonal XLS series as exact JSON nodes | Commercial use of the prepared inland table |
+| `gsam.temporal.coastal` | Adaptation and supply of eight coastal design AVM XLS series as cumulative normalized fractions | Commercial use of the prepared coastal catalogue |
+| `gsam.temporal.inland` | Adaptation and supply of eight inland design AVM XLS series as cumulative normalized fractions | Commercial use of the prepared inland catalogue |
 
 ### Notices and transformation disclosure
 
@@ -189,15 +203,16 @@ in the resource-specific [disclosure format](PROVENANCE.md#dataset-transformatio
   Independent source/cumulative agreement is 0.05 percentage points;
   no automatic 12-hour or antecedent series is included.
 
-These are disclosure drafts based on completed preparation, not a fresh
-inspection of actual delivered notice bytes. Do not change the existing
-sealed local profiles to retrofit a notice or metadata correction. Review
-their existing bound evidence and generated or retained notice directory;
-if later authorised publication requires changes, use a new reviewed
-immutable profile only for the actual changed bytes and exact admission
-scope. Follow [PROVENANCE.md](PROVENANCE.md) and [DISTRIBUTION.md](DISTRIBUTION.md).
-Original source files are not distributed with the runtime. No new public
-pack is proposed in this PR.
+The readback verified the sealed notice extract against the original
+October 2006 media readme and confirmed the source-notice and verification
+bindings in both manifests. The full media readme and detailed preparation
+JSON remain in the owner-local evidence. The sealed GSAM profile includes
+the notice extract, a third-party notice index and the preparation summary.
+The six disclosures above document the specific transformations behind
+the manifests' generic conversion metadata. Any future authorised public
+profile should bind the detailed applicable disclosures and notices in a
+new reviewed immutable version. Follow [PROVENANCE.md](PROVENANCE.md) and
+[DISTRIBUTION.md](DISTRIBUTION.md).
 
 ### Runtime contract and retained profile selection
 
@@ -221,16 +236,26 @@ admission, integrity and scientific checks remain required.
 | `0.1.0-local.gsam.1/gsam` | `a1d48c9c6863d3cd5f35a99ac771c12635f9deee5af131052e16e6b89b4fe8f9` | `4d15083afd13dbfc41fcb2b0a407e9cfe65806b5ec8e108e137f2862622877d8` | `f5f9ee65ab885eae84f00f0c59e76ebd99977ac2463202567fbc97b4cca547f5` |
 | `0.1.0-local.gsam.1/vectors` | `60352f10e0c0c2940825c2615795830a9464a6266e26ee9395e824e3a034f5fc` | `36bacfa91ce12ceea7ad6cfa4fb58509b8d01f86fb12dcc8c8fef23173f1bb14` | `38ba4a282202cfe6ee3c13b63c132e1550731097f739f7ec38f661bb4d0f283e` |
 
-The `gsam` profile supplies the six new resources and shared
-`bom.epw.annual` (GeoTIFF / `bom.native-grid-v1`, mm); the
-`vectors` profile supplies `bom.pmp.method-zones`
-(GeoPackage / `bom.pmp.method-zones-v1`, layer `pmp_zones`). The
-shared payload digests above are unchanged public.3 donors. Verify
-full actual manifest inventories, including any other resources/layers
-and their admission, rather than infer membership from the GSAM subset.
-The public.3 release receipt [pins the donor profiles][public3] and
-tag `ef694013d6a346d6a424ed25d23b796a9a6060d6`. Public.3 remains unchanged.
-Do not substitute GTSMR winter EPW, DAF or TAF for GSAM autumn or TAF.
+Both profile manifests have schema version 1 and record the resources
+listed below as authorised-local within `0.1.0-local.gsam.1`. The six new
+resource versions are `0.1.0-local.gsam.1`. The four reused resource
+records retain version `0.1.0-public.3` and match their admitted donor bytes
+and source bindings.
+
+| Profile | Reused resource | Format / schema | Layer |
+| --- | --- | --- | --- |
+| `gsam` | `bom.epw.annual` | GeoTIFF / `bom.native-grid-v1` | |
+| `vectors` | `bom.pmp.method-zones` | GeoPackage / `bom.pmp.method-zones-v1` | `pmp_zones` |
+| `vectors` | `bom.gsdm.duration-limits` | GeoPackage / `bom.gsdm.duration-limits-v1` | `gsdm_limits` |
+| `vectors` | `bom.pmp.applicability-rules` | JSON / `bom.pmp.applicability-rules-v1` | |
+
+The two vector layer resources share the GeoPackage digest above. The
+applicability rules JSON SHA-256 is
+`3e88d37ca42c491f678c2d5e1b49e83d84e812c4435c38510328b483873eab3f`.
+The local profiles hold seven and three resources respectively. Their
+23 and 12 source records are manifest-bound. The public.3 receipt
+[pins the donor profiles][public3] and tag
+`ef694013d6a346d6a424ed25d23b796a9a6060d6`.
 
 PMP3-B/PMP3-D: request access through the existing owner-local PMP2-F
 handoff, not by public upload. Match the trusted index, ZIP, manifest
@@ -260,24 +285,15 @@ record exact wheel, pack pins and applicable/refusal outcomes.
 Do not repeat the two full-grid comparisons, workbook transcription,
 cancelled precision investigations, or broad Toolkit campaign.
 
-### Remaining evidence and review
+### Remaining review
 
-Owner-local custodian: read the retained manifests/source ledger and
-notice files, not a fresh source conversion. Verify exact per-member
-names/digests for the four depth and sixteen design workbooks and
-both grid archive/member bindings, actual original notice names/digests,
-source URLs and applicable permission terms. Confirm the complete actual
-profile memberships and existing transformation records. For each of the
-six new payloads, record whether the applicable retained permission
-already covers onward public distribution of this prepared form and
-any commercial use; if it does not, state the precise unresolved term
-or scope, not a blanket restriction on previously admitted data. Keep
-restricted evidence and paths private and use a non-sensitive
-hash-linked receipt at [Datapack #15][dp15] and [Toolkit #19][issue19].
-If no further publication is proposed, the authorised-local disposition
-is sufficient for software review; do not hold the software integration
-on public publication. PMP3-D independently reviews the exact reconciled
-commit and retained provenance; the owner retains release authority.
+The owner-local manifest, source and notice readback is complete. The
+six new payloads remain available for authorised-local software review.
+Any future public or commercial admission requires source terms that cover
+the exact prepared representations above. PMP3-B owns the single
+focused installed replay on its final reviewed Toolkit wheel. PMP3-D
+reviews the final exact revisions and that replay receipt. The owner
+retains release authority.
 
 [replay]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7363938507
 [validation]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7363985624
