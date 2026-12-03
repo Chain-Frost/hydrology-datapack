@@ -7,7 +7,7 @@ Every runtime resource links one or more stable source IDs to local notices and 
 | Fictional signal fixture | Four invented sample pairs, deterministic CSV-to-JSON preparation | Synthetic test use under the accompanying permission |
 | BoM Generalised Short-Duration Method | Numeric tables, curves and spatial templates | Owner cleared the discussed prepared resources in #3; retain actual source terms and per-resource admission/verification evidence. |
 | BoM Generalised Tropical Storm Method and grids | Numerical data, zone vectors and native-cell adjustment grids | Owner cleared the discussed prepared resources in #3; retain actual product and sponsoring-agency terms and verification evidence. |
-| BoM Generalised Southeast Australia Method | Later method-specific resources | Separately qualify any additional resources; include applicable third-party rights. |
+| BoM Generalised Southeast Australia Method | October 2006 native EPW/modified TAF, seasonal depth nodes and design AVM patterns | Shared annual EPW and method-zone payloads admitted in public.3; six new payloads authorised-local. See the [GSAM preparation and item-specific admission record](GSAM_PREPARATION.md) for exact identities, required source notices and remaining onward-distribution evidence. |
 
 ## Preparing an admission record
 

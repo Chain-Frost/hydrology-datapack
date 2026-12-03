@@ -1,5 +1,12 @@
 # Reproducible distribution acceptance
 
+**Current disposition:** the complete [public.3 release](https://github.com/Chain-Frost/pmp-datapack/releases/tag/v0.1.0-public.3) (20 resources,
+seven profiles plus QGIS companion) was independently verified and published;
+see [#11 receipt](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7296341904) and [closure](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7297504567). The procedures and
+earlier candidate records below are retained for reproducibility and future
+*new* reviewed versions, not outstanding gates for public.3. Do not rebuild
+or republish unchanged assets or alter existing immutable manifests.
+
 `tools.verification.distribution_acceptance` verifies an explicitly reviewed set
 of **new** staging profiles and prepares its release assets. It does not prepare
 scientific source data, invent admission decisions, modify an existing immutable
@@ -49,9 +56,10 @@ from the retained WPI.2 profile, without repeating temporal normalization.
 Supply a current compatible Toolkit wheel, its declared source commit, and local
 binary dependency wheels for the interpreter/platform used. The supplied wheel
 filename must identify `pmp-toolkit`, and the observed installed Toolkit version
-must match that wheel version. The actual installed
-Toolkit version must occur in every selected profile's `toolkit_versions`; this
-is the existing v1 version contract. The receipt records the wheel's observed
+must match that wheel version. The legacy manifest `toolkit_versions` list
+records prior testing, not a software version restriction. The installed runtime
+must actually accept the envelope and required payload schemas; exact resource
+identities and observed wheel version are checked. The receipt records the wheel's observed
 SHA-256 and supplied build commit as evidence for that run. It does not introduce
 a historic-wheel hash restriction. A source commit label cannot be independently
 inferred from arbitrary wheel bytes, so it remains explicitly declared build

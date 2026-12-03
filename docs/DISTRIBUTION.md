@@ -21,10 +21,23 @@ On Windows with Rasterio 1.5.2 and GDAL 3.12.2, two fictional 2048 × 2048 float
 
 The smooth DEFLATE TIFF also passed local packaging, installation and re-verification as a 3,938,219-byte synthetic spatial profile with a 357-byte detached index. This shows how data regularity affects size. Keep TIFF compression inside the file and store TIFF members in the bundle. Review measured full-resolution output sizes, mask parity and realistic window performance under #27 before freezing the real profiles.
 
+## Current distribution
+
+[Public.3](https://github.com/Chain-Frost/pmp-datapack/releases/tag/v0.1.0-public.3) is the complete admitted 20-resource/seven-profile release.
+Its [independent receipt](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7296341904) and [coordinator disposition](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7297504567)
+record the accepted asset, manifest, source and offline installation identities.
+The previous candidate inventories and local dist.3 remain historical evidence;
+do not rebuild or republish unchanged assets. Current tag creation/immutability
+rulesets 28281885/28281884 and main ruleset 28281882 are active.
+Public.3 was verified with 0.1.0.dev1. Its existing manifest version list records
+that test history. Current Toolkit checks the supported envelope and resource
+schemas/formats rather than an exact software version list. Software-only
+upgrades do not require a new data release or changes to immutable manifests.
+
 ## Review and release sequence
 
 The [combined candidate inventory](DISTRIBUTION_CANDIDATE.md) records the
-retained prepared profiles and unresolved final membership/pins. Use the
+historical prepared-profile planning and donor identities; the final released membership/pins are in the public.3 receipt above. Use the
 [distribution acceptance command](DISTRIBUTION_ACCEPTANCE.md) on reviewed
 new staging profiles to check the complete selection, reproduce the assets
 and exercise a current compatible installed Toolkit offline. The helper

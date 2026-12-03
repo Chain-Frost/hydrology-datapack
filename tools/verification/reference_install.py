@@ -95,26 +95,27 @@ def _validate_member(stream: BinaryIO, boundary: int, info: ZipInfo, expected_by
         raise PackError(f"ZIP local header disagrees with the directory: {info.filename}")
 
 
-def _manifest(data: bytes, index: Index, toolkit_version: str) -> Manifest:
+def _manifest(data: bytes, index: Index) -> Manifest:
     if len(data) > MAX_MANIFEST or hashlib.sha256(data).hexdigest() != index["manifest_sha256"]:
         raise PackError("Manifest size or hash is invalid")
     manifest = parse_manifest(data)
     for key in ("schema_version", "pack_version", "profile"):
         if manifest[key] != index[key]:
             raise PackError(f"Manifest does not match the pinned {key}")
-    if toolkit_version not in manifest["toolkit_versions"]:
-        raise PackError(f"Incompatible Toolkit version: {toolkit_version}")
     return manifest
 
 
-def verify_installed(directory: Path, index: Index, toolkit_version: str) -> Manifest:
-    """Verify immutable installed files and return their metadata without network access."""
+def verify_installed(directory: Path, index: Index, toolkit_version: str | None = None) -> Manifest:
+    """Verify immutable installed files and return metadata without network access.
+
+    The legacy toolkit_version argument does not gate schema compatibility.
+    """
     require_regular(directory, directory=True)
     require_regular(directory / INSTALL_RECEIPT)
     if parse_index(read_limited(directory / INSTALL_RECEIPT, MAX_INDEX)) != index:
         raise PackError("Installed version and profile are bound to a different asset")
     require_regular(directory / MANIFEST_NAME)
-    manifest = _manifest(read_limited(directory / MANIFEST_NAME, MAX_MANIFEST), index, toolkit_version)
+    manifest = _manifest(read_limited(directory / MANIFEST_NAME, MAX_MANIFEST), index)
     expected = {MANIFEST_NAME, INSTALL_RECEIPT, *manifest["files"]}
     pending = [directory]
     actual: set[str] = set()
@@ -134,9 +135,7 @@ def verify_installed(directory: Path, index: Index, toolkit_version: str) -> Man
     return manifest
 
 
-def _extract(
-    archive: ZipFile, stream: BinaryIO, boundary: int, temporary: Path, index: Index, toolkit_version: str
-) -> None:
+def _extract(archive: ZipFile, stream: BinaryIO, boundary: int, temporary: Path, index: Index) -> None:
     members = archive.infolist()
     by_name = {info.filename: info for info in members}
     if len(by_name) != len(members) or MANIFEST_NAME not in by_name:
@@ -146,7 +145,7 @@ def _extract(
         raise PackError("ZIP manifest exceeds the metadata limit")
     _validate_member(stream, boundary, manifest_info, manifest_info.file_size)
     data = archive.read(manifest_info)
-    manifest = _manifest(data, index, toolkit_version)
+    manifest = _manifest(data, index)
     if by_name.keys() != {MANIFEST_NAME, *manifest["files"]}:
         raise PackError("ZIP contains missing or unexpected members")
     for filename, digest in manifest["files"].items():
@@ -159,8 +158,8 @@ def _extract(
             verify_stream(reader, digest, writer)
 
 
-def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_version: str) -> Path:
-    """Install an explicitly pinned local pack into an owner-controlled data root."""
+def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_version: str | None = None) -> Path:
+    """Install an explicitly pinned pack; the legacy toolkit_version argument is informational."""
     index = parse_index(read_limited(index_path, MAX_INDEX))
     asset = index["asset"]
     require_regular(archive_path)
@@ -180,11 +179,11 @@ def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_versi
             unpacked = Path(staging) / "pack"
             unpacked.mkdir()
             with ZipFile(stream) as archive:
-                _extract(archive, stream, boundary, unpacked, index, toolkit_version)
+                _extract(archive, stream, boundary, unpacked, index)
             (unpacked / INSTALL_RECEIPT).write_bytes(json_bytes(index))
 
             if destination.exists() or destination.is_symlink():
-                verify_installed(destination, index, toolkit_version)
+                verify_installed(destination, index)
                 return destination
             try:
                 unpacked.rename(destination)
@@ -192,5 +191,5 @@ def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_versi
                 if not destination.is_dir():
                     raise
                 # If another process installed first, accept only the same verified bytes.
-                verify_installed(destination, index, toolkit_version)
+                verify_installed(destination, index)
     return destination
