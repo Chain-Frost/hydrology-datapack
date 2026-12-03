@@ -175,6 +175,9 @@ def test_observed_inventory_must_match_full_pins(tmp_path: Path) -> None:
     }
     observed: dict[str, object] = {"toolkit_version": "0.0.0.dev0", "profiles": [observed_profile]}
     assert check_observed_inventory(observed, selected, inventory) == "0.0.0.dev0"
+    # A verified installed inventory is independent of historic software metadata.
+    observed["toolkit_version"] = "0.1.0.dev2"
+    assert check_observed_inventory(observed, selected, inventory) == "0.1.0.dev2"
     observed_resource["sha256"] = "0" * 64
     with pytest.raises(PackError, match="Installed resource hashes or schemas differ"):
         check_observed_inventory(observed, selected, inventory)
@@ -218,7 +221,8 @@ def test_two_profile_acceptance_with_current_toolkit_wheel(tmp_path: Path) -> No
         (second, "temporal", "synthetic.second"),
     ):
         manifest = stage_profile(directory, profile, identifier)
-        manifest["toolkit_versions"] = [str(wheel_version)]
+        manifest["toolkit_versions"] = ["0.1.0.dev1"]
+        assert str(wheel_version) not in manifest["toolkit_versions"]
         (directory / "manifest.json").write_bytes(json_bytes(manifest))
     inventory = inventory_for([first, second])
     inventory_path = tmp_path / "reviewed-inventory.json"

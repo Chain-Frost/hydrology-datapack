@@ -264,11 +264,9 @@ def check_observed_inventory(
         if name in seen or name not in selected:
             raise PackError(f"Unexpected or duplicate installed profile: {name}")
         seen.add(name)
-        manifest = selected[name]["manifest"]
         expected = inventory["profiles"][name]
         if (
-            version not in manifest["toolkit_versions"]
-            or profile.get("pack_version") != inventory["pack_version"]
+            profile.get("pack_version") != inventory["pack_version"]
             or profile.get("manifest_sha256") != expected["manifest_sha256"]
             or profile.get("resource_ids") != sorted(expected["resources"])
         ):

@@ -66,12 +66,15 @@ def test_deterministic_replay_and_notices(tmp_path: Path, release: tuple[Path, P
     assert verify_installed(second, load_index(other_index), TOOLKIT_VERSION)["pack_version"] == NEXT_VERSION
 
 
-def test_incompatible_version_rejected(tmp_path: Path, release: tuple[Path, Path]) -> None:
+def test_historical_toolkit_version_does_not_gate_install(tmp_path: Path, release: tuple[Path, Path]) -> None:
     archive, index_path = release
     root = tmp_path / "data"
-    with pytest.raises(PackError, match="Incompatible Toolkit version"):
-        install(index_path, archive, root, "99.1.1")
-    assert not (root / VERSION / "core").exists()
+    installed = install(index_path, archive, root, "99.1.1")
+    assert installed == root / VERSION / "core"
+    manifest = verify_installed(installed, load_index(index_path), "99.1.1")
+    assert manifest["toolkit_versions"] == [TOOLKIT_VERSION]
+    assert read_json((installed / "resources/signal.json").read_bytes()) == VALUES
+    assert install(index_path, archive, root, "99.1.2") == installed
     assert not list(root.rglob(".staging-*"))
 
 

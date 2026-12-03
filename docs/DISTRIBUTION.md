@@ -29,10 +29,10 @@ record the accepted asset, manifest, source and offline installation identities.
 The previous candidate inventories and local dist.3 remain historical evidence;
 do not rebuild or republish unchanged assets. Current tag creation/immutability
 rulesets 28281885/28281884 and main ruleset 28281882 are active.
-The v1 runtime contract requires an explicitly listed Toolkit distribution
-version. Public.3 was verified with 0.1.0.dev1; coordinate any future version
-compatibility decision with Toolkit before publication, without silently
-bypassing the contract or modifying immutable manifests.
+Public.3 was verified with 0.1.0.dev1. Its existing manifest version list records
+that test history. Current Toolkit checks the supported envelope and resource
+schemas/formats rather than an exact software version list. Software-only
+upgrades do not require a new data release or changes to immutable manifests.
 
 ## Review and release sequence
 
