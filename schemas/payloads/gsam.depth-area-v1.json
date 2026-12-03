@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Candidate GSAM exact depth-area source nodes v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "zone",
+    "policy_evidence",
+    "nodes"
+  ],
+  "properties": {
+    "zone": {
+      "enum": [
+        "coastal",
+        "inland"
+      ]
+    },
+    "policy_evidence": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "season",
+        "duration_s",
+        "area_km2",
+        "depth_mm",
+        "source_locator",
+        "missing_reason"
+      ],
+      "properties": {
+        "season": {
+          "enum": [
+            "summer",
+            "autumn",
+            "winter",
+            "spring"
+          ]
+        },
+        "duration_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "area_km2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depth_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "source_locator": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "missing_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        }
+      },
+      "if": {
+        "properties": {
+          "depth_mm": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "missing_reason": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "missing_reason": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}
