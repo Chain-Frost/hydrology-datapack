@@ -295,6 +295,156 @@ focused installed replay on its final reviewed Toolkit wheel. PMP3-D
 reviews the final exact revisions and that replay receipt. The owner
 retains release authority.
 
+
+## PMP4-D — broader-use disposition (4 December 2026)
+
+The merged ordinary GSAM acceptance and the PMP3-C owner-local admission
+are complete; see the [merged qualification and acceptance receipt][merged19].
+This follow-up does not reopen either. The three owner decisions above
+were reread: 29 November establishes the project's redistribution policy
+for the discussed prepared data; 1 December approves the exact 20-resource
+selection and confirms resolution of its 16 outstanding source conditions.
+No broader publisher grant for the six additions was identified in those
+decisions. Apply any actual wider retained permission if its scope covers
+the additions; exclusion from the earlier inventory alone is not evidence
+of prohibition.
+
+Public-record check on 4 December: the [design rainfall listing][source]
+explicitly offers the GSAM datasets and temporal patterns for download and
+carries a CC BY 4.0 statement for material on the page. Its download points
+to [GSAM_CD_Oct_06.7z][archive]. The archive could not be inspected through
+the web reader; identity and member-specific terms of that public binary
+remain unverified. The [edition description][media] identifies the October
+2006 product. The [current copyright terms][copyright] distinguish specific
+licences from default personal/internal organisational use, which excludes
+commercial use and onward supply. The [BoM data catalogue licensing
+guidance][catalogue-terms] likewise identifies redistribution and commercial
+use as dataset-specific constraints. Searches of BoM and the Australian
+government data catalogue did not identify a separate applicable licence
+record for the six additions. This is a bounded search finding, not proof
+that no permission exists. The page licence and downloadable archive do
+not by themselves settle the historical media's prepared-data rights.
+
+**Disposition (all six):** retain authorised-local internal preparation
+and verification; commercial engineering use and onward supply (including
+free public downloads) remain unestablished. Apply the exact resource/member,
+format and transformation rows above, including the separate coastal and
+inland XLS groups. The original Commonwealth copyright/disclaimer is
+required with any permitted distribution; its retention is not an
+unambiguous commercial/adaptation/onward grant. Do not infer a new
+prohibition from uncertainty or label the prepared data CC BY. Do not
+change the sealed local notices, source records, resource hashes or
+public.3 release. No public admission or payload change is justified by
+the new public-record check alone.
+
+### One bounded owner-custody rights check
+
+Reuse the [PMP3-C admission receipt][admission15] and [independent
+readback][readback15]. The private receipt SHA-256 is
+`fe87bed933725d2e1bde6cc83d10bcf3a08c45cf9d2891358e9c38ce1ef16877`.
+The original readme SHA-256 is
+`bf14b181f3b021b8a005d0e4bb22bea7c14cf25455636c0d7377bdccc789495d`;
+the retained notice extract is
+`afaff6204e272c228c0dc1f813d6c0bae8c1fba290372bb6a2ba37efc094f5ea`.
+Use its 22 exact member locators and hashes, including both nested ZIP
+identities. No numerical readback needs repeating.
+
+Inspect the actual acquisition terms, any media-wide licence or publisher
+correspondence behind the 1 December resolution. In particular determine
+whether its operative wording covers the entire October 2006 GSAM media,
+rather than only the previously selected annual EPW and shared geometry
+resources. If it does, record which of the six rows it covers, including
+permitted recipients, commercial engineering use, preparation/adaptation,
+onward supply of the exact TIFF/JSON representations and any conditions.
+If reliance is instead on terms of the downloadable archive, compare the
+relevant member hashes and notices to the held media and assess those
+terms; byte equality alone does not establish permission. Retain the actual
+terms in custody, with permitted redacted scope, evidence identity, reviewer
+and date in the admission record. Do not request another general owner
+clearance or contact BoM if existing terms resolve the question.
+
+If neither record covers the six, the specific request for the owner to
+approve or make is: confirm whether the Bureau permits commercial
+engineering use and free public onward distribution by this project of
+the two October 2006 grids (autumn EPW and already-modified TAF) as
+lossless Float64 GeoTIFF with GDA94 metadata assignment only, the four
+coastal/inland seasonal depth-area XLS tables as exact JSON nodes, and the
+sixteen standard-area coastal/inland design AVM workbooks as JSON
+cumulative fractions with the original 3-hour clock. Ask whether these
+adaptations may be supplied to commercial and noncommercial recipients,
+under what licence/conditions, and whether the original copyright and
+disclaimer plus attribution, source link and transformation disclosures
+suffice. Attach or identify exact members from the private ledger only
+as permitted. No original archive or cover photograph redistribution is
+requested. Do not send a request without owner authorisation. A scoped
+owner-attested resolution can be recorded consistently with public.3;
+do not misdescribe it as independently inspected publisher correspondence.
+
+### PMP4-C resource selection and conditional assembly
+
+The accepted WA pairing is Inland GSAM / Coastal GTSMR, not an automatic
+national rule or an ordinary WA Inland duration/area grant; see the
+[merged qualification][merged-qualification]. Use separate, explicitly
+pinned method contexts first: the sealed local.gsam.1 GSAM and vectors
+profiles above; the independently verified public.3 GTSMR, spatial and
+vectors profiles from [the public receipt][public3]. Preserve both method
+result identities when comparing alternatives. The [registry][registry]
+rejects mixed versions in one RegistrySet. Public admission is not
+required for authorised-local transition development.
+
+If PMP4-C establishes a single-registry requirement for this specific
+pairing, the minimal additional native-depth resources beyond the
+retained seven GSAM and three vector records are the public.3
+`gtsmr.depth-area.coastal-annual`, `bom.gtsmr.daf` and
+`bom.gtsmr.taf`; add `gtsmr.temporal.coastal` only for an actual GTSMR
+design-burst requirement. The annual EPW is already the verified shared
+donor; include it once. Manual factors do not require the additional
+native grids. No winter, GSDM anchor, climate or other-zone data is needed
+merely to compare the bounded preliminary alternatives. Extend only on a
+reviewed concrete route requirement. Keep the shared vectors and rule
+bindings intact. Use the existing public.3 GTSMR and spatial donor pins
+in the receipt, retain resource versions and exact payload bytes,
+source/notice/evidence bindings, and stage any combined profile set
+under a new unused authorised-local pack version. Rebuild transport
+metadata only. Do not modify an existing seal, loosen registry consistency,
+or reconvert sources. No combined pack has been requested or built here;
+confirm the actual route with PMP4-C before assembly.
+
+### If admission changes
+
+For an affirmative decision on all six, the proposed separate GSAM
+distribution contains the six unchanged prepared additions plus the
+shared annual EPW in a GSAM profile and the existing three-resource
+vectors profile under the same new immutable pack version, retaining
+public.3 as-is. If only some rights are established, do not claim a
+complete GSAM profile or expose a partially supported route; review
+the actual admitted selection and dependencies first. A combined
+public GTSMR selection is not necessary solely for separately pinned
+method contexts.
+
+For a new authorised staging selection, preserve every prepared digest
+in the ledgers, exact source locators/digests (including nested members)
+and original copyright/disclaimer; bind actual applicable permission
+and constraints, and the detailed resource transformation records
+above. Use the existing source-notice generator, review its original
+links and bind the generated index in the manifest. Preserve the
+GeoPackage layer associations and rule hash. Independently check
+notice text and each source/resource binding, manifest, ZIP and trusted
+detached index hashes, reproducible packaging and offline Windows
+Python 3.11 installation of the selected profiles using the current
+reviewed Toolkit wheel; coordinate any runtime check with PMP4-C.
+Follow the existing [distribution acceptance](DISTRIBUTION_ACCEPTANCE.md)
+and release sequence. Unchanged payloads do not require another full
+grid/workbook/scientific replay. No tag, upload, public release or
+change to the existing seals is authorised by this disposition.
+
+[catalogue-terms]: https://www.bom.gov.au/metadata/catalogue/license.shtml
+[merged19]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7387630393
+[merged-qualification]: https://github.com/Chain-Frost/pmp-toolkit/blob/0c388460ecba593a82e8d4e572b4062c52e27bbd/docs/GSAM_QUALIFICATION.md
+[admission15]: https://github.com/Chain-Frost/pmp-datapack/pull/15#issuecomment-7380743496
+[readback15]: https://github.com/Chain-Frost/pmp-datapack/pull/15#issuecomment-7380664289
+[registry]: https://github.com/Chain-Frost/pmp-toolkit/blob/0c388460ecba593a82e8d4e572b4062c52e27bbd/src/pmp_toolkit/data/registry.py#L141-L188
+
 [replay]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7363938507
 [validation]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7363985624
 [issue19]: https://github.com/Chain-Frost/pmp-toolkit/issues/19
