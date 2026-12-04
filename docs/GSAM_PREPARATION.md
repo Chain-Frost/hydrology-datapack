@@ -382,8 +382,9 @@ do not misdescribe it as independently inspected publisher correspondence.
 
 ### PMP4-C resource selection and conditional assembly
 
-The accepted WA pairing is Inland GSAM / Coastal GTSMR, not an automatic
-national rule or an ordinary WA Inland duration/area grant; see the
+The guide-documented conditional WA pairing is Inland GSAM / Coastal
+GTSMR, not an accepted transition workflow, automatic national rule or
+ordinary WA Inland duration/area grant; see the
 [merged qualification][merged-qualification]. Use separate, explicitly
 pinned method contexts first: the sealed local.gsam.1 GSAM and vectors
 profiles above; the independently verified public.3 GTSMR, spatial and
