@@ -6,7 +6,9 @@ worksheet images and official example geometries in local custody.
 The local reference profiles carry the source notice and file-level
 provenance. See the [item-specific admission disposition and resource
 handoff](#pmp3-c--admission-and-immutable-resource-handoff-3-december-2026)
-for the retained authorised-local status and exact remaining rights evidence. The guidebook cover photo
+for the historical authorised-local status, and the [PMP4-D owner-confirmed
+broader-use disposition](#pmp4-d--broader-use-disposition-4-december-2026)
+for current admission and packaging. The guidebook cover photo
 has a separate credit and is excluded from the payloads.
 [GSAM media guide](https://www.bom.gov.au/water/designRainfalls/pmp/gsam_cd.shtml)
 and [BoM copyright](https://www.bom.gov.au/copyright).
@@ -81,6 +83,11 @@ replay and remaining admission decisions. Local source and derivative
 files remain outside Git.
 
 ## PMP3-C — admission and immutable resource handoff (3 December 2026)
+
+**Historical checkpoint.** The source-rights hold below is superseded for
+these exact six prepared representations by the [4 December owner
+confirmation][owner4]. The sealed local.gsam.1 manifests and their
+historical authorised-local markings remain unchanged.
 
 This record supplements the original preparation evidence; it does not
 rebuild or admit a pack. The earlier [PMP2-F receipt][replay] records the
@@ -300,85 +307,57 @@ retains release authority.
 
 The merged ordinary GSAM acceptance and the PMP3-C owner-local admission
 are complete; see the [merged qualification and acceptance receipt][merged19].
-This follow-up does not reopen either. The three owner decisions above
-were reread: 29 November establishes the project's redistribution policy
-for the discussed prepared data; 1 December approves the exact 20-resource
-selection and confirms resolution of its 16 outstanding source conditions.
-No broader publisher grant for the six additions was identified in those
-decisions. Apply any actual wider retained permission if its scope covers
-the additions; exclusion from the earlier inventory alone is not evidence
-of prohibition.
+This follow-up does not reopen either. The 29 November project-owner
+clearance and 1 December resolution covered the discussed public.3
+selection. In the initial PMP4-D review, broader rights for the six
+additions remained unestablished. The official [design rainfall
+listing][source], [GSAM archive][archive], [edition description][media],
+[BoM copyright][copyright] and [catalogue licensing guidance][catalogue-terms]
+are source/terms references, not by themselves a grant of commercial
+use, preparation/adaptation or onward supply. Public binary/member
+equivalence to the retained media remains unverified.
 
-Public-record check on 4 December: the [design rainfall listing][source]
-explicitly offers the GSAM datasets and temporal patterns for download and
-carries a CC BY 4.0 statement for material on the page. Its download points
-to [GSAM_CD_Oct_06.7z][archive]. The archive could not be inspected through
-the web reader; identity and member-specific terms of that public binary
-remain unverified. The [edition description][media] identifies the October
-2006 product. The [current copyright terms][copyright] distinguish specific
-licences from default personal/internal organisational use, which excludes
-commercial use and onward supply. The [BoM data catalogue licensing
-guidance][catalogue-terms] likewise identifies redistribution and commercial
-use as dataset-specific constraints. Searches of BoM and the Australian
-government data catalogue did not identify a separate applicable licence
-record for the six additions. This is a bounded search finding, not proof
-that no permission exists. The page licence and downloadable archive do
-not by themselves settle the historical media's prepared-data rights.
+**Current disposition — owner-confirmed.** On 4 December the owner
+expressly confirmed that the existing permission covers these six
+additional prepared resources, in response to the exact commercial-use,
+adaptation and onward-distribution scope question. See the [recorded owner
+confirmation][owner4]. This resolves the historical broader-use hold on
+the same owner-attested basis as the 1 December public.3 resolution. It
+does not constitute independently inspected publisher correspondence, a
+new blanket licence, an open-data designation, or a grant covering other
+members or original archives.
 
-**Disposition (all six):** retain authorised-local internal preparation
-and verification; commercial engineering use and onward supply (including
-free public downloads) remain unestablished. Apply the exact resource/member,
-format and transformation rows above, including the separate coastal and
-inland XLS groups. The original Commonwealth copyright/disclaimer is
-required with any permitted distribution; its retention is not an
-unambiguous commercial/adaptation/onward grant. Do not infer a new
-prohibition from uncertainty or label the prepared data CC BY. Do not
-change the sealed local notices, source records, resource hashes or
-public.3 release. No public admission or payload change is justified by
-the new public-record check alone.
+| Exact resource | Prepared representation covered | Commercial engineering use and onward distribution |
+| --- | --- | --- |
+| `bom.gsam.epw.autumn` | Autumn EPW Float64 GeoTIFF, EPSG:4283 assignment only | Owner-confirmed, subject to actual applicable conditions |
+| `bom.gsam.taf` | Already-modified TAF Float64 GeoTIFF, EPSG:4283 assignment only | Owner-confirmed, same conditions |
+| `gsam.depth-area.coastal` | Two coastal seasonal XLS series as exact JSON nodes | Owner-confirmed, same conditions |
+| `gsam.depth-area.inland` | Two inland seasonal XLS series as exact JSON nodes | Owner-confirmed, same conditions |
+| `gsam.temporal.coastal` | Eight coastal design AVM XLS series as cumulative normalized fractions, original clock | Owner-confirmed, same conditions |
+| `gsam.temporal.inland` | Eight inland design AVM XLS series as cumulative normalized fractions, original clock | Owner-confirmed, same conditions |
 
-### One bounded owner-custody rights check
+All six are cleared at the source-condition disposition stage for
+preparation of a new separately distributed public candidate, subject to
+independent admission/package review and separate release approval.
+Retain internal-use availability and the existing authorised-local seals.
+Do not rewrite their rights fields, apply a CC BY label solely from the
+download page or apply the software licence to data. Scientific
+qualification and engineering adoption remain separate.
 
 Reuse the [PMP3-C admission receipt][admission15] and [independent
-readback][readback15]. The private receipt SHA-256 is
-`fe87bed933725d2e1bde6cc83d10bcf3a08c45cf9d2891358e9c38ce1ef16877`.
-The original readme SHA-256 is
+readback][readback15]. Private evidence SHA-256:
+`fe87bed933725d2e1bde6cc83d10bcf3a08c45cf9d2891358e9c38ce1ef16877`;
+original readme SHA-256:
 `bf14b181f3b021b8a005d0e4bb22bea7c14cf25455636c0d7377bdccc789495d`;
-the retained notice extract is
+bound notice extract SHA-256:
 `afaff6204e272c228c0dc1f813d6c0bae8c1fba290372bb6a2ba37efc094f5ea`.
-Use its 22 exact member locators and hashes, including both nested ZIP
-identities. No numerical readback needs repeating.
-
-Inspect the actual acquisition terms, any media-wide licence or publisher
-correspondence behind the 1 December resolution. In particular determine
-whether its operative wording covers the entire October 2006 GSAM media,
-rather than only the previously selected annual EPW and shared geometry
-resources. If it does, record which of the six rows it covers, including
-permitted recipients, commercial engineering use, preparation/adaptation,
-onward supply of the exact TIFF/JSON representations and any conditions.
-If reliance is instead on terms of the downloadable archive, compare the
-relevant member hashes and notices to the held media and assess those
-terms; byte equality alone does not establish permission. Retain the actual
-terms in custody, with permitted redacted scope, evidence identity, reviewer
-and date in the admission record. Do not request another general owner
-clearance or contact BoM if existing terms resolve the question.
-
-If neither record covers the six, the specific request for the owner to
-approve or make is: confirm whether the Bureau permits commercial
-engineering use and free public onward distribution by this project of
-the two October 2006 grids (autumn EPW and already-modified TAF) as
-lossless Float64 GeoTIFF with GDA94 metadata assignment only, the four
-coastal/inland seasonal depth-area XLS tables as exact JSON nodes, and the
-sixteen standard-area coastal/inland design AVM workbooks as JSON
-cumulative fractions with the original 3-hour clock. Ask whether these
-adaptations may be supplied to commercial and noncommercial recipients,
-under what licence/conditions, and whether the original copyright and
-disclaimer plus attribution, source link and transformation disclosures
-suffice. Attach or identify exact members from the private ledger only
-as permitted. No original archive or cover photograph redistribution is
-requested. Do not send a request without owner authorisation. A scoped
-owner-attested resolution can be recorded consistently with public.3;
-do not misdescribe it as independently inspected publisher correspondence.
+Use the exact 22 member locators and digests, including nested archive
+bindings. Keep actual applicable permission/conditions and any supporting
+correspondence in authorised custody. No additional general owner
+confirmation, publisher contact or numerical replay is required absent
+genuinely new conflicting evidence. The earlier contemplated request
+for source-rights clarification is superseded. Delivered notice and
+manifest inspection is still required for the new public candidate.
 
 ### PMP4-C resource selection and conditional assembly
 
@@ -411,17 +390,23 @@ metadata only. Do not modify an existing seal, loosen registry consistency,
 or reconvert sources. No combined pack has been requested or built here;
 confirm the actual route with PMP4-C before assembly.
 
-### If admission changes
+### Public candidate selection and verification
 
-For an affirmative decision on all six, the proposed separate GSAM
-distribution contains the six unchanged prepared additions plus the
-shared annual EPW in a GSAM profile and the existing three-resource
-vectors profile under the same new immutable pack version, retaining
-public.3 as-is. If only some rights are established, do not claim a
-complete GSAM profile or expose a partially supported route; review
-the actual admitted selection and dependencies first. A combined
-public GTSMR selection is not necessary solely for separately pinned
+The source-condition decision is affirmative for all six. Prepare the
+separate ordinary GSAM selection: six unchanged additions and the
+shared annual EPW in `gsam`, and the existing three-resource `vectors`
+profile under the same new immutable pack version. The target is ten
+resources across two profiles, retaining public.3 as-is. Select an
+unused version before building; do not create a tag or release. A
+combined GTSMR selection is not needed solely for separately pinned
 method contexts.
+
+Only new staging manifests may use the public distribution class and
+public-admitted resource rights after applicable notice and
+source-condition review. Preserve the resource IDs, schemas, prepared
+bytes and source bindings. Use the reviewed target manifest hashes and
+all ten expected resource digests in a new distribution inventory.
+The sealed local profiles keep their historical admission fields.
 
 For a new authorised staging selection, preserve every prepared digest
 in the ledgers, exact source locators/digests (including nested members)
@@ -439,6 +424,7 @@ and release sequence. Unchanged payloads do not require another full
 grid/workbook/scientific replay. No tag, upload, public release or
 change to the existing seals is authorised by this disposition.
 
+[owner4]: https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7397083620
 [catalogue-terms]: https://www.bom.gov.au/metadata/catalogue/license.shtml
 [merged19]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7387630393
 [merged-qualification]: https://github.com/Chain-Frost/pmp-toolkit/blob/0c388460ecba593a82e8d4e572b4062c52e27bbd/docs/GSAM_QUALIFICATION.md
