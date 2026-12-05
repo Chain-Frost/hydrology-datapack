@@ -12,7 +12,12 @@ receipt linked from ARR_TEMPORAL_PATTERN_PREPARATION.md.
 Australia). The Data Hub identifies the data it accesses as published under
 the Creative Commons Attribution 4.0 International licence. The four prepared
 tables are attributed and distributed under those source terms when admitted.
-See the [publisher's data and attribution statement](https://data.arr-software.org/about),
+The GA ARR website requests the attribution © Commonwealth of Australia
+(Geoscience Australia) 2019 for its material and retention of any accompanying
+notices. Retain source-specific attribution, complete licence and applicable
+disclaimers from the actual donor; the prepared tables are not publisher-issued
+originals. The source rights basis was rechecked on 6 December 2026 without
+identifying a conflicting condition. See the [publisher's data and attribution statement](https://data.arr-software.org/about),
 the [Geoscience Australia ARR copyright statement](https://arr.ga.gov.au/copyright)
 and the [CC BY 4.0 licence and disclaimer of warranties](https://creativecommons.org/licenses/by/4.0/legalcode.en).
 
@@ -30,3 +35,10 @@ published increment values without resampling, normalization or unit conversion.
 inventory. Geographic region assignment and the catalogue of all possible
 combined regions are separate qualifications. See the
 [Data Hub limitations](https://data.arr-software.org/limitations).
+
+**Original source identities** — The [32-archive receipt-derived inventory](evidence/arr-temporal-patterns-donor-inventory.json)
+records all exact original unmodified archive links, archive and member
+SHA-256 hashes, and prepared table pins. Verify these against the delivered
+profile's bound source and transformation records. This documentation
+notice does not replace the actual local source notices required in the
+pack. See the [admission checkpoint](ARR_TEMPORAL_PATTERN_ADMISSION.md).

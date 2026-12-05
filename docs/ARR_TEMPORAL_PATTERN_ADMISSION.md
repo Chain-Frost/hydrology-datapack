@@ -1,0 +1,154 @@
+# ARR temporal patterns — public-candidate admission checkpoint
+
+## Scope and retained donor
+
+PMP6-C owns Datapack [#19](https://github.com/Chain-Frost/pmp-datapack/pull/19)
+under [#17](https://github.com/Chain-Frost/pmp-datapack/issues/17).
+The [32-archive custody receipt](https://github.com/Chain-Frost/pmp-datapack/pull/19#issuecomment-7439428787)
+records independent verification of 80 CSV members, 831,120 increments at
+source decimal precision, all AllStats cells, and byte-identical offline replay.
+The 58,559 previous records and ordering are retained. The 563 additional
+point metadata rows remain independent of the pattern table.
+
+The [donor inventory](evidence/arr-temporal-patterns-donor-inventory.json)
+reconciles the committed 30-archive receipt with the two verified WT_ECnorth
+archives. All 32 distinct original archive URLs and hashes, 80 member hashes,
+and the four payload sizes and hashes reconcile to the recorded totals.
+It is a public-safe metadata input, **not** an independently inspected new
+manifest, public admission decision or reviewed release inventory.
+
+Use the unchanged authorised-local donor `0.1.0-arr.local.1 / arr-temporal-patterns`.
+The donor archive, detached index and manifest digests are pinned in the
+inventory. Preserve this version and the original archives outside Git.
+No new source acquisition, scientific preparation or numerical conversion
+is required. The four payloads total 1,317,477 bytes. The prepared tables
+already use Zstandard; the existing pack builder uses ZIP_STORED.
+
+## Transport and payload contract
+
+At Datapack `65052ad17b962bb03601cc3dcdea124b59f469d6` and Toolkit
+`b48fbc7bce9c4dff5ad15e7deccf9774877de62d` the v1 manifest schema blobs
+match exactly (`60145151e0b3317b1aea78ac15f108e77918e018`).
+[Datapack CI](https://github.com/Chain-Frost/pmp-datapack/actions/runs/47530571484)
+passed 261 pytest tests, GIS, lint and strict typing.
+[Toolkit CI](https://github.com/Chain-Frost/pmp-toolkit/actions/runs/47530615973)
+also passed. The shared format is nonspatial Parquet, with explicit
+resource/schema pins and no new mandatory runtime dependency.
+
+For both pattern tables the prepared Arrow columns are
+`family`, `archive_code`, `source_member`, `source_row`, `event_id`,
+`duration_minutes`, `timestep_minutes`, `region`, `aep_category`,
+`area_km2` and `increments_percent`. The integer axes and source row are
+int64, source identifiers and AEP category are strings, areal area is
+float64 in km², and increments are variable-length float64 arrays in
+percent. Point rows have null area; areal rows have null AEP category.
+AllStats uses the same family/archive/member/source-row identity and
+source-prefixed string fields with a sorted union of original headings.
+Do not trim or rename member identities (including the space before
+`.csv`), join on EventID alone, substitute one regional component for
+another, normalize, resample, deduplicate or invent missing members.
+Use explicit archive/component selection. The exact resource IDs, schema
+IDs, versions and paths must be extracted from the pinned donor manifest.
+The earlier public receipt records their existence but does not enumerate
+them. They are not inferred here. Supply the actual pins to PMP6-B and
+PMP6-E before production integration.
+
+## Rights and disclosure
+
+The [Data Hub attribution statement](https://data.arr-software.org/about)
+was checked on 6 December 2026: it identifies the data as Commonwealth
+of Australia (Geoscience Australia), CC BY 4.0. The
+[ARR copyright page](https://arr.ga.gov.au/copyright) also confirms
+CC BY 4.0 for GA website material with stated exceptions, and requests
+retaining accompanying notices. See the [source notice](ARR_TEMPORAL_PATTERN_SOURCE_NOTICE.md).
+No conflicting source condition was identified in this bounded review.
+The rights basis supports public redistribution of the four prepared
+tables, retaining the source-specific conditions. Actual delivered notice
+and evidence bytes, resource-level rights decisions and independent
+candidate review remain required; do not declare them completed here.
+
+Use the existing donor notice and verification documents where valid.
+Verify the full original attribution, applicable disclaimer and CC BY 4.0
+text, every unmodified publisher URL and archive/member fingerprint, and
+resource-specific transformation disclosures. Describe CSV parsing,
+typed representation, Zstandard compression and unchanged source values
+at the verified decimal precision (not exact original CSV bytes).
+AllStats fields are text with source identities, including unmatched
+metadata. Explain blank trailing CSV padding and header parsing without
+inventing value changes. No geographic transformation, normalization,
+resampling, rounding of source increments or calculated interpolation is
+part of the prepared tables. Reuse existing source and independent
+comparison evidence, retaining the complete original source notices.
+If a notice or disclosure needs a correction, change only the new
+staging copy, record the reason and bind its new hash.
+
+## Stage, review and hand over
+
+The proposed public version is `0.1.0-public.5` with profile
+`arr-temporal-patterns`, subject to PMP6-A coordinating version and scope
+with the loss-rate owner. It is not reserved or published by this note.
+
+1. On the authorised custody PC, verify the sealed donor detached index
+   and archive SHA-256 against the inventory. Use
+   `tools.verification.reference_install.install` with the pinned index
+   and archive in a new private root. Verify the installed manifest SHA-256
+   and all its listed file digests. Confirm exactly four nonspatial Parquet
+   resources, and match each filename, byte count and digest to the inventory.
+   Compare the 32 original source entries and the 80 member hashes in
+   their bound evidence; inspect actual notices and transformation records.
+   Report resource ID, resource version, schema ID, exact path and SHA-256
+   for each table, plus source and notice/evidence bindings.
+2. Make a new, separate staging directory. Copy only the manifest-listed
+   files and manifest; do not copy installed-index.json, original source
+   archives/CSV or private working evidence. Preserve the four payloads
+   byte-for-byte, resource IDs/versions/schemas, source IDs and original
+   source fingerprints. For the coordinated new pack version, record
+   distribution public and public-admitted resource rights only after the
+   responsible reviewer has explicitly recorded the per-resource decision.
+   Do not replace historical independent numerical verification with a
+   packaging reviewer or label a private receipt public without inspection.
+   Preserve the existing donor and historical source receipts unchanged.
+3. Generate the delivered-folder source directory with
+   `python -m tools.preparation.source_notices STAGED NEW_NOTICE_INDEX`
+   as described in [provenance](PROVENANCE.md#delivered-folder-source-directory).
+   Bind its new size/hash and any reviewed new notice/evidence hashes.
+   Form a complete reviewed input inventory using the existing
+   [distribution acceptance procedure](DISTRIBUTION_ACCEPTANCE.md#inputs-and-review-pins):
+   exact target manifest digest, resource IDs, schema IDs and payload pins.
+   The donor inventory in this PR is not a substitute for that input.
+4. Coordinate the final compatible Toolkit commit/wheel and offline
+   wheelhouse with PMP6-B. Run the existing Windows Python 3.11
+   distribution acceptance on the new profile in a fresh output directory.
+   It builds twice, verifies exact allowlists, hashes, source directory,
+   manifests and installed registry inventory. Check actual stored ZIP
+   members and PyArrow readback of the four installed resources through
+   Registry.file_resource; compare their schemas/row counts and byte hashes
+   to the donor without rewriting the tables. Record exact wheel/commit,
+   environment, target archive/index/manifest hashes and reviewed inventory.
+   Retain expected older-installer refusal; do not claim dev3 supports Parquet.
+5. Arrange an independent reviewer other than the preparation/admission
+   operator to inspect actual candidate bytes, original-source and member
+   bindings, notices, rights decisions, exact PR head, version and wheel
+   pins. Give PMP6-A the verified package and public-safe inventory, not
+   raw archives. Keep draft/no release until the applicable gates pass.
+   Production PyRORB/Ryan Tools integration belongs to PMP6-E; reuse the
+   completed installed verification-adapter comparison (2,880 point and
+   10,680 areal matches, 120 matching refusals), not another source campaign.
+
+The round3 ABS overlay reports 99.998066% candidate temporal-pattern land
+coverage and 148.681 km² uncovered nationally. These are screening results,
+not geographic selection qualification. Preserve provider geometry,
+gaps and overlaps, provisional datum and RFFE limitations. No geographic
+admission, boundary repair or region precedence is added by this profile.
+
+## Disposition
+
+The preparation and v1 transport source review and receipt reconciliation
+are complete for the pinned starting revisions. Actual donor and candidate
+bytes are in owner-local custody; no sealed donor file was available in
+the current session, and no Actions artifact contains it. Therefore exact
+manifest identities, actual delivered notices, independently reviewed
+public admission, target package byte pins and final paired installed
+acceptance remain outstanding. Do not treat this record as a public
+manifest or a completed release. Keep #17 open for the separate hydrology
+resources. No new provider requests, payload upload, merge or publication.

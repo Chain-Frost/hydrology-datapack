@@ -58,8 +58,10 @@ semantics, and record resource-specific rights and verification before any
 public admission. The additive Parquet format extension in this PR permits
 the existing v1 envelope to carry nonspatial Parquet files; the companion
 [Toolkit #80](https://github.com/Chain-Frost/pmp-toolkit/pull/80) must be
-reviewed and accepted for installer compatibility. The actual four source-bound
-candidate files still require resource/schema pins and consumer acceptance.
+reviewed and accepted for installer compatibility. The four source-bound candidate files are pinned in the later custody
+receipt; see the [admission checkpoint](ARR_TEMPORAL_PATTERN_ADMISSION.md)
+for the exact receipt-derived inventory, manifest identity and remaining
+public-candidate review gates.
 No release or public data artifacts belong to this preparation PR.
 The branch-scoped hosted acquisition workflow has been removed. The normal
 contract CI runs against synthetic fixtures.
@@ -169,3 +171,10 @@ RFFE applicability limits. No further temporal-pattern acquisition is
 required for this bounded observed inventory. Formal maintainer review,
 production consumer acceptance and public admission remain separate.
 No payload or public release is committed by this work record.
+
+## Public-candidate admission checkpoint — 6 December 2026
+
+See [PMP6-C admission and custody staging](ARR_TEMPORAL_PATTERN_ADMISSION.md)
+for the reconciled 32-archive/member inventory, shared contract, source
+rights basis and remaining exact-byte admission gates. Preserve the sealed
+local profile; no conversion or acquisition is needed.
