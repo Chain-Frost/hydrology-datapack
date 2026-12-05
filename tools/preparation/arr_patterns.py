@@ -11,12 +11,15 @@ import hashlib
 import io
 import json
 import math
+import os
+import tempfile
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
-from typing import Literal, TypedDict
+from typing import Literal, TypedDict, cast
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -67,33 +70,28 @@ def read_archive(cache: Path, family: Family, code: str, download: bool) -> tupl
     url = f"{BASE_URL}/{family}/{name}"
     path = cache / name
     acquisition = "local-input"
-    if not path.exists():
-        if not download:
-            raise FileNotFoundError(path)
-        request = urllib.request.Request(url, headers={"User-Agent": "PMP-Datapack temporal-pattern preparation"})
-        # Ordinary published static download. Any HTTP/network error terminates
-        # the campaign; no fallback transport, parallelism or automatic retry.
-        with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 - fixed HTTPS source
-            if response.geturl() != url:
-                raise ValueError(f"Unexpected redirected URL for {name}: {response.geturl()}")
-            data = response.read(MAX_ARCHIVE + 1)
-        if len(data) > MAX_ARCHIVE:
-            raise ValueError(f"Archive exceeds limit: {name}")
-        # Check member bounds before decompression. Full CRC checks occur
-        # when unpack reads every member; retain original bytes without overwriting.
-        with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            infos = archive.infolist()
-            if len(infos) > 128 or sum(entry.file_size for entry in infos) > MAX_UNCOMPRESSED:
-                raise ValueError(f"Archive exceeds member or uncompressed-size limit: {name}")
-        with path.open("xb") as stream:
-            stream.write(data)
-        acquisition = "published-https"
-        time.sleep(2)
-    else:
+    if path.exists():
         if path.stat().st_size > MAX_ARCHIVE:
             raise ValueError(f"Archive exceeds limit: {name}")
         data = path.read_bytes()
-    return data, {
+    else:
+        if not download:
+            raise FileNotFoundError(path)
+        request = urllib.request.Request(url, headers={"User-Agent": "PMP-Datapack temporal-pattern preparation"})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310 - fixed HTTPS source
+                if response.geturl() != url:
+                    raise ValueError(f"Unexpected redirected URL for {name}: {response.geturl()}")
+                data = response.read(MAX_ARCHIVE + 1)
+        except urllib.error.HTTPError as exc:
+            retry_after = exc.headers.get("Retry-After")
+            raise RuntimeError(
+                f"Stopped acquisition of {name} on HTTP {exc.code}. Retry-After: {retry_after or 'not supplied'}."
+            ) from exc
+        acquisition = "published-https"
+    if len(data) > MAX_ARCHIVE:
+        raise ValueError(f"Archive exceeds limit: {name}")
+    source: dict[str, object] = {
         "archive": name,
         "url": url,
         "sha256": digest(data),
@@ -101,6 +99,35 @@ def read_archive(cache: Path, family: Family, code: str, download: bool) -> tupl
         "acquisition": acquisition,
         "observed_utc": datetime.now(UTC).isoformat(),
     }
+    custody_path = path.with_suffix(".zip.intake.json")
+    if custody_path.exists():
+        custody: object = json.loads(custody_path.read_text(encoding="utf-8"))
+        if (
+            not isinstance(custody, dict)
+            or cast(dict[str, object], custody).get("sha256") != source["sha256"]
+            or cast(dict[str, object], custody).get("archive") != name
+        ):
+            raise ValueError(f"Archive does not match its custody receipt: {name}")
+        source["custody"] = custody
+    return data, source
+
+
+def retain_archive(path: Path, data: bytes, source: dict[str, object]) -> None:
+    # Finish writing on the same filesystem before publishing the cache entry.
+    # The hard link fails if another run has already published this ZIP.
+    with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".partial", delete=False) as stream:
+        temporary = Path(stream.name)
+    try:
+        with temporary.open("wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temporary, path)
+    finally:
+        temporary.unlink()
+    with path.with_suffix(".zip.intake.json").open("x", encoding="utf-8") as stream:
+        json.dump(source, stream, indent=2, sort_keys=True, allow_nan=False)
+        stream.write("\n")
 
 
 def csv_rows(data: bytes) -> tuple[list[str], list[list[str]]]:
@@ -193,30 +220,45 @@ def unpack(
             raise ValueError("Archive exceeds member or uncompressed-size limit")
         if len({name.casefold() for name in names}) != len(names):
             raise ValueError("Duplicate archive members")
-        increments: list[str] = []
-        stats: list[str] = []
+        pairs: dict[PurePosixPath, dict[str, str]] = {}
         member_hashes: dict[str, str] = {}
         for entry in infos:
             name = entry.filename
-            parts = PurePosixPath(name).parts
-            if name.startswith("/") or "\\" in name or ":" in name or ".." in parts:
+            member = PurePosixPath(name)
+            if name.startswith("/") or "\\" in name or ":" in name or ".." in member.parts:
                 raise ValueError(f"Unsafe member: {name}")
             if entry.is_dir():
                 continue
             contents = archive.read(entry)
             member_hashes[name] = digest(contents)
-            lower = name.lower()
-            if lower.endswith(".csv"):
-                if "increments" in lower:
-                    increments.append(name)
-                elif "allstats" in lower:
-                    stats.append(name)
-                else:
-                    raise ValueError(f"Unrecognised CSV member, inspect before conversion: {name}")
-        if len(increments) != 1 or len(stats) != 1:
-            raise ValueError(f"Expected one Increments and one AllStats CSV: {family}/{code}: {names}")
-        patterns = parse_increments(archive.read(increments[0]), family, code, increments[0])
-        metadata = parse_stats(archive.read(stats[0]), family, code, stats[0])
+            if member.suffix.casefold() != ".csv":
+                continue
+            # Combined regions ship the member tables for each component. Match
+            # their file prefixes and retain the original member names as keys.
+            prefix, _, kind = member.stem.rstrip().casefold().rpartition("_")
+            if kind not in {"increments", "allstats"}:
+                raise ValueError(f"Unrecognised CSV member, inspect before conversion: {name}")
+            # Standard sources can name the member simply Increments.csv.
+            key = member.parent / prefix
+            pair = pairs.setdefault(key, {})
+            if kind in pair:
+                raise ValueError(f"Duplicate {kind} CSV for {family}/{code}: {name}")
+            pair[kind] = name
+        if not pairs or any(set(pair) != {"increments", "allstats"} for pair in pairs.values()):
+            raise ValueError(f"Unpaired Increments and AllStats CSV members: {family}/{code}: {names}")
+        patterns: list[Pattern] = []
+        metadata: list[dict[str, str | int]] = []
+        allstats_columns: dict[str, list[str]] = {}
+        for pair in pairs.values():
+            increments, stats = pair["increments"], pair["allstats"]
+            patterns.extend(parse_increments(archive.read(increments), family, code, increments))
+            rows = parse_stats(archive.read(stats), family, code, stats)
+            allstats_columns[stats] = [
+                key.removeprefix("source_")
+                for key in rows[0]
+                if key.startswith("source_") and key not in {"source_member", "source_row"}
+            ]
+            metadata.extend(rows)
     sums = [math.fsum(pattern["increments_percent"]) for pattern in patterns]
     return (
         patterns,
@@ -225,11 +267,10 @@ def unpack(
             "members_sha256": member_hashes,
             "patterns": len(patterns),
             "allstats_rows": len(metadata),
-            "allstats_columns": [
-                key.removeprefix("source_")
-                for key in metadata[0]
-                if key.startswith("source_") and key not in {"source_member", "source_row"}
-            ],
+            "allstats_columns": list(
+                dict.fromkeys(column for fields in allstats_columns.values() for column in fields)
+            ),
+            "allstats_columns_by_member": allstats_columns,
             "increment_values": sum(len(pattern["increments_percent"]) for pattern in patterns),
             "source_sum_percent_min": min(sums),
             "source_sum_percent_max": max(sums),
@@ -280,7 +321,15 @@ def write_checked(table: pa.Table, path: Path) -> dict[str, object]:
     }
 
 
-def prepare(cache: Path, output: Path, *, download: bool = False) -> dict[str, object]:
+def prepare(
+    cache: Path, output: Path, *, download: bool = False, request_interval_seconds: float | None = None
+) -> dict[str, object]:
+    if download != (request_interval_seconds is not None):
+        raise ValueError("Specify --download and an explicit --request-interval-seconds together")
+    if request_interval_seconds is not None and (
+        not math.isfinite(request_interval_seconds) or request_interval_seconds <= 2
+    ):
+        raise ValueError("The request interval must be finite and greater than the unsuccessful two-second interval")
     if output.exists():
         raise FileExistsError(output)
     cache.mkdir(parents=True, exist_ok=True)
@@ -290,11 +339,23 @@ def prepare(cache: Path, output: Path, *, download: bool = False) -> dict[str, o
     # Pilot the two Rwest archives first. Only after both pass the parser
     # and in-memory Arrow/Parquet readback continue the remaining 28.
     families: tuple[Family, ...] = ("Point", "Areal")
+    last_download_completed: float | None = None
     for code in CODES:
         for family in families:
+            archive_path = cache / f"{family}_{code}.zip"
+            if (
+                request_interval_seconds is not None
+                and not archive_path.exists()
+                and last_download_completed is not None
+            ):
+                time.sleep(max(0, last_download_completed + request_interval_seconds - time.monotonic()))
             data, source = read_archive(cache, family, code, download)
-            print(json.dumps(source, sort_keys=True), flush=True)
+            if source["acquisition"] == "published-https":
+                last_download_completed = time.monotonic()
             rows, metadata, evidence = unpack(data, family, code)
+            if source["acquisition"] == "published-https":
+                source["request_interval_seconds"] = request_interval_seconds
+                retain_archive(archive_path, data, source | evidence)
             if code == CODES[0]:
                 for table in (pattern_table(rows), stats_table(metadata)):
                     sink = io.BytesIO()
@@ -325,7 +386,7 @@ def prepare(cache: Path, output: Path, *, download: bool = False) -> dict[str, o
             "Source-specific notices and independent verification required before public admission.",
         ],
     }
-    with (output / "receipt.json").open("x", encoding="utf-8") as stream:
+    with (output / "receipt.json").open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(receipt, stream, indent=2, sort_keys=True, allow_nan=False)
         stream.write("\n")
     print(json.dumps({"status": receipt["status"], "outputs": outputs}, sort_keys=True), flush=True)
@@ -337,8 +398,11 @@ def main() -> None:
     parser.add_argument("cache", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--download", action="store_true", help="Fetch missing published archives sequentially")
+    parser.add_argument(
+        "--request-interval-seconds", type=float, help="Explicit minimum pause between completed and new downloads"
+    )
     args = parser.parse_args()
-    prepare(args.cache, args.output, download=args.download)
+    prepare(args.cache, args.output, download=args.download, request_interval_seconds=args.request_interval_seconds)
 
 
 if __name__ == "__main__":

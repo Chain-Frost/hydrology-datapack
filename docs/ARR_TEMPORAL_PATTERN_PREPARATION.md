@@ -13,17 +13,27 @@ Python installation:
 
 ```text
 python -m pip install --group preparation
-python -m tools.preparation.arr_patterns PATH_TO_ORIGINALS NEW_OUTPUT --download
+python -m tools.preparation.arr_patterns PATH_TO_ORIGINALS NEW_OUTPUT
+python -m tools.preparation.arr_patterns PATH_TO_ORIGINALS NEW_OUTPUT --download --request-interval-seconds APPROVED_SECONDS
 ```
 
-The explicit download option requests each missing published static ZIP once,
-serially, with the two Rwest archives as the initial parser/Parquet pilot.
-Network errors terminate the campaign, including 403/429; do not retry through
-different identities or bypass provider controls. Without the flag the command
-only reads local source archives. Existing archives are treated as local input
-and inventoried, not replaced. Verify the exact original source hashes before
-acceptance or resuming from a different machine. Preserve original ZIPs in
-authorised custody; a generated receipt records archive and member digests.
+The first command prepares a complete local cache without network access.
+The download command requires a provider-permitted minimum interval, in seconds,
+between the end of one download and the beginning of the next. The hosted
+attempt at two seconds hit HTTP 429 after 15 archives and that interval is
+rejected. A longer setting does not imply provider approval. Any HTTP or
+network error ends the run. Record any Retry-After response, observe the
+provider's limits and resolve access before resuming. The two Rwest archives
+are the initial parser and Parquet pilot.
+
+Keep the original ZIPs in a durable cache outside the checkout. The converter
+validates archive contents before admitting any newly downloaded ZIP to that
+cache. It preserves existing files and checks an accompanying
+`<archive>.intake.json` when available. A custody receipt must name the archive
+and hold its exact SHA-256. Additional provenance fields, including retrieval
+URL, time and prior direct-source hash comparisons, carry through to the
+combined receipt. When acquiring via a separate custodian, retain the actual
+retrieval source and distinguish it from the publisher's reference URL.
 
 The output candidate comprises point and areal pattern Parquet tables with one
 row per original event, a variable-length float64 increment array, source
@@ -32,17 +42,44 @@ minutes, point frequency category or areal area in km². AllStats metadata are
 separate companion Parquet tables preserving original column names and values
 as strings with source identifiers. Do not assume EventID is globally unique
 or invent a join rule. Source sum deviations are recorded without normalisation.
-Any unknown CSV or incompatible schema fails closed. Every written Arrow table
+Combined-region ZIPs may contain multiple Increments and AllStats pairs.
+Each component keeps its original member and row identity. An unmatched CSV
+member or incompatible schema fails validation. Every written Arrow table
 is reopened and compared exactly; no source values are changed deliberately.
 
 The ARR Data Hub [about page](https://data.arr-software.org/about) describes
-the CC BY 4.0 source basis and supported ZIP downloads. Retain the actual
-archive notices and any third-party conditions, independently check full
+the CC BY 4.0 source basis and supported ZIP downloads. See the
+[ARR temporal pattern source notice](ARR_TEMPORAL_PATTERN_SOURCE_NOTICE.md).
+Retain any archive notices and third-party conditions. Independently check full
 source-to-Parquet parity and the existing consumer's grouping/selection
 semantics, and record resource-specific rights and verification before any
 public admission. Current manifest v1 does not admit Parquet; a subsequent
 reviewed envelope/consumer extension is required, not part of this candidate
-conversion. No release, no public data artifacts, no changes to installed
-PMP profiles or Ryan Tools. The temporary branch-scoped hosted acquisition
-workflow is an alternative to the cloud session's DNS failure, not a permanent
-provider dependency in CI; remove it before integration.
+conversion. No release or public data artifacts belong to this preparation PR.
+The branch-scoped hosted acquisition workflow has been removed. The normal
+contract CI runs against synthetic fixtures.
+
+## Verified local preparation
+
+The complete cache contains 30 archives totalling 2,038,654 bytes.
+Fifteen match the published archive and member hashes from the hosted run.
+The other fifteen were retrieved from their published ARR Data Hub URLs in
+one serial local run with an explicit ten-second minimum pause and no retry
+or rate-limit response. This is the observed result for this batch.
+
+| Parquet file | Rows |
+| --- | ---: |
+| `point_patterns.parquet` | 12,960 |
+| `point_allstats.parquet` | 13,523 |
+| `areal_patterns.parquet` | 16,038 |
+| `areal_allstats.parquet` | 16,038 |
+
+An independent CSV-to-Parquet comparison verified all 748,008 increment
+values at source decimal precision, all AllStats field values, and every
+archive, member and source row. All 563 additional point AllStats rows were
+retained. An offline replay with the same Python and PyArrow versions
+produced byte-identical Parquet files. The candidate folder carries a local
+source notice, an original-source inventory and a checksum list.
+
+[Preparation receipt](evidence/arr-temporal-patterns-receipt.json) ?
+[Verification and output hashes](evidence/arr-temporal-patterns-verification.json)
