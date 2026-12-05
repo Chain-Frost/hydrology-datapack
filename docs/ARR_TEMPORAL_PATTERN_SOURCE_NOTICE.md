@@ -2,9 +2,12 @@
 
 **Source dataset** — Australian Rainfall and Runoff (ARR) Data Hub point and
 areal temporal patterns, published source layer `2016_v2`. The acquisition
-inventory records 15 observed standard and combined region codes, with one
-ZIP per family per code. The original ZIP URLs, member filenames and SHA-256
-digests are given in the preparation receipt.
+inventory for the verified 30-archive snapshot records 15 standard and
+combined region codes, with one ZIP per family per code. A subsequent query
+identified the additional combined code `WT_ECnorth`; its two archive URLs
+are documented in ARR_TEMPORAL_PATTERN_PREPARATION.md, but those payloads
+are not yet included in the verified snapshot. The original ZIP URLs,
+member filenames and SHA-256 digests are given in the preparation receipt.
 
 **Copyright and licence** — © Commonwealth of Australia (Geoscience
 Australia). The Data Hub identifies the data it accesses as published under

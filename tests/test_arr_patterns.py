@@ -117,17 +117,25 @@ def test_download_paces_requests_and_retains_validated_cache(tmp_path: Path, mon
         arr_patterns.prepare(cache, tmp_path / "invalid")
 
 
-def test_combined_archive_keeps_each_component_and_unmatched_metadata() -> None:
+@pytest.mark.parametrize(
+    ("combined_code", "component_codes"),
+    [("Rwest_R", ("Rwest", "R")), ("WT_ECnorth", ("WT", "ECnorth"))],
+)
+def test_combined_archive_keeps_each_component_and_unmatched_metadata(
+    combined_code: str, component_codes: tuple[str, str]
+) -> None:
+    assert combined_code in arr_patterns.CODES
     source = io.BytesIO()
     with zipfile.ZipFile(source, "w") as archive:
-        for code in ("Rwest", "R"):
+        for code in component_codes:
             archive.writestr(
                 f"{code}_Increments.csv",
                 f"EventID,Duration,TimeStep,Region,AEP,Increments\n1,10,5,{code},frequent,20,80\n",
             )
             archive.writestr(f"{code}_AllStats .csv", f"Event ID,Region,Depth\n1,{code},5.5\n2,{code},6.25\n")
-    rows, metadata, evidence = unpack(source.getvalue(), "Point", "Rwest_R")
-    assert {row["source_member"] for row in rows} == {"Rwest_Increments.csv", "R_Increments.csv"}
+    rows, metadata, evidence = unpack(source.getvalue(), "Point", combined_code)
+    assert {row["source_member"] for row in rows} == {f"{code}_Increments.csv" for code in component_codes}
+    assert {row["archive_code"] for row in rows} == {combined_code}
     assert len(rows) == 2
     assert len(metadata) == 4
     assert evidence["allstats_rows"] == 4

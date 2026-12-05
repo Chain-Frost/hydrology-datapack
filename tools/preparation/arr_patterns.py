@@ -41,6 +41,7 @@ CODES = (
     "SStas",
     "WT",
     "WT_MN",
+    "WT_ECnorth",
 )
 BASE_URL = "https://data.arr-software.org/static/temporal_patterns"
 MAX_ARCHIVE = 64 * 1024**2
@@ -337,7 +338,7 @@ def prepare(
     stats: dict[Family, list[dict[str, str | int]]] = {"Point": [], "Areal": []}
     archives: list[dict[str, object]] = []
     # Pilot the two Rwest archives first. Only after both pass the parser
-    # and in-memory Arrow/Parquet readback continue the remaining 28.
+    # and in-memory Arrow/Parquet readback continue the remaining archives.
     families: tuple[Family, ...] = ("Point", "Areal")
     last_download_completed: float | None = None
     for code in CODES:
@@ -381,7 +382,7 @@ def prepare(
         "outputs": outputs,
         "limitations": [
             "Original source archives retained separately; no changes to source increments.",
-            "Only the 15 observed region codes; not proof of exhaustive combined-region coverage.",
+            f"Only the {len(CODES)} observed region codes; not proof of exhaustive combined-region coverage.",
             "AllStats fields retained as source strings; no unqualified metadata join.",
             "Source-specific notices and independent verification required before public admission.",
         ],

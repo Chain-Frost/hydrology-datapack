@@ -1,8 +1,10 @@
 # ARR temporal pattern preparation — #17
 
-The 30 source URLs (15 observed standard/combined region codes, two families)
-were extracted from the owner's saved ARR Data Hub 2026v1 HTML results
-(including web4.zip). This is a bounded source inventory, not a claim that
+The observed source inventory now contains 32 URLs (16 standard/combined
+region codes, two families), extracted from the owner's saved ARR Data Hub
+2026v1 HTML results. The 30-archive/15-code snapshot below was already
+verified. The subsequent Queensland query returned `WT_ECnorth`, adding two
+observed archive URLs. This is a bounded source inventory, not a claim that
 every combined region is now known. Reuse the existing regional polygon
 qualification in [Ryan Tools #370](https://github.com/Chain-Frost/ryan-tools/pull/370)
 and [Datapack #17](https://github.com/Chain-Frost/pmp-datapack/issues/17).
@@ -62,9 +64,9 @@ No release or public data artifacts belong to this preparation PR.
 The branch-scoped hosted acquisition workflow has been removed. The normal
 contract CI runs against synthetic fixtures.
 
-## Verified local preparation
+## Verified local preparation — 30-archive snapshot
 
-The complete cache contains 30 archives totalling 2,038,654 bytes.
+The verified cache contains 30 archives totalling 2,038,654 bytes.
 Fifteen match the published archive and member hashes from the hosted run.
 The other fifteen were retrieved from their published ARR Data Hub URLs in
 one serial local run with an explicit ten-second minimum pause and no retry
@@ -86,3 +88,39 @@ source notice, an original-source inventory and a checksum list.
 
 [Preparation receipt](evidence/arr-temporal-patterns-receipt.json) ?
 [Verification and output hashes](evidence/arr-temporal-patterns-verification.json)
+
+
+## Queensland residual query — inventory extension
+
+The 5 December 2026 saved result (archive `66.zip`, member `66.htm`) at
+longitude 149.15400181 and latitude -21.82815500 returned `WT_ECnorth`
+(Wet Tropics And East Coast North), layer version `2016_v2`. Point and
+areal map geometries are identical and valid. The two additional archive
+URLs were read directly from the returned page:
+
+- [Point_WT_ECnorth.zip](https://data.arr-software.org/static/temporal_patterns/Point/Point_WT_ECnorth.zip)
+- [Areal_WT_ECnorth.zip](https://data.arr-software.org/static/temporal_patterns/Areal/Areal_WT_ECnorth.zip)
+
+The added polygon contributes 7115.378936912705 km² of polygon union, with
+zero positive-area overlap with the previous TP union. Within the original
+Queensland gap bounds, the same climate-union screening residual decreases
+from 4394.959904641384 to 0.032144104303011 km². These are not ABS land-area
+measurements. The local round3 candidate has 55 valid candidate features,
+with all 108 prior original/candidate records unchanged. See #17 for the
+exact geometry and receipt hashes. No persistent classification raster
+or new geometry-selection rule is introduced.
+
+The two newly observed ZIP payloads have **not** yet been acquired or
+validated. The converter appends this code after the prior 15, preserving
+their order. Reuse the existing durable 30-archive cache (check its recorded
+hashes), acquire only the two missing ZIPs using the permitted explicit
+request interval, and write to a **new** output directory with the documented
+command above. Preserve the existing four verified Parquet files and
+receipts unchanged as the historical snapshot. Check the old archive/member
+hashes and all old logical rows/values/ordering against that snapshot, check
+every new source row and increment independently, and produce new output
+counts, digests and an offline replay receipt. Do not assert a new population
+count or admission until that verification is complete. No source downloads
+in CI. The candidate GeoPackage still needs the final local ABS coverage
+audit and independent admission; provisional ARR datum, provider nulls and
+overlaps, and RFFE version applicability remain explicit limitations.
