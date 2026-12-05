@@ -53,9 +53,12 @@ the CC BY 4.0 source basis and supported ZIP downloads. See the
 Retain any archive notices and third-party conditions. Independently check full
 source-to-Parquet parity and the existing consumer's grouping/selection
 semantics, and record resource-specific rights and verification before any
-public admission. Current manifest v1 does not admit Parquet; a subsequent
-reviewed envelope/consumer extension is required, not part of this candidate
-conversion. No release or public data artifacts belong to this preparation PR.
+public admission. The additive Parquet format extension in this PR permits
+the existing v1 envelope to carry nonspatial Parquet files; the companion
+[Toolkit #80](https://github.com/Chain-Frost/pmp-toolkit/pull/80) must be
+reviewed and accepted for installer compatibility. The actual four source-bound
+candidate files still require resource/schema pins and consumer acceptance.
+No release or public data artifacts belong to this preparation PR.
 The branch-scoped hosted acquisition workflow has been removed. The normal
 contract CI runs against synthetic fixtures.
 
