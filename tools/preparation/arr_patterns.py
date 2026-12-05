@@ -216,14 +216,18 @@ def unpack(
         patterns = parse_increments(archive.read(increments[0]), family, code, increments[0])
         metadata = parse_stats(archive.read(stats[0]), family, code, stats[0])
     sums = [math.fsum(pattern["increments_percent"]) for pattern in patterns]
-    return patterns, metadata, {
-        "members_sha256": member_hashes,
-        "patterns": len(patterns),
-        "allstats_rows": len(metadata),
-        "increment_values": sum(len(pattern["increments_percent"]) for pattern in patterns),
-        "source_sum_percent_min": min(sums),
-        "source_sum_percent_max": max(sums),
-    }
+    return (
+        patterns,
+        metadata,
+        {
+            "members_sha256": member_hashes,
+            "patterns": len(patterns),
+            "allstats_rows": len(metadata),
+            "increment_values": sum(len(pattern["increments_percent"]) for pattern in patterns),
+            "source_sum_percent_min": min(sums),
+            "source_sum_percent_max": max(sums),
+        },
+    )
 
 
 def pattern_table(patterns: list[Pattern]) -> pa.Table:
