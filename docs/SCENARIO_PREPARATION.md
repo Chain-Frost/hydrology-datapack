@@ -14,7 +14,7 @@ source, precision evidence and independent cell comparison.
 | rates | duration_s,lower,central,upper | arr.climate.rainfall-rates / arr.climate.rainfall-rates-v1 / %/degC |
 | projections | ssp,start_year,end_year,lower_c,central_c,upper_c | arr.climate.global-warming / arr.climate.global-warming-v1 / degC |
 | monthly | month,moisture_percent | gsdm.monthly-moisture / gsdm.monthly-moisture-v1 / % |
-| loss-rates | Exact Table 1.6.3 CSV header in Ryan Tools #370 (see below) | Proposed arr.climate.loss-rates / arr.climate.loss-rates-v1 / %/degC |
+| loss-rates | Exact Table 1.6.3 CSV header in Ryan Tools #370 (see below) | arr.climate.loss-rates / arr.climate.loss-rates-v1 / %/degC |
 
 Rates require ten exact ordered duration classes, including the one-hour
 and 24-hour bands. Projection rows require the four SSPs and three horizon
@@ -119,8 +119,8 @@ Use the local custody files and a new output path:
 python -m tools.preparation.scenario_tables loss-rates ORIGINAL_PDF f88aa9cbf5130c3182921f68c33c4817aaed02a465a57949baedf7b6167408e3 REVIEWED_CSV cc4dcc270f9cba287d6e4a5af52058fa048238a73c8ca8cb153cebabfada2825 OUTPUT_JSON
 ```
 
-This is a proposed preparation contract, not a supported runtime decoder or
-a public source admission. Verify the actual original source notice and
+See the [loss-rate contract and candidate staging procedure](ARR_LOSS_RATE_PREPARATION.md).
+This is not a supported runtime decoder or a public source admission. Verify the actual original source notice and
 third-party material terms, independently compare all 42 rates and group
 labels with the original table, and stage the JSON and its verification
 under the existing manifest/index/notice policy. Record resource version,
@@ -134,9 +134,8 @@ is the relevant map for Table 1.6.3 (Book 1 section 6.4.4, Book 2 Figure
 are not publicly supplied. Request the current actual polygons, overlapping
 region handling, identifiers, CRS and redistribution terms from the Data Hub
 maintainers (admin@arr-software.org), or an approved provider classification
-grid. Generic NRM boundaries are not a substitute. Derive the aligned
-categorical GeoTIFF from qualified geometry only. The map itself is not
-a released vector dataset. No additional provider requests are authorised
+grid. Generic NRM boundaries are not a substitute. GeoPackage is the canonical prepared geometry; no persistent classification raster
+is requested. The map itself is not a released vector dataset. No additional provider requests are authorised
 by this preparation change. The validated WA ABS GeoPackage remains in
 local custody pending its separate admission. BoM rainfall acquisition
 remains blocked by HTTP 403. Manifest v1 permits JSON, GeoPackage and

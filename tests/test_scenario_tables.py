@@ -4,8 +4,10 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from jsonschema import ValidationError
 
 from tools.contract import PackError, json_bytes
+from tools.preparation.arr_loss_rates import validate_payload
 from tools.preparation.scenario_tables import (
     HEADERS,
     HORIZONS,
@@ -41,7 +43,9 @@ def loss_rate_cells() -> bytes:
 
 
 def test_loss_rates_preserve_signed_bounds_and_region_groups() -> None:
-    assert prepare_table("loss-rates", loss_rate_cells()) == {
+    payload = prepare_table("loss-rates", loss_rate_cells())
+    validate_payload(json_bytes(payload))
+    assert payload == {
         "reference_period": {"start_year": 1961, "end_year": 1990},
         "rows": [
             {
@@ -147,3 +151,19 @@ def test_pinned_inputs_and_exclusive_output(tmp_path: Path) -> None:
     assert original.read_bytes() == b"fictional original"
     assert source.read_bytes() == rate_cells()
     assert output.read_bytes() == expected
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (b'"start_year": 1961', b'"start_year": 1960'),
+        (b'"Murray Basin"', b'"Monsoonal North"'),
+        (b'"lower": -0.25', b'"lower": -100.0'),
+        (b'"central": 1.5', b'"central": "1.5"'),
+        (b'"il": {', b'"rainfall": {'),
+    ],
+)
+def test_loss_rate_payload_schema_rejects_changed_identity(old: bytes, new: bytes) -> None:
+    payload = json_bytes(prepare_table("loss-rates", loss_rate_cells()))
+    with pytest.raises(ValidationError):
+        validate_payload(payload.replace(old, new, 1))
