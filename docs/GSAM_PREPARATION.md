@@ -424,6 +424,65 @@ and release sequence. Unchanged payloads do not require another full
 grid/workbook/scientific replay. No tag, upload, public release or
 change to the existing seals is authorised by this disposition.
 
+### Staged public.4 candidate (5 December 2026)
+
+The owner-local candidate is `0.1.0-public.4`, with seven GSAM resources
+in `gsam` and three shared vector resources in `vectors`. The ten
+resource hashes match the sealed `local.gsam.1` profiles above. The annual
+EPW, both GeoPackage layers and the applicability rules also match the
+published `public.3` donors, including their source and notice bindings.
+The reused resources retain their `0.1.0-public.3` resource versions and
+the six additions retain their `0.1.0-local.gsam.1` resource versions.
+Both new manifests use the same `0.1.0-public.4` pack version.
+
+The original copyright and disclaimer were copied byte-for-byte.
+The new GSAM evidence document binds the [owner-confirmed permission][owner4],
+the exact source links, and all six transformation disclosures. It records
+both outer ZIP and inner ASCII hashes for the autumn EPW and already-modified
+TAF, clarifying that the corresponding manifest source digests identify
+the inner ASCII. The 22 member records match the retained admission
+receipt. The original GDAL and workbook verification is embedded in the
+bound Markdown evidence to fit the v1 file allowlist. Reused
+transformation evidence is byte-identical to the public.3 donor evidence.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `gsam` manifest | 29,757 | `25d330ea311cf48b9c6929545112fcb0e3b8b0fed6c4bfc8857d5828d3772b12` |
+| `gsam` notice index | 31,681 | `a2865d1c378e7cb6094cd8010a0d8f6c2f4e819d8f154d98717a0378f6ca226e` |
+| `pmp-datapack-0.1.0-public.4-gsam.zip` | 147,536,624 | `abc7c7f8b50e5a2099a0d87d81e814ead669eace7f162772b499d84586cd8292` |
+| `pmp-datapack-0.1.0-public.4-gsam.index.json` | 347 | `c83985074ba2a3c78b90d83936d5c984e59de6e3bb90d1601723fa7ce145ccaa` |
+| `vectors` manifest | 18,280 | `3bc74334fef07bdc825d2cf137da0a1c1115fee0a2b102bbe3a95fa3ea72ae8b` |
+| `vectors` notice index | 22,023 | `a106aeba960968d3f19659fb04432b3568a5b1493d9ed0559395c1644e4f7eff` |
+| `pmp-datapack-0.1.0-public.4-vectors.zip` | 5,151,509 | `e4cd272a5adde26326a347cedb27f025bd5c9c36c590ee245f05d07cce89f65c` |
+| `pmp-datapack-0.1.0-public.4-vectors.index.json` | 351 | `de39490b1c9cd21f7a7ec3e8e608784934b5c21931c9dc48c74d6f76d42e847b` |
+| `reviewed-inventory.json` | 2,131 | `cf5acda090fcddd22ad0e8eee19d03cda0e2c868922dff48b5765cd85a2fcfc7` |
+| `distribution-acceptance.json` | 12,565 | `75f0388bc4b23764b8f92ed15da8dc3b542e80005e471e7b3c195c3d17ece561` |
+
+Distribution acceptance passed on Windows CPython 3.11.16 using the
+procedure at Datapack `7a548933d20aab1b95354ac8ee3462a1c0571b9e`
+and the Toolkit `0.1.0.dev2` wheel from
+`0c388460ecba593a82e8d4e572b4062c52e27bbd`, 168,920 bytes,
+SHA-256 `abeb151041f41cfe516e37e562e20c12c57762945f3da5b4219e9997e8cab8d9`.
+The wheel matches the [independently reviewed GSAM build][gsam-wheel-review]
+and the [post-merge artifact readback][gsam-wheel-readback].
+
+The procedure verified manifest and resource pins, source notices and
+transformation records, byte-identical repeat builds of both ZIPs and
+detached indices, and offline installed Toolkit inventory. Offline
+checks exercised repeat installation, source notices, JSON lookups and
+same-version registry resolution. Archive readback verified all 21
+manifest-listed files against their digests. This run reused the
+existing scientific qualification and performed no scientific preparation
+or replay.
+
+The artifacts and receipts are retained in owner-local custody.
+Independent package review is coordinated through PMP4-A in
+[Datapack #16][public4-pr]. Publication requires separate owner approval.
+
+[gsam-wheel-review]: https://github.com/Chain-Frost/pmp-toolkit/pull/68#pullrequestreview-6171548367
+[gsam-wheel-readback]: https://github.com/Chain-Frost/pmp-toolkit/issues/1#issuecomment-7387629064
+[public4-pr]: https://github.com/Chain-Frost/pmp-datapack/pull/16
+
 [owner4]: https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7397083620
 [catalogue-terms]: https://www.bom.gov.au/metadata/catalogue/license.shtml
 [merged19]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7387630393
