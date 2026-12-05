@@ -75,7 +75,7 @@ def _source_notice(source: Path) -> bytes:
         "Only ARR guideline group labels and coefficients are represented in JSON; "
         "no research article, map, provider geometry or Data Hub factor table is redistributed. "
         "This candidate is authorised-local pending independent admission.\n"
-    ).encode("utf-8")
+    ).encode()
 
 
 def stage_candidate(source: Path, csv: Path, output: Path, toolkit_version: str) -> None:
@@ -102,8 +102,7 @@ def stage_candidate(source: Path, csv: Path, output: Path, toolkit_version: str)
             "distribution": "authorised-local",
             "toolkit_versions": [toolkit_version],
             "files": {
-                path: file_digest(staged / path)
-                for path in (RESOURCE_PATH, NOTICE_PATH, EVIDENCE_PATH, NOTICE_INDEX)
+                path: file_digest(staged / path) for path in (RESOURCE_PATH, NOTICE_PATH, EVIDENCE_PATH, NOTICE_INDEX)
             },
             "sources": {
                 SOURCE_ID: {
