@@ -1,0 +1,84 @@
+name: One-off ARR loss-rate candidate replay
+on:
+  push:
+    branches: [verify/issue17-arr-loss-rates]
+    paths: [.github/workflows/arr-loss-rate-candidate.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: f96199f0fbeb26c05d51737bf29306a9e31c5777
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --upgrade "pip>=25.1"
+      - run: python -m pip install --group dev --group preparation
+      - name: Retrieve exact public source and published wheel
+        run: |
+          set -euo pipefail
+          mkdir -p build/loss-replay
+          curl --fail --location --max-time 90 -o build/loss-replay/original.pdf https://www.arr-software.org/pdfs/ARR_190514_Book1_V4.2.pdf
+          curl --fail --location --max-time 60 -o build/loss-replay/reviewed.csv https://raw.githubusercontent.com/Chain-Frost/ryan-tools/29e526f6e133885ebead8ced5420b65ff167ac6a/docs/work/evidence/wa-ifd/arr_guideline_loss_rates.csv
+          curl --fail --location --max-time 60 -o build/loss-replay/pmp_toolkit-0.1.0.dev3-py3-none-any.whl https://github.com/Chain-Frost/pmp-toolkit/releases/download/v0.1.0.dev3/pmp_toolkit-0.1.0.dev3-py3-none-any.whl
+          cd build/loss-replay
+          printf '%s  %s\n' f88aa9cbf5130c3182921f68c33c4817aaed02a465a57949baedf7b6167408e3 original.pdf cc4dcc270f9cba287d6e4a5af52058fa048238a73c8ca8cb153cebabfada2825 reviewed.csv b507b0bf2d98feb65b2d083ec2fcadd5b714e0889a5dffe7d3674c6f3443c466 pmp_toolkit-0.1.0.dev3-py3-none-any.whl | sha256sum --check
+      - name: Prepare twice and verify exact source values and local profile
+        run: |
+          set -euo pipefail
+          python -m tools.preparation.arr_loss_rates build/loss-replay/original.pdf build/loss-replay/reviewed.csv build/loss-replay/staged 0.1.0.dev3
+          python -m tools.preparation.arr_loss_rates build/loss-replay/original.pdf build/loss-replay/reviewed.csv build/loss-replay/repeated 0.1.0.dev3
+          python - <<'PY'
+          import csv
+          import hashlib
+          import json
+          from importlib.metadata import version
+          from pathlib import Path
+          from tools.contract import file_digest, json_bytes, parse_manifest
+          from tools.preparation.source_notices import verify_notice_index
+          root = Path("build/loss-replay")
+          staged = root / "staged"
+          manifest_path = staged / "manifest.json"
+          manifest = parse_manifest(manifest_path.read_bytes())
+          verify_notice_index(staged, manifest)
+          for p in staged.rglob("*"):
+              if p.is_file():
+                  assert p.read_bytes() == (root / "repeated" / p.relative_to(staged)).read_bytes()
+          payload = json.loads((staged / "resources/loss-rates.json").read_bytes())
+          with (root / "reviewed.csv").open(newline="", encoding="utf-8") as f:
+              rows = list(csv.DictReader(f))
+          assert len(rows) == len(payload["rows"]) == 7
+          assert payload["reference_period"] == {"start_year":1961,"end_year":1990}
+          negatives = 0
+          for source, prepared in zip(rows, payload["rows"], strict=True):
+              assert prepared["regions"] == source["published_region_names"].split("; ")
+              for family in ("il", "cl"):
+                  for key in ("central", "lower", "upper"):
+                      field = key if key == "central" else "likely_" + key
+                      value = float(source[f"{family}_{field}_percent_per_deg_c"])
+                      assert prepared[family][key] == value
+                      negatives += value < 0
+          assert negatives == 3
+          inventory = {"schema_version":1,"pack_version":manifest["pack_version"],"profiles":{manifest["profile"]:{"manifest_sha256":file_digest(manifest_path)["sha256"],"resources":{"arr.climate.loss-rates":{"schema":"arr.climate.loss-rates-v1","sha256":"2dd24b2bd3ddc27e079c5baee421aa0e59fd13876f6749a67dccb675e5dd682d"}}}}}
+          (root / "candidate-inventory.json").write_bytes(json_bytes(inventory))
+          print(json.dumps({"author_side_only":True,"source_pdf":file_digest(root/"original.pdf"),"source_csv":file_digest(root/"reviewed.csv"),"pypdf":version("pypdf"),"manifest":file_digest(manifest_path),"files":manifest["files"],"groups":7,"names":12,"coefficients":42,"negative_endpoints":3,"deterministic_replay":True,"notice_index":True},sort_keys=True))
+          PY
+      - name: Verify actual installed dev3 profile offline
+        run: |
+          set -euo pipefail
+          root=build/loss-replay
+          wheel="$root/pmp_toolkit-0.1.0.dev3-py3-none-any.whl"
+          python -m pip download --only-binary=:all: --dest "$root/wheelhouse" "$wheel"
+          python -m tools.verification.distribution_acceptance "$root/staged" --inventory "$root/candidate-inventory.json" --toolkit-wheel "$wheel" --toolkit-commit 32d1befec34334531940f2c8f7991d72da5ff450 --datapack-commit f96199f0fbeb26c05d51737bf29306a9e31c5777 --wheelhouse "$root/wheelhouse" --output "$root/accepted"
+          python -c 'import json,pathlib; p=pathlib.Path("build/loss-replay/accepted/distribution-acceptance.json"); d=json.loads(p.read_bytes()); print(json.dumps({"author_side_only":True,"profiles":d["profiles"],"toolkit":d["toolkit"],"checks":d["checks"],"observed":d["observed_installed_toolkit"]["profiles"]},sort_keys=True))'
+      # No artifact upload, public data write or release.
