@@ -6,7 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from tools.preparation.arr_patterns import parse_increments, pattern_table, stats_table, unpack, write_checked
+from tools.preparation.arr_patterns import (
+    parse_increments,
+    parse_stats,
+    pattern_table,
+    stats_table,
+    unpack,
+    write_checked,
+)
 
 
 def test_source_columns_and_parquet_roundtrip(tmp_path: Path) -> None:
@@ -31,6 +38,13 @@ def test_areal_archive_and_metadata(tmp_path: Path) -> None:
     assert evidence["increment_values"] == 2
     assert metadata[0]["source_Original Burst Depth (mm)"] == "5.5"
     assert write_checked(stats_table(metadata), tmp_path / "stats.parquet")["rows"] == 1
+
+
+def test_stats_retains_source_specific_columns() -> None:
+    rows = parse_stats(b"Event ID, Burst duration, Category,,\n123,60,frequent,,\n", "Point", "CS", "AllStats.csv")
+    assert rows[0]["source_Event ID"] == "123"
+    assert rows[0]["source_Burst duration"] == "60"
+    assert rows[0]["source_Category"] == "frequent"
 
 
 @pytest.mark.parametrize("increments", ["100", "50,,50", "NaN,50", "-1,101"])

@@ -163,10 +163,12 @@ def parse_increments(data: bytes, family: Family, code: str, member: str) -> lis
 
 def parse_stats(data: bytes, family: Family, code: str, member: str) -> list[dict[str, str | int]]:
     header, rows = csv_rows(data)
-    if not {"EventID", "Duration", "TimeStep", "Region"}.issubset(header):
-        raise ValueError(f"Unrecognised AllStats header: {member}")
+    # The point and areal AllStats files have different source columns.
+    # Preserve the observed header and values; do not infer a join contract.
     result: list[dict[str, str | int]] = []
     for number, row in enumerate(rows, 2):
+        if len(row) > len(header) and all(not value.strip() for value in row[len(header) :]):
+            row = row[: len(header)]
         if len(row) != len(header):
             raise ValueError(f"Malformed AllStats row: {member}:{number}")
         result.append(
@@ -223,6 +225,11 @@ def unpack(
             "members_sha256": member_hashes,
             "patterns": len(patterns),
             "allstats_rows": len(metadata),
+            "allstats_columns": [
+                key.removeprefix("source_")
+                for key in metadata[0]
+                if key.startswith("source_") and key not in {"source_member", "source_row"}
+            ],
             "increment_values": sum(len(pattern["increments_percent"]) for pattern in patterns),
             "source_sum_percent_min": min(sums),
             "source_sum_percent_max": max(sums),
@@ -260,8 +267,9 @@ def stats_table(rows: list[dict[str, str | int]]) -> pa.Table:
 def write_checked(table: pa.Table, path: Path) -> dict[str, object]:
     if path.exists():
         raise FileExistsError(path)
-    pq.write_table(table, path, compression="zstd")
-    restored = pq.read_table(path)
+    # Third-party stubs leave unrelated optional parameters partially untyped.
+    pq.write_table(table, path, compression="zstd")  # pyright: ignore[reportUnknownMemberType]
+    restored = pq.read_table(path)  # pyright: ignore[reportUnknownMemberType]
     if not restored.equals(table, check_metadata=True):
         raise ValueError(f"Parquet round-trip mismatch: {path.name}")
     return {
@@ -290,8 +298,9 @@ def prepare(cache: Path, output: Path, *, download: bool = False) -> dict[str, o
             if code == CODES[0]:
                 for table in (pattern_table(rows), stats_table(metadata)):
                     sink = io.BytesIO()
-                    pq.write_table(table, sink, compression="zstd")
-                    if not pq.read_table(io.BytesIO(sink.getvalue())).equals(table, check_metadata=True):
+                    pq.write_table(table, sink, compression="zstd")  # pyright: ignore[reportUnknownMemberType]
+                    restored = pq.read_table(io.BytesIO(sink.getvalue()))  # pyright: ignore[reportUnknownMemberType]
+                    if not restored.equals(table, check_metadata=True):
                         raise ValueError("Pilot Parquet readback mismatch")
             patterns[family].extend(rows)
             stats[family].extend(metadata)
