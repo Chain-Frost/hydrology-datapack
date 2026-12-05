@@ -6,7 +6,9 @@ worksheet images and official example geometries in local custody.
 The local reference profiles carry the source notice and file-level
 provenance. See the [item-specific admission disposition and resource
 handoff](#pmp3-c--admission-and-immutable-resource-handoff-3-december-2026)
-for the retained authorised-local status and exact remaining rights evidence. The guidebook cover photo
+for the historical authorised-local status, and the [PMP4-D owner-confirmed
+broader-use disposition](#pmp4-d--broader-use-disposition-4-december-2026)
+for current admission and packaging. The guidebook cover photo
 has a separate credit and is excluded from the payloads.
 [GSAM media guide](https://www.bom.gov.au/water/designRainfalls/pmp/gsam_cd.shtml)
 and [BoM copyright](https://www.bom.gov.au/copyright).
@@ -81,6 +83,11 @@ replay and remaining admission decisions. Local source and derivative
 files remain outside Git.
 
 ## PMP3-C — admission and immutable resource handoff (3 December 2026)
+
+**Historical checkpoint.** The source-rights hold below is superseded for
+these exact six prepared representations by the [4 December owner
+confirmation][owner4]. The sealed local.gsam.1 manifests and their
+historical authorised-local markings remain unchanged.
 
 This record supplements the original preparation evidence; it does not
 rebuild or admit a pack. The earlier [PMP2-F receipt][replay] records the
@@ -294,6 +301,195 @@ the exact prepared representations above. PMP3-B owns the single
 focused installed replay on its final reviewed Toolkit wheel. PMP3-D
 reviews the final exact revisions and that replay receipt. The owner
 retains release authority.
+
+
+## PMP4-D — broader-use disposition (4 December 2026)
+
+The merged ordinary GSAM acceptance and the PMP3-C owner-local admission
+are complete; see the [merged qualification and acceptance receipt][merged19].
+This follow-up does not reopen either. The 29 November project-owner
+clearance and 1 December resolution covered the discussed public.3
+selection. In the initial PMP4-D review, broader rights for the six
+additions remained unestablished. The official [design rainfall
+listing][source], [GSAM archive][archive], [edition description][media],
+[BoM copyright][copyright] and [catalogue licensing guidance][catalogue-terms]
+are source/terms references, not by themselves a grant of commercial
+use, preparation/adaptation or onward supply. Public binary/member
+equivalence to the retained media remains unverified.
+
+**Current disposition — owner-confirmed.** On 4 December the owner
+expressly confirmed that the existing permission covers these six
+additional prepared resources, in response to the exact commercial-use,
+adaptation and onward-distribution scope question. See the [recorded owner
+confirmation][owner4]. This resolves the historical broader-use hold on
+the same owner-attested basis as the 1 December public.3 resolution. It
+does not constitute independently inspected publisher correspondence, a
+new blanket licence, an open-data designation, or a grant covering other
+members or original archives.
+
+| Exact resource | Prepared representation covered | Commercial engineering use and onward distribution |
+| --- | --- | --- |
+| `bom.gsam.epw.autumn` | Autumn EPW Float64 GeoTIFF, EPSG:4283 assignment only | Owner-confirmed, subject to actual applicable conditions |
+| `bom.gsam.taf` | Already-modified TAF Float64 GeoTIFF, EPSG:4283 assignment only | Owner-confirmed, same conditions |
+| `gsam.depth-area.coastal` | Two coastal seasonal XLS series as exact JSON nodes | Owner-confirmed, same conditions |
+| `gsam.depth-area.inland` | Two inland seasonal XLS series as exact JSON nodes | Owner-confirmed, same conditions |
+| `gsam.temporal.coastal` | Eight coastal design AVM XLS series as cumulative normalized fractions, original clock | Owner-confirmed, same conditions |
+| `gsam.temporal.inland` | Eight inland design AVM XLS series as cumulative normalized fractions, original clock | Owner-confirmed, same conditions |
+
+All six are cleared at the source-condition disposition stage for
+preparation of a new separately distributed public candidate, subject to
+independent admission/package review and separate release approval.
+Retain internal-use availability and the existing authorised-local seals.
+Do not rewrite their rights fields, apply a CC BY label solely from the
+download page or apply the software licence to data. Scientific
+qualification and engineering adoption remain separate.
+
+Reuse the [PMP3-C admission receipt][admission15] and [independent
+readback][readback15]. Private evidence SHA-256:
+`fe87bed933725d2e1bde6cc83d10bcf3a08c45cf9d2891358e9c38ce1ef16877`;
+original readme SHA-256:
+`bf14b181f3b021b8a005d0e4bb22bea7c14cf25455636c0d7377bdccc789495d`;
+bound notice extract SHA-256:
+`afaff6204e272c228c0dc1f813d6c0bae8c1fba290372bb6a2ba37efc094f5ea`.
+Use the exact 22 member locators and digests, including nested archive
+bindings. Keep actual applicable permission/conditions and any supporting
+correspondence in authorised custody. No additional general owner
+confirmation, publisher contact or numerical replay is required absent
+genuinely new conflicting evidence. The earlier contemplated request
+for source-rights clarification is superseded. Delivered notice and
+manifest inspection is still required for the new public candidate.
+
+### PMP4-C resource selection and conditional assembly
+
+The guide-documented conditional WA pairing is Inland GSAM / Coastal
+GTSMR, not an accepted transition workflow, automatic national rule or
+ordinary WA Inland duration/area grant; see the
+[merged qualification][merged-qualification]. Use separate, explicitly
+pinned method contexts first: the sealed local.gsam.1 GSAM and vectors
+profiles above; the independently verified public.3 GTSMR, spatial and
+vectors profiles from [the public receipt][public3]. Preserve both method
+result identities when comparing alternatives. The [registry][registry]
+rejects mixed versions in one RegistrySet. Public admission is not
+required for authorised-local transition development.
+
+If PMP4-C establishes a single-registry requirement for this specific
+pairing, the minimal additional native-depth resources beyond the
+retained seven GSAM and three vector records are the public.3
+`gtsmr.depth-area.coastal-annual`, `bom.gtsmr.daf` and
+`bom.gtsmr.taf`; add `gtsmr.temporal.coastal` only for an actual GTSMR
+design-burst requirement. The annual EPW is already the verified shared
+donor; include it once. Manual factors do not require the additional
+native grids. No winter, GSDM anchor, climate or other-zone data is needed
+merely to compare the bounded preliminary alternatives. Extend only on a
+reviewed concrete route requirement. Keep the shared vectors and rule
+bindings intact. Use the existing public.3 GTSMR and spatial donor pins
+in the receipt, retain resource versions and exact payload bytes,
+source/notice/evidence bindings, and stage any combined profile set
+under a new unused authorised-local pack version. Rebuild transport
+metadata only. Do not modify an existing seal, loosen registry consistency,
+or reconvert sources. No combined pack has been requested or built here;
+confirm the actual route with PMP4-C before assembly.
+
+### Public candidate selection and verification
+
+The source-condition decision is affirmative for all six. Prepare the
+separate ordinary GSAM selection: six unchanged additions and the
+shared annual EPW in `gsam`, and the existing three-resource `vectors`
+profile under the same new immutable pack version. The target is ten
+resources across two profiles, retaining public.3 as-is. Select an
+unused version before building; do not create a tag or release. A
+combined GTSMR selection is not needed solely for separately pinned
+method contexts.
+
+Only new staging manifests may use the public distribution class and
+public-admitted resource rights after applicable notice and
+source-condition review. Preserve the resource IDs, schemas, prepared
+bytes and source bindings. Use the reviewed target manifest hashes and
+all ten expected resource digests in a new distribution inventory.
+The sealed local profiles keep their historical admission fields.
+
+For a new authorised staging selection, preserve every prepared digest
+in the ledgers, exact source locators/digests (including nested members)
+and original copyright/disclaimer; bind actual applicable permission
+and constraints, and the detailed resource transformation records
+above. Use the existing source-notice generator, review its original
+links and bind the generated index in the manifest. Preserve the
+GeoPackage layer associations and rule hash. Independently check
+notice text and each source/resource binding, manifest, ZIP and trusted
+detached index hashes, reproducible packaging and offline Windows
+Python 3.11 installation of the selected profiles using the current
+reviewed Toolkit wheel; coordinate any runtime check with PMP4-C.
+Follow the existing [distribution acceptance](DISTRIBUTION_ACCEPTANCE.md)
+and release sequence. Unchanged payloads do not require another full
+grid/workbook/scientific replay. No tag, upload, public release or
+change to the existing seals is authorised by this disposition.
+
+### Staged public.4 candidate (5 December 2026)
+
+The owner-local candidate is `0.1.0-public.4`, with seven GSAM resources
+in `gsam` and three shared vector resources in `vectors`. The ten
+resource hashes match the sealed `local.gsam.1` profiles above. The annual
+EPW, both GeoPackage layers and the applicability rules also match the
+published `public.3` donors, including their source and notice bindings.
+The reused resources retain their `0.1.0-public.3` resource versions and
+the six additions retain their `0.1.0-local.gsam.1` resource versions.
+Both new manifests use the same `0.1.0-public.4` pack version.
+
+The original copyright and disclaimer were copied byte-for-byte.
+The new GSAM evidence document binds the [owner-confirmed permission][owner4],
+the exact source links, and all six transformation disclosures. It records
+both outer ZIP and inner ASCII hashes for the autumn EPW and already-modified
+TAF, clarifying that the corresponding manifest source digests identify
+the inner ASCII. The 22 member records match the retained admission
+receipt. The original GDAL and workbook verification is embedded in the
+bound Markdown evidence to fit the v1 file allowlist. Reused
+transformation evidence is byte-identical to the public.3 donor evidence.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `gsam` manifest | 29,757 | `25d330ea311cf48b9c6929545112fcb0e3b8b0fed6c4bfc8857d5828d3772b12` |
+| `gsam` notice index | 31,681 | `a2865d1c378e7cb6094cd8010a0d8f6c2f4e819d8f154d98717a0378f6ca226e` |
+| `pmp-datapack-0.1.0-public.4-gsam.zip` | 147,536,624 | `abc7c7f8b50e5a2099a0d87d81e814ead669eace7f162772b499d84586cd8292` |
+| `pmp-datapack-0.1.0-public.4-gsam.index.json` | 347 | `c83985074ba2a3c78b90d83936d5c984e59de6e3bb90d1601723fa7ce145ccaa` |
+| `vectors` manifest | 18,280 | `3bc74334fef07bdc825d2cf137da0a1c1115fee0a2b102bbe3a95fa3ea72ae8b` |
+| `vectors` notice index | 22,023 | `a106aeba960968d3f19659fb04432b3568a5b1493d9ed0559395c1644e4f7eff` |
+| `pmp-datapack-0.1.0-public.4-vectors.zip` | 5,151,509 | `e4cd272a5adde26326a347cedb27f025bd5c9c36c590ee245f05d07cce89f65c` |
+| `pmp-datapack-0.1.0-public.4-vectors.index.json` | 351 | `de39490b1c9cd21f7a7ec3e8e608784934b5c21931c9dc48c74d6f76d42e847b` |
+| `reviewed-inventory.json` | 2,131 | `cf5acda090fcddd22ad0e8eee19d03cda0e2c868922dff48b5765cd85a2fcfc7` |
+| `distribution-acceptance.json` | 12,565 | `75f0388bc4b23764b8f92ed15da8dc3b542e80005e471e7b3c195c3d17ece561` |
+
+Distribution acceptance passed on Windows CPython 3.11.16 using the
+procedure at Datapack `7a548933d20aab1b95354ac8ee3462a1c0571b9e`
+and the Toolkit `0.1.0.dev2` wheel from
+`0c388460ecba593a82e8d4e572b4062c52e27bbd`, 168,920 bytes,
+SHA-256 `abeb151041f41cfe516e37e562e20c12c57762945f3da5b4219e9997e8cab8d9`.
+The wheel matches the [independently reviewed GSAM build][gsam-wheel-review]
+and the [post-merge artifact readback][gsam-wheel-readback].
+
+The procedure verified manifest and resource pins, source notices and
+transformation records, byte-identical repeat builds of both ZIPs and
+detached indices, and offline installed Toolkit inventory. Offline
+checks exercised repeat installation, source notices, JSON lookups and
+same-version registry resolution. Archive readback verified all 21
+manifest-listed files against their digests. This run reused the
+existing scientific qualification and performed no scientific preparation
+or replay.
+
+The artifacts and receipts are retained in owner-local custody.
+Independent package review is coordinated through PMP4-A in
+[Datapack #16][public4-pr]. Publication requires separate owner approval.
+
+[gsam-wheel-review]: https://github.com/Chain-Frost/pmp-toolkit/pull/68#pullrequestreview-6171548367
+[gsam-wheel-readback]: https://github.com/Chain-Frost/pmp-toolkit/issues/1#issuecomment-7387629064
+[public4-pr]: https://github.com/Chain-Frost/pmp-datapack/pull/16
+
+[owner4]: https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7397083620
+[catalogue-terms]: https://www.bom.gov.au/metadata/catalogue/license.shtml
+[merged19]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7387630393
+[merged-qualification]: https://github.com/Chain-Frost/pmp-toolkit/blob/0c388460ecba593a82e8d4e572b4062c52e27bbd/docs/GSAM_QUALIFICATION.md
+[admission15]: https://github.com/Chain-Frost/pmp-datapack/pull/15#issuecomment-7380743496
+[readback15]: https://github.com/Chain-Frost/pmp-datapack/pull/15#issuecomment-7380664289
+[registry]: https://github.com/Chain-Frost/pmp-toolkit/blob/0c388460ecba593a82e8d4e572b4062c52e27bbd/src/pmp_toolkit/data/registry.py#L141-L188
 
 [replay]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7363938507
 [validation]: https://github.com/Chain-Frost/pmp-toolkit/issues/19#issuecomment-7363985624

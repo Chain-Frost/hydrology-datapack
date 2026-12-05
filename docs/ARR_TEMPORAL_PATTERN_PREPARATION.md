@@ -110,8 +110,9 @@ with all 108 prior original/candidate records unchanged. See #17 for the
 exact geometry and receipt hashes. No persistent classification raster
 or new geometry-selection rule is introduced.
 
-The two newly observed ZIP payloads have **not** yet been acquired or
-validated. The converter appends this code after the prior 15, preserving
+The two newly observed ZIP payloads were subsequently acquired and verified;
+see the 32-archive acceptance checkpoint below. The following describes the
+bounded continuation procedure. The converter appends this code after the prior 15, preserving
 their order. Reuse the existing durable 30-archive cache (check its recorded
 hashes), acquire only the two missing ZIPs using the permitted explicit
 request interval, and write to a **new** output directory with the documented
@@ -124,3 +125,47 @@ count or admission until that verification is complete. No source downloads
 in CI. The candidate GeoPackage still needs the final local ABS coverage
 audit and independent admission; provisional ARR datum, provider nulls and
 overlaps, and RFFE version applicability remain explicit limitations.
+
+
+## Verified local 32-archive acceptance — 5 December 2026
+
+The [independent custody receipt](https://github.com/Chain-Frost/pmp-datapack/issues/17#issuecomment-7439427121)
+records preparation at `e9df9372f00ec5bda68bc89d5b8d651ad5fc583d`.
+All 32 archives (2,265,237 bytes), 80 CSV members, 831,120 increments at
+source decimal precision and every metadata value were independently compared.
+Only the two newly discovered archives required HTTPS acquisition; the earlier
+30 were reused. All 58,559 previous records retain their values and order,
+and the previous evidence files remain historical, unchanged.
+
+| Prepared output | Records | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| point_patterns.parquet | 14,400 | 449,971 | `e56b9ae8f51f981f2bfa291d5bd7fae39eee870ead8415f1dee75139d2c118dc` |
+| point_allstats.parquet | 14,963 | 340,901 | `5fcf44ca8557ea4c4b6a8846916748b3ed879984ffb2b574e8441c511e4f9653` |
+| areal_patterns.parquet | 17,820 | 366,210 | `871f0dfb1dcadbf7daa8f3aeedc5f0efaa1361436b0c06f2ce7b8a559f35c8fb` |
+| areal_allstats.parquet | 17,820 | 160,395 | `c3039f0bc4728fdd84b47a69f8c7878e1680d10362656ac6a6e9fca3014b9161` |
+
+Offline replay was byte-identical. The authorised-local profile
+`0.1.0-arr.local.1 / arr-temporal-patterns` was independently built twice
+and installed using Toolkit source `de4043c593e98637512e8a7938c1c8823d0fb107`.
+Its archive SHA-256 is `25026863225e7312d6117edf5b696b7b47aedafd36acd4a3d920bbe690413926`;
+index SHA-256 is `ad07ba39e5a58aac1d27becfbc97233d01336022c28ef05d02fe80082b642a0e`.
+The installed payload contains the original Parquet bytes (ZIP stored,
+no second compression pass), source and verification records, notices and
+licence; no original source ZIP or CSV is delivered.
+
+The installed PyRORB source `4f1eef43ad18bef4e2647e0b492e1b2f434ce20b`
+matched 2,880 point and 10,680 areal ensembles with a local verification
+adapter; another 120 areal requests refused on both paths as expected.
+The historical space before `.csv` in the FLTeast point ZIP member was
+checked through the explicit CSV reader, not silently renamed.
+These are installed verification-adapter results, not production Parquet
+reader acceptance.
+
+The independently repeated national ABS overlay on the round3 candidate
+(hash `9a5e15a81f3b4ba293724c5d7263e361ce87ba60164e89d17d24848d0db15867`)
+measured 99.998066% temporal-pattern coverage (148.681 km² uncovered).
+Retain the provider gaps and overlaps, provisional ARR datum and separate
+RFFE applicability limits. No further temporal-pattern acquisition is
+required for this bounded observed inventory. Formal maintainer review,
+production consumer acceptance and public admission remain separate.
+No payload or public release is committed by this work record.
