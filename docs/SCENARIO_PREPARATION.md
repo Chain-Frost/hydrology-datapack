@@ -92,9 +92,10 @@ dependency on PDF reading is introduced.
 
 The owner explicitly selected PMP Datapack as the canonical distribution
 location for all qualified WA IFD, climate and regional loss resources.
-[Ryan Tools #370](https://github.com/Chain-Frost/ryan-tools/pull/370) retains
-acquisition and engineering-validation responsibility; keep only its compact
-receipts, manifests and regression evidence, not production payloads. Do
+[Ryan Tools #370](https://github.com/Chain-Frost/ryan-tools/pull/370) completed
+its acquisition-planning handoff. Datapack #17 owns continuing preparation
+and admission; Ryan Tools retains consumer engineering validation and #369
+provider qualification, not production payloads. Do
 not duplicate the already admitted rainfall-rate and global-warming
 resources: the source PDF SHA-256 in #370 is identical to the source above.
 
