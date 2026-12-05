@@ -1,4 +1,5 @@
 """Synthetic source and lossless Parquet checks for ARR pattern intake."""
+
 import io
 import zipfile
 from pathlib import Path
@@ -9,10 +10,7 @@ from tools.preparation.arr_patterns import parse_increments, pattern_table, stat
 
 
 def test_source_columns_and_parquet_roundtrip(tmp_path: Path) -> None:
-    source = (
-        b"EventID, Duration, TimeStep, Region, AEP, Increments,,,,\n"
-        b"1,10,5,Fictional,frequent,45.25,54.74,,,\n"
-    )
+    source = b"EventID, Duration, TimeStep, Region, AEP, Increments,,,,\n1,10,5,Fictional,frequent,45.25,54.74,,,\n"
     rows = parse_increments(source, "Point", "CS", "Point_CS_Increments.csv")
     assert rows[0]["increments_percent"] == [45.25, 54.74]
     assert rows[0]["aep_category"] == "frequent"
@@ -25,7 +23,9 @@ def test_areal_archive_and_metadata(tmp_path: Path) -> None:
     source = io.BytesIO()
     with zipfile.ZipFile(source, "w") as archive:
         archive.writestr("Increments.csv", "EventID,Duration,TimeStep,Region,Area,Increments\n1,10,5,X,100,20,80\n")
-        archive.writestr("AllStats.csv", "EventID,Duration,TimeStep,Region,Area,Original Burst Depth (mm)\n1,10,5,X,100,5.5\n")
+        archive.writestr(
+            "AllStats.csv", "EventID,Duration,TimeStep,Region,Area,Original Burst Depth (mm)\n1,10,5,X,100,5.5\n"
+        )
     rows, metadata, evidence = unpack(source.getvalue(), "Areal", "CS")
     assert rows[0]["area_km2"] == 100
     assert evidence["increment_values"] == 2

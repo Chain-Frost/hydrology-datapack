@@ -2,6 +2,7 @@
 
 Development-only candidate preparation, not source admission or a runtime reader.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,8 +23,21 @@ import pyarrow.parquet as pq
 
 Family = Literal["Point", "Areal"]
 CODES = (
-    "Rwest", "CS", "ECnorth", "ECsouth", "FLTeast", "FLTwest", "MB", "MN", "R",
-    "Rwest_FLTwest", "Rwest_R", "SSmainland", "SStas", "WT", "WT_MN",
+    "Rwest",
+    "CS",
+    "ECnorth",
+    "ECsouth",
+    "FLTeast",
+    "FLTwest",
+    "MB",
+    "MN",
+    "R",
+    "Rwest_FLTwest",
+    "Rwest_R",
+    "SSmainland",
+    "SStas",
+    "WT",
+    "WT_MN",
 )
 BASE_URL = "https://data.arr-software.org/static/temporal_patterns"
 MAX_ARCHIVE = 64 * 1024**2
@@ -65,10 +79,12 @@ def read_archive(cache: Path, family: Family, code: str, download: bool) -> tupl
             data = response.read(MAX_ARCHIVE + 1)
         if len(data) > MAX_ARCHIVE:
             raise ValueError(f"Archive exceeds limit: {name}")
-        # Validate the archive before retaining it, never overwrite a local source.
+        # Check member bounds before decompression. Full CRC checks occur
+        # when unpack reads every member; retain original bytes without overwriting.
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            if archive.testzip() is not None:
-                raise ValueError(f"Archive CRC failure: {name}")
+            infos = archive.infolist()
+            if len(infos) > 128 or sum(entry.file_size for entry in infos) > MAX_UNCOMPRESSED:
+                raise ValueError(f"Archive exceeds member or uncompressed-size limit: {name}")
         with path.open("xb") as stream:
             stream.write(data)
         acquisition = "published-https"
@@ -118,9 +134,7 @@ def parse_increments(data: bytes, family: Family, code: str, member: str) -> lis
         while tokens and not tokens[-1].strip():
             tokens.pop()
         increments = [float(token) for token in tokens]
-        if len(increments) != duration // step or any(
-            not math.isfinite(value) or value < 0 for value in increments
-        ):
+        if len(increments) != duration // step or any(not math.isfinite(value) or value < 0 for value in increments):
             raise ValueError(f"Invalid increment population: {member}:{source_row}")
         area = float(group) if family == "Areal" else None
         if area is not None and (not math.isfinite(area) or area <= 0):
@@ -129,19 +143,21 @@ def parse_increments(data: bytes, family: Family, code: str, member: str) -> lis
         if key in keys:
             raise ValueError(f"Duplicate source pattern identity: {member}:{source_row}")
         keys.add(key)
-        result.append({
-            "family": family,
-            "archive_code": code,
-            "source_member": member,
-            "source_row": source_row,
-            "event_id": event,
-            "duration_minutes": duration,
-            "timestep_minutes": step,
-            "region": region,
-            "aep_category": group if family == "Point" else None,
-            "area_km2": area,
-            "increments_percent": increments,
-        })
+        result.append(
+            {
+                "family": family,
+                "archive_code": code,
+                "source_member": member,
+                "source_row": source_row,
+                "event_id": event,
+                "duration_minutes": duration,
+                "timestep_minutes": step,
+                "region": region,
+                "aep_category": group if family == "Point" else None,
+                "area_km2": area,
+                "increments_percent": increments,
+            }
+        )
     return result
 
 
@@ -153,19 +169,21 @@ def parse_stats(data: bytes, family: Family, code: str, member: str) -> list[dic
     for number, row in enumerate(rows, 2):
         if len(row) != len(header):
             raise ValueError(f"Malformed AllStats row: {member}:{number}")
-        result.append({
-            "family": family,
-            "archive_code": code,
-            "source_member": member,
-            "source_row": number,
-            **{f"source_{name}": value for name, value in zip(header, row, strict=True)},
-        })
+        result.append(
+            {
+                "family": family,
+                "archive_code": code,
+                "source_member": member,
+                "source_row": number,
+                **{f"source_{name}": value for name, value in zip(header, row, strict=True)},
+            }
+        )
     return result
 
 
-def unpack(data: bytes, family: Family, code: str) -> tuple[
-    list[Pattern], list[dict[str, str | int]], dict[str, object]
-]:
+def unpack(
+    data: bytes, family: Family, code: str
+) -> tuple[list[Pattern], list[dict[str, str | int]], dict[str, object]]:
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
         names = [entry.filename for entry in infos]
@@ -209,12 +227,21 @@ def unpack(data: bytes, family: Family, code: str) -> tuple[
 
 
 def pattern_table(patterns: list[Pattern]) -> pa.Table:
-    schema = pa.schema([
-        ("family", pa.string()), ("archive_code", pa.string()), ("source_member", pa.string()),
-        ("source_row", pa.int64()), ("event_id", pa.int64()), ("duration_minutes", pa.int64()),
-        ("timestep_minutes", pa.int64()), ("region", pa.string()), ("aep_category", pa.string()),
-        ("area_km2", pa.float64()), ("increments_percent", pa.list_(pa.float64())),
-    ])
+    schema = pa.schema(
+        [
+            ("family", pa.string()),
+            ("archive_code", pa.string()),
+            ("source_member", pa.string()),
+            ("source_row", pa.int64()),
+            ("event_id", pa.int64()),
+            ("duration_minutes", pa.int64()),
+            ("timestep_minutes", pa.int64()),
+            ("region", pa.string()),
+            ("aep_category", pa.string()),
+            ("area_km2", pa.float64()),
+            ("increments_percent", pa.list_(pa.field("element", pa.float64()))),
+        ]
+    )
     return pa.Table.from_pylist([dict(row) for row in patterns], schema=schema)
 
 
@@ -222,9 +249,7 @@ def stats_table(rows: list[dict[str, str | int]]) -> pa.Table:
     # AllStats is a separate table: retain every source field without guessing
     # that EventID alone is a globally unique join key.
     fields = sorted({key for row in rows for key in row})
-    schema = pa.schema([
-        (name, pa.int64() if name == "source_row" else pa.string()) for name in fields
-    ])
+    schema = pa.schema([(name, pa.int64() if name == "source_row" else pa.string()) for name in fields])
     return pa.Table.from_pylist(rows, schema=schema)
 
 
@@ -235,7 +260,12 @@ def write_checked(table: pa.Table, path: Path) -> dict[str, object]:
     restored = pq.read_table(path)
     if not restored.equals(table, check_metadata=True):
         raise ValueError(f"Parquet round-trip mismatch: {path.name}")
-    return {"path": path.name, "rows": table.num_rows, "bytes": path.stat().st_size, "sha256": digest(path.read_bytes())}
+    return {
+        "path": path.name,
+        "rows": table.num_rows,
+        "bytes": path.stat().st_size,
+        "sha256": digest(path.read_bytes()),
+    }
 
 
 def prepare(cache: Path, output: Path, *, download: bool = False) -> dict[str, object]:
@@ -251,6 +281,7 @@ def prepare(cache: Path, output: Path, *, download: bool = False) -> dict[str, o
     for code in CODES:
         for family in families:
             data, source = read_archive(cache, family, code, download)
+            print(json.dumps(source, sort_keys=True), flush=True)
             rows, metadata, evidence = unpack(data, family, code)
             if code == CODES[0]:
                 for table in (pattern_table(rows), stats_table(metadata)):
