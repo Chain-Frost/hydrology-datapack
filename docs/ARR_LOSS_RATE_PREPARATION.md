@@ -68,6 +68,19 @@ original and licence and credits the research source. The generated root
 notice index binds the actual source notice and transformation record.
 No original PDF, source CSV or prepared profile is uploaded by the command.
 
+## Executed candidate acceptance
+
+The [6 December source-bound replay receipt](evidence/arr-loss-rates-receipt.json)
+records the exact prepared JSON, notices, transformation record, manifest,
+ZIP, index and installed Toolkit wheel identities. Both preparations and
+archive rebuilds matched byte-for-byte; all 42 coefficients, 12 names and
+three negative endpoints were verified. The published dev3 wheel passed
+isolated offline installation and registry lookup of the actual profile.
+Windows Python 3.11 quality checks also passed after the lint-only correction.
+The hosted runner was ephemeral; no prepared payload or original source
+was published. Reproduce with the recorded pypdf version in authorised
+custody. Independent admission and release authorisation remain separate.
+
 ## Reproduce and stage
 
 Use the held pinned PDF and commit-pinned CSV, not a new transcription.
