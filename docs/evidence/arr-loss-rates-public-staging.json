@@ -1,0 +1,57 @@
+{
+  "record_type": "loss-rate-public-staging-inputs",
+  "independent_review": {
+    "reviewer": "PMP6-A",
+    "date": "2026-12-06",
+    "decision": "pass",
+    "receipt": "https://github.com/Chain-Frost/hydrology-datapack/pull/18#issuecomment-7450309074",
+    "reviewed_commit": "d6e0c26aba35bc0e6796f06df7ffb09d9e25ce8a"
+  },
+  "historical_donor": {
+    "manifest_sha256": "0efe13b1e416680e1ef295cc526b6e4677c727e681a185d260d504a54c80d717",
+    "payload_sha256": "2dd24b2bd3ddc27e079c5baee421aa0e59fd13876f6749a67dccb675e5dd682d",
+    "payload_bytes": 1960,
+    "profile": "climate-loss-rates",
+    "resource_id": "arr.climate.loss-rates",
+    "resource_version": "1.0.0",
+    "schema": "arr.climate.loss-rates-v1"
+  },
+  "manifest_updates": {
+    "schema_version": 2,
+    "distribution": "public",
+    "resource": {
+      "rights": {
+        "status": "public-admitted",
+        "basis": "ARR Book 1 v4.2 Table 1.6.3 CC BY 4.0; Wasko et al. (2024) Table 2 CC BY 4.0 numerical corroboration; independent item-specific admission: https://github.com/Chain-Frost/hydrology-datapack/pull/18#issuecomment-7450309074",
+        "reviewer": "PMP6-A",
+        "date": "2026-12-06"
+      },
+      "verification": {
+        "status": "independently-verified",
+        "reviewer": "PMP6-A",
+        "date": "2026-12-06",
+        "evidence": "verification/arr-loss-rates.md",
+        "tolerance": "All 42 source coefficients and 12 names exact; byte-identical JSON; three signed lower endpoints retained",
+        "known_limitations": "No provider geometry, provider factor equivalence or site loss adoption. Published Example 2 IL display discrepancy retained. New public package requires exact-byte acceptance."
+      }
+    }
+  },
+  "files": {
+    "notices/arr-book1-v42.md": {
+      "input": "docs/evidence/arr-loss-rates-public-notice.md",
+      "bytes": 4759,
+      "sha256": "f6ca12bc5f7107d82d1f8e2f044c6895e759176cfa58a0a9e8f9aeb213f8ae0a"
+    },
+    "verification/arr-loss-rates.md": {
+      "input": "docs/evidence/arr-loss-rates-public-verification.md",
+      "bytes": 5798,
+      "sha256": "d1c1017c7de15903b8feda66ecbbe54b39d5ab2e07039647c757a5155445a036"
+    }
+  },
+  "remaining_release_inputs": [
+    "Coordinator-selected new pack version and Toolkit compatibility version",
+    "Regenerate THIRD_PARTY_NOTICES.md against the final manifest",
+    "Rebind all changed file digests, regenerate manifest/index/archive and reviewed inventory",
+    "Separate public v2 package verification and owner release authorisation"
+  ]
+}

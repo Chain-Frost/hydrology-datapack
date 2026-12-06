@@ -4,9 +4,22 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from jsonschema import ValidationError
 
-from tools.contract import PackError, json_bytes
-from tools.preparation.scenario_tables import HORIZONS, RATE_NODES_S, SSPS, prepare_file, prepare_table
+from tools.contract import PackError, file_digest, json_bytes, parse_manifest
+from tools.preparation import arr_loss_rates
+from tools.preparation.arr_loss_rates import validate_payload
+from tools.preparation.build_pack import build_pack
+from tools.preparation.scenario_tables import (
+    HEADERS,
+    HORIZONS,
+    LOSS_REGION_GROUPS,
+    RATE_NODES_S,
+    SSPS,
+    prepare_file,
+    prepare_table,
+)
+from tools.preparation.source_notices import verify_notice_index
 
 
 def rate_cells() -> bytes:
@@ -22,6 +35,56 @@ def projection_cells() -> bytes:
 
 def monthly_cells() -> bytes:
     return ("month,moisture_percent\n" + "".join(f"{m},55.0123\n" for m in range(4, 12))).encode()
+
+
+def loss_rate_cells() -> bytes:
+    return (
+        ",".join(HEADERS["loss-rates"])
+        + "\n"
+        + "".join(f"{group},1.5,-0.25,2.75,2.25,-0.5,4.25,1961-1990,1.6.3\n" for group in LOSS_REGION_GROUPS)
+    ).encode()
+
+
+def test_loss_rates_preserve_signed_bounds_and_region_groups() -> None:
+    payload = prepare_table("loss-rates", loss_rate_cells())
+    validate_payload(json_bytes(payload))
+    assert payload == {
+        "reference_period": {"start_year": 1961, "end_year": 1990},
+        "rows": [
+            {
+                "regions": group.split("; "),
+                "il": {"lower": -0.25, "central": 1.5, "upper": 2.75},
+                "cl": {"lower": -0.5, "central": 2.25, "upper": 4.25},
+            }
+            for group in LOSS_REGION_GROUPS
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement"),
+    [
+        (b"Murray Basin,", b"Monsoonal North,"),
+        (b"1961-1990", b"2021-2040"),
+        (b"1.6.3", b"1.6.5"),
+        (b"-0.25", b"3"),
+        (b"-0.5", b"NaN"),
+        (b"-0.25", b"-0.250000000000000001"),
+        (b"-0.5", b"-5e-1"),
+        (b"4.25", b""),
+    ],
+)
+def test_invalid_loss_rate_cells(original: bytes, replacement: bytes) -> None:
+    with pytest.raises(PackError):
+        prepare_table("loss-rates", loss_rate_cells().replace(original, replacement, 1))
+
+
+def test_incomplete_loss_rate_groups() -> None:
+    cells = loss_rate_cells().splitlines(keepends=True)
+    with pytest.raises(PackError):
+        prepare_table("loss-rates", b"".join(cells[:-1]))
+    with pytest.raises(PackError):
+        prepare_table("loss-rates", b"".join([cells[0], cells[2], cells[1], *cells[3:]]))
 
 
 def test_complete_tables_preserve_source_values() -> None:
@@ -91,3 +154,48 @@ def test_pinned_inputs_and_exclusive_output(tmp_path: Path) -> None:
     assert original.read_bytes() == b"fictional original"
     assert source.read_bytes() == rate_cells()
     assert output.read_bytes() == expected
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (b'"start_year": 1961', b'"start_year": 1960'),
+        (b'"Murray Basin"', b'"Monsoonal North"'),
+        (b'"lower": -0.25', b'"lower": -100.0'),
+        (b'"central": 1.5', b'"central": "1.5"'),
+        (b'"il": {', b'"rainfall": {'),
+    ],
+)
+def test_loss_rate_payload_schema_rejects_changed_identity(old: bytes, new: bytes) -> None:
+    payload = json_bytes(prepare_table("loss-rates", loss_rate_cells()))
+    with pytest.raises(ValidationError):
+        validate_payload(payload.replace(old, new, 1))
+
+
+def test_loss_rate_staging_uses_v2_and_regenerated_notice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    original = tmp_path / "fictional.pdf"
+    transcription = tmp_path / "fictional.csv"
+    original.write_bytes(b"fictional original source")
+    transcription.write_bytes(loss_rate_cells())
+    payload = json_bytes(prepare_table("loss-rates", transcription.read_bytes()))
+    monkeypatch.setattr(arr_loss_rates, "SOURCE_SHA256", sha256(original.read_bytes()).hexdigest())
+    monkeypatch.setattr(arr_loss_rates, "CSV_SHA256", sha256(transcription.read_bytes()).hexdigest())
+    monkeypatch.setattr(arr_loss_rates, "PAYLOAD_SHA256", sha256(payload).hexdigest())
+    monkeypatch.setattr(arr_loss_rates, "PAYLOAD_BYTES", len(payload))
+
+    def fictional_notice(_path: Path) -> bytes:
+        return b"# Fictional source notice\n"
+
+    monkeypatch.setattr(arr_loss_rates, "_source_notice", fictional_notice)
+    staged = tmp_path / "staged"
+    arr_loss_rates.stage_candidate(original, transcription, staged, "0.1.0.dev3")
+    manifest = parse_manifest((staged / "manifest.json").read_bytes())
+    assert manifest["schema_version"] == 2
+    assert manifest["pack_version"] == "0.1.0-local.loss.3"
+    assert manifest["distribution"] == "authorised-local"
+    assert (staged / arr_loss_rates.RESOURCE_PATH).read_bytes() == payload
+    assert manifest["files"][arr_loss_rates.RESOURCE_PATH] == file_digest(staged / arr_loss_rates.RESOURCE_PATH)
+    verify_notice_index(staged, manifest)
+    archive, index = build_pack(staged, tmp_path / "release")
+    assert archive.name == "hydrology-datapack-0.1.0-local.loss.3-climate-loss-rates.zip"
+    assert index.name == "hydrology-datapack-0.1.0-local.loss.3-climate-loss-rates.index.json"
