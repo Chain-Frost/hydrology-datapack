@@ -101,7 +101,7 @@ def test_mismatched_profile_pin_rejected(tmp_path: Path, release: tuple[Path, Pa
 
 def test_unsupported_schema_rejected(tmp_path: Path) -> None:
     stage_synthetic(tmp_path, VERSION)
-    manifest = (tmp_path / "manifest.json").read_bytes().replace(b'"schema_version": 1', b'"schema_version": 2')
+    manifest = (tmp_path / "manifest.json").read_bytes().replace(b'"schema_version": 2', b'"schema_version": 1')
     with pytest.raises(PackError, match="schema_version"):
         parse_manifest(manifest)
 

@@ -142,16 +142,16 @@ def read_limited(path: Path, limit: int) -> bytes:
 
 def _validate(data: bytes, kind: Literal["index", "manifest"]) -> object:
     value = read_json(data)
-    schema = cast(dict[str, object], read_json((SCHEMAS / f"{kind}-v1.json").read_bytes()))
+    schema = cast(dict[str, object], read_json((SCHEMAS / f"{kind}-v2.json").read_bytes()))
     try:
         validate(value, schema, cls=Draft202012Validator, format_checker=Draft202012Validator.FORMAT_CHECKER)
     except ValidationError as error:
-        raise PackError(f"{kind} v1 at {error.json_path}: {error.message}") from error
+        raise PackError(f"{kind} v2 at {error.json_path}: {error.message}") from error
     return value
 
 
 def asset_name(version: str, profile: str) -> str:
-    return f"pmp-datapack-{version}-{profile}.zip"
+    return f"hydrology-datapack-{version}-{profile}.zip"
 
 
 def _check_profile(profile: str) -> None:
@@ -239,10 +239,10 @@ def parse_manifest(data: bytes) -> Manifest:
         used_sources.update(sources)
 
         path, format_name = resource["path"], resource["format"]
-        suffix = {"json": ".json", "gpkg": ".gpkg", "geotiff": ".tif"}[format_name]
+        suffix = {"json": ".json", "gpkg": ".gpkg", "geotiff": ".tif", "parquet": ".parquet"}[format_name]
         if not path.startswith("resources/") or not path.endswith(suffix):
             raise PackError(f"Prepared file path does not match the resource format: {path}")
-        if format_name != "json" and "crs" not in resource:
+        if format_name in {"gpkg", "geotiff"} and "crs" not in resource:
             raise PackError(f"Missing CRS for {resource_id}")
         if (format_name == "gpkg") != ("layer" in resource):
             raise PackError(f"Only a GeoPackage resource must specify a layer: {resource_id}")
