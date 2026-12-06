@@ -33,5 +33,12 @@
     "matches": 42,
     "scope": "Numerical row comparison; ARR controls group labels and baseline."
   },
-  "disposition": "author-side item-specific assessment recommends public admission; independent confirmation requested; no prepared payload upload or release"
+  "disposition": "Independent item-specific scientific payload and source-rights admission passed; historical donor unchanged; new public v2 package acceptance and release authorisation separate.",
+  "independent_admission": {
+    "reviewer": "PMP6-A",
+    "date": "2026-12-06",
+    "decision": "pass",
+    "receipt": "https://github.com/Chain-Frost/hydrology-datapack/pull/18#issuecomment-7450309074",
+    "reviewed_commit": "d6e0c26aba35bc0e6796f06df7ffb09d9e25ce8a"
+  }
 }

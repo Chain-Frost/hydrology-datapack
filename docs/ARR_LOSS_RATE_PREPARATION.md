@@ -68,7 +68,7 @@ original and licence and credits the research source. The generated root
 notice index binds the actual source notice and transformation record.
 No original PDF, source CSV or prepared profile is uploaded by the command.
 
-The [item-specific source assessment and exact-notice audit](ARR_LOSS_RATE_ADMISSION.md) record further CC BY 4.0 corroboration of all 42 coefficients and supply the actual notice/manifest review material. Preserve the historical donor in authorised custody; independent item-specific admission and release authorisation remain separate.
+The [item-specific source assessment and exact-notice audit](ARR_LOSS_RATE_ADMISSION.md) record further CC BY 4.0 corroboration of all 42 coefficients and supply the actual notice/manifest review material. Preserve the historical donor in authorised custody; independent item-specific admission has passed; package acceptance and release authorisation remain separate.
 
 ## Executed candidate acceptance
 
@@ -114,6 +114,4 @@ authorises release.
 
 Use the canonical [Hydrology Datapack transport](https://github.com/Chain-Frost/hydrology-datapack/issues/20)
 for new packages. The retained loss-rate JSON, resource ID, schema ID and
-publisher attribution carry forward from the verified donor. The prepared
-profile remains in authorised local custody pending independent admission and
-release approval.
+publisher attribution carry forward from the verified donor. The historical prepared profile remains in authorised local custody unchanged. Independent item-specific admission has passed; use the [prepared public staging inputs](ARR_LOSS_RATE_ADMISSION.md#prepared-v2-public-staging-inputs) for the separately reviewed v2 package. Release approval remains outstanding.
