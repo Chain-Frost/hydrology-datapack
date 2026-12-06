@@ -1,0 +1,78 @@
+{
+  "distribution": "authorised-local",
+  "files": {
+    "THIRD_PARTY_NOTICES.md": {
+      "bytes": 3283,
+      "sha256": "0984d83622c6b2e9f0199c7e377eb4678f04fb1567d7cdca86037b0507b0a7fa"
+    },
+    "notices/arr-book1-v42.md": {
+      "bytes": 3732,
+      "sha256": "3f1d5dbfd07f6ce12ad7677a0d57c2cc4f848584ec967e8e31cccbe7aae63658"
+    },
+    "resources/loss-rates.json": {
+      "bytes": 1960,
+      "sha256": "2dd24b2bd3ddc27e079c5baee421aa0e59fd13876f6749a67dccb675e5dd682d"
+    },
+    "verification/arr-loss-rates.md": {
+      "bytes": 4245,
+      "sha256": "f37dc2a5aa47bccbd9ab86ca23703d1b28df78ef290c52b6685ca74df3b70e77"
+    }
+  },
+  "pack_version": "0.1.0-local.loss.1",
+  "profile": "climate-loss-rates",
+  "resources": [
+    {
+      "conversion": {
+        "method": "transcription",
+        "operator": "PMP6-D candidate preparation",
+        "tool": "tools.preparation.scenario_tables loss-rates",
+        "version": "1"
+      },
+      "coverage": "Seven national ARR guideline groups, 12 named regions; no geometry",
+      "format": "json",
+      "id": "arr.climate.loss-rates",
+      "interpolation": "None; explicit selection only; reference period 1961-1990",
+      "locator": "Book 1 v4.2, Chapter 6, Table 1.6.3, printed pp. 168-169 (PDF pp. 184-185)",
+      "path": "resources/loss-rates.json",
+      "precision": "Exact published decimal coefficients; binary64 JSON round-trip",
+      "rights": {
+        "basis": "ARR CC BY 4.0 source assessment; independent public admission pending",
+        "date": "2026-12-06",
+        "reviewer": "PMP6-D source assessment",
+        "status": "authorised-local"
+      },
+      "schema": "arr.climate.loss-rates-v1",
+      "source_ids": [
+        "arr.book1.v42"
+      ],
+      "uncertainty": "ARR likely (~66%) lower and upper bounds, separately for IL and CL",
+      "units": "%/degC",
+      "verification": {
+        "date": "2026-12-05",
+        "evidence": "verification/arr-loss-rates.md",
+        "known_limitations": "Prior source-cell review only; exact staged profile review and public admission pending. No provider mapping or site loss adoption. Example 2 rounding discrepancy retained.",
+        "reviewer": "Independent source-cell comparison recorded in Datapack PR #18",
+        "status": "independently-verified",
+        "tolerance": "All 42 source coefficients and 12 names exact; byte-identical JSON"
+      },
+      "version": "1.0.0"
+    }
+  ],
+  "schema_version": 1,
+  "sources": {
+    "arr.book1.v42": {
+      "acquisition_id": "Ryan Tools #370, 29e526f6e133885ebead8ced5420b65ff167ac6a",
+      "edition": "Version 4.2 (2024 climate chapter update)",
+      "notice": "notices/arr-book1-v42.md",
+      "official_url": "https://www.arr-software.org/pdfs/ARR_190514_Book1_V4.2.pdf",
+      "original_name": "ARR_190514_Book1_V4.2.pdf",
+      "publisher": "Geoscience Australia",
+      "rightsholder": "Commonwealth of Australia (Geoscience Australia)",
+      "sha256": "f88aa9cbf5130c3182921f68c33c4817aaed02a465a57949baedf7b6167408e3",
+      "title": "Australian Rainfall and Runoff: A Guide to Flood Estimation, Book 1"
+    }
+  },
+  "toolkit_versions": [
+    "0.1.0.dev3"
+  ]
+}

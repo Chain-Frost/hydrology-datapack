@@ -1,0 +1,37 @@
+{
+  "assignment": "PMP6-D",
+  "date": "2026-12-06",
+  "repository": "Chain-Frost/hydrology-datapack",
+  "source_candidate_commit": "e51e6988629ce1e52f7dbf251094feb4227bc806",
+  "verification_workflow_commit": "01405e92204e268baf6f5704ec288615d9e410f4",
+  "workflow_run": "https://github.com/Chain-Frost/hydrology-datapack/actions/runs/47600043461",
+  "job_id": 145925922003,
+  "observed": {
+    "archive": {
+      "bytes": 17011,
+      "sha256": "e7164cb43de0441ef53e740b005bd93350d44fd1cace04b2ad361abf0876d127"
+    },
+    "historical_candidate_pins": "all matched",
+    "index": {
+      "bytes": 379,
+      "sha256": "c5e544b08b0db6bb4a4e72738bc021abdadeeca43440c21ac81b8e5ba4662566"
+    },
+    "manifest": {
+      "bytes": 3161,
+      "sha256": "0efe13b1e416680e1ef295cc526b6e4677c727e681a185d260d504a54c80d717"
+    },
+    "open_literature_coefficient_matches": 42,
+    "source_notice": {
+      "bytes": 3732,
+      "sha256": "3f1d5dbfd07f6ce12ad7677a0d57c2cc4f848584ec967e8e31cccbe7aae63658"
+    }
+  },
+  "corroborating_source": {
+    "doi": "10.5194/hess-28-1251-2024",
+    "table_url": "https://hess.copernicus.org/articles/28/1251/2024/hess-28-1251-2024-t02.png",
+    "licence": "CC BY 4.0",
+    "matches": 42,
+    "scope": "Numerical row comparison; ARR controls group labels and baseline."
+  },
+  "disposition": "author-side item-specific assessment recommends public admission; independent confirmation requested; no prepared payload upload or release"
+}

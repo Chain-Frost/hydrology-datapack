@@ -68,6 +68,8 @@ original and licence and credits the research source. The generated root
 notice index binds the actual source notice and transformation record.
 No original PDF, source CSV or prepared profile is uploaded by the command.
 
+The [item-specific source assessment and exact-notice audit](ARR_LOSS_RATE_ADMISSION.md) record further CC BY 4.0 corroboration of all 42 coefficients and supply the actual notice/manifest review material. Preserve the historical donor in authorised custody; independent item-specific admission and release authorisation remain separate.
+
 ## Executed candidate acceptance
 
 The [6 December source-bound replay receipt](evidence/arr-loss-rates-receipt.json)
