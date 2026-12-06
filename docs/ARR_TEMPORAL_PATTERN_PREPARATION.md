@@ -175,6 +175,7 @@ No payload or public release is committed by this work record.
 ## Public-candidate admission checkpoint — 6 December 2026
 
 See [PMP6-C admission and custody staging](ARR_TEMPORAL_PATTERN_ADMISSION.md)
-for the reconciled 32-archive/member inventory, shared contract, source
-rights basis and remaining exact-byte admission gates. Preserve the sealed
+for the reconciled 32-archive/member inventory, exact sealed manifest
+resource/schema/version pins and verified installed donor readback, source
+rights basis, v2 transport and remaining public-candidate admission gates. Preserve the sealed
 local profile; no conversion or acquisition is needed.

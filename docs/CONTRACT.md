@@ -1,6 +1,6 @@
 # Pack transport contract v1 and v2
 
-Datapack owns the distribution schema. Toolkit [#4](https://github.com/Chain-Frost/pmp-toolkit/issues/4) and [#6](https://github.com/Chain-Frost/pmp-toolkit/issues/6) will freeze the shared model and own typed runtime access. The two v1 schemas describe the proposed transport and provenance envelope. Each dataset needs its own reviewed payload schema under its conversion issue.
+Datapack owns the distribution schema. Toolkit [#4](https://github.com/Chain-Frost/pmp-toolkit/issues/4) and [#6](https://github.com/Chain-Frost/pmp-toolkit/issues/6) will freeze the shared model and own typed runtime access. The paired v1 and v2 schemas describe the transport and provenance envelope. Each dataset needs its own reviewed payload schema under its conversion issue.
 
 ## Identity and storage
 

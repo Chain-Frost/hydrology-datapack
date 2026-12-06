@@ -144,15 +144,16 @@ def _validate(data: bytes, kind: Literal["index", "manifest"]) -> object:
     value = read_json(data)
     if not isinstance(value, dict):
         raise PackError(f"Expected a JSON object for {kind}")
-    generation = cast(dict[str, object], value).get("schema_version")
+    mapping = cast(dict[str, object], value)
+    generation = mapping.get("schema_version")
     if type(generation) is not int or generation not in (1, 2):
         raise PackError(f"Unsupported {kind} schema_version: {generation!r}")
     schema = cast(dict[str, object], read_json((SCHEMAS / f"{kind}-v{generation}.json").read_bytes()))
     try:
-        validate(value, schema, cls=Draft202012Validator, format_checker=Draft202012Validator.FORMAT_CHECKER)
+        validate(mapping, schema, cls=Draft202012Validator, format_checker=Draft202012Validator.FORMAT_CHECKER)
     except ValidationError as error:
         raise PackError(f"{kind} v{generation} at {error.json_path}: {error.message}") from error
-    return value
+    return mapping
 
 
 def asset_name(version: str, profile: str, *, schema_version: int = 1) -> str:

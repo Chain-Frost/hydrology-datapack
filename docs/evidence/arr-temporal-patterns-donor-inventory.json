@@ -1,5 +1,5 @@
 {
-  "status": "receipt-reconciliation-only-not-public-admission-or-release-inventory",
+  "status": "sealed-donor-verified-by-owner-local-and-installed-toolkit-receipts-not-public-candidate",
   "source_layer": "2016_v2",
   "datahub_observed_version": "2026v1",
   "source_notice": "https://data.arr-software.org/about",
@@ -7,7 +7,10 @@
     "prior_30_archive_receipt": "https://github.com/Chain-Frost/pmp-datapack/blob/65052ad17b962bb03601cc3dcdea124b59f469d6/docs/evidence/arr-temporal-patterns-receipt.json",
     "extension_and_local_acceptance": "https://github.com/Chain-Frost/pmp-datapack/pull/19#issuecomment-7439428787",
     "preparation_receipt_sha256": "ec101c46418afe0cb9777232c0798ddef3878156de4ea526d2d22f635785d5ad",
-    "independent_comparison_receipt_sha256": "6d9602bd9a4d6a58c9c4770843f38653b1d5ec2e36ca473103ed552719bb30e5"
+    "independent_comparison_receipt_sha256": "6d9602bd9a4d6a58c9c4770843f38653b1d5ec2e36ca473103ed552719bb30e5",
+    "owner_local_manifest_readback": "https://github.com/Chain-Frost/hydrology-datapack/pull/19#issuecomment-7450206480",
+    "installed_toolkit_readback": "https://github.com/Chain-Frost/pmp-toolkit/pull/80#issuecomment-7450192063",
+    "installed_transport_receipt_sha256": "75a3c0a690a789294e7e65b6ef55396557eba4c27ccc62f66de431912f74fa49"
   },
   "sealed_donor": {
     "pack_version": "0.1.0-arr.local.1",
@@ -16,7 +19,29 @@
     "archive_sha256": "25026863225e7312d6117edf5b696b7b47aedafd36acd4a3d920bbe690413926",
     "index_sha256": "ad07ba39e5a58aac1d27becfbc97233d01336022c28ef05d02fe80082b642a0e",
     "manifest_sha256": "16224ab67f20e0d642837be20a51cd2ba45413ce48b1e81f4c531d3eaa3af15e",
-    "acceptance_receipt_sha256": "ad8e0ee0b667f8a674964ddc8437e57cb4a28f6775e1e49d10eae399caccd556"
+    "acceptance_receipt_sha256": "ad8e0ee0b667f8a674964ddc8437e57cb4a28f6775e1e49d10eae399caccd556",
+    "schema_version": 1,
+    "notice_bindings": {
+      "THIRD_PARTY_NOTICES.md": {
+        "bytes": 93219,
+        "sha256": "477ced282ab4eb9636018fff815850b892626a032979fe24d7a50c492f3ef4f5"
+      },
+      "notices/arr-data-hub-temporal-patterns.md": {
+        "bytes": 20642,
+        "sha256": "45e804f9397c7f65f90db51a551de45b6793fa26026606c5b29abc3885c1b1cf"
+      },
+      "verification/arr-temporal-patterns.md": {
+        "sha256": "fb2366bce52b0a22c7428d9120cbfd395524f7f8275d8cb33019f4b42bb7aa17"
+      }
+    },
+    "source_notice": "notices/arr-data-hub-temporal-patterns.md",
+    "checked_toolkit": {
+      "commit": "5fab1f9be655614cf8cd6907a0721a197f6e7471",
+      "wheel_sha256": "cde2f42a4bc5370ad6aff3bb54b709d6a3ac8feb71e3c87dc28e8d797fcbf500",
+      "python": "3.11.16",
+      "pyarrow": "26.0.1",
+      "platform": "Windows AMD64"
+    }
   },
   "totals": {
     "archives": 32,
@@ -28,7 +53,10 @@
     "point_allstats": 14963,
     "areal_patterns": 17820,
     "areal_allstats": 17820,
-    "payload_bytes": 1317477
+    "payload_bytes": 1317477,
+    "pattern_rows": 32220,
+    "allstats_rows": 32783,
+    "records": 65003
   },
   "observed_region_codes": [
     "Rwest",
@@ -487,31 +515,123 @@
       "path": "point_patterns.parquet",
       "rows": 14400,
       "bytes": 449971,
-      "sha256": "e56b9ae8f51f981f2bfa291d5bd7fae39eee870ead8415f1dee75139d2c118dc"
+      "sha256": "e56b9ae8f51f981f2bfa291d5bd7fae39eee870ead8415f1dee75139d2c118dc",
+      "id": "arr.tp.point.patterns",
+      "version": "1.0.0",
+      "schema": "arr.tp.point.patterns-v1",
+      "manifest_path": "resources/point_patterns.parquet",
+      "source_ids": [
+        "arr.tp.point.rwest",
+        "arr.tp.point.cs",
+        "arr.tp.point.ecnorth",
+        "arr.tp.point.ecsouth",
+        "arr.tp.point.flteast",
+        "arr.tp.point.fltwest",
+        "arr.tp.point.mb",
+        "arr.tp.point.mn",
+        "arr.tp.point.r",
+        "arr.tp.point.rwest-fltwest",
+        "arr.tp.point.rwest-r",
+        "arr.tp.point.ssmainland",
+        "arr.tp.point.sstas",
+        "arr.tp.point.wt",
+        "arr.tp.point.wt-mn",
+        "arr.tp.point.wt-ecnorth"
+      ],
+      "verification": "verification/arr-temporal-patterns.md"
     },
     {
       "path": "point_allstats.parquet",
       "rows": 14963,
       "bytes": 340901,
-      "sha256": "5fcf44ca8557ea4c4b6a8846916748b3ed879984ffb2b574e8441c511e4f9653"
+      "sha256": "5fcf44ca8557ea4c4b6a8846916748b3ed879984ffb2b574e8441c511e4f9653",
+      "id": "arr.tp.point.allstats",
+      "version": "1.0.0",
+      "schema": "arr.tp.point.allstats-v1",
+      "manifest_path": "resources/point_allstats.parquet",
+      "source_ids": [
+        "arr.tp.point.rwest",
+        "arr.tp.point.cs",
+        "arr.tp.point.ecnorth",
+        "arr.tp.point.ecsouth",
+        "arr.tp.point.flteast",
+        "arr.tp.point.fltwest",
+        "arr.tp.point.mb",
+        "arr.tp.point.mn",
+        "arr.tp.point.r",
+        "arr.tp.point.rwest-fltwest",
+        "arr.tp.point.rwest-r",
+        "arr.tp.point.ssmainland",
+        "arr.tp.point.sstas",
+        "arr.tp.point.wt",
+        "arr.tp.point.wt-mn",
+        "arr.tp.point.wt-ecnorth"
+      ],
+      "verification": "verification/arr-temporal-patterns.md"
     },
     {
       "path": "areal_patterns.parquet",
       "rows": 17820,
       "bytes": 366210,
-      "sha256": "871f0dfb1dcadbf7daa8f3aeedc5f0efaa1361436b0c06f2ce7b8a559f35c8fb"
+      "sha256": "871f0dfb1dcadbf7daa8f3aeedc5f0efaa1361436b0c06f2ce7b8a559f35c8fb",
+      "id": "arr.tp.areal.patterns",
+      "version": "1.0.0",
+      "schema": "arr.tp.areal.patterns-v1",
+      "manifest_path": "resources/areal_patterns.parquet",
+      "source_ids": [
+        "arr.tp.areal.rwest",
+        "arr.tp.areal.cs",
+        "arr.tp.areal.ecnorth",
+        "arr.tp.areal.ecsouth",
+        "arr.tp.areal.flteast",
+        "arr.tp.areal.fltwest",
+        "arr.tp.areal.mb",
+        "arr.tp.areal.mn",
+        "arr.tp.areal.r",
+        "arr.tp.areal.rwest-fltwest",
+        "arr.tp.areal.rwest-r",
+        "arr.tp.areal.ssmainland",
+        "arr.tp.areal.sstas",
+        "arr.tp.areal.wt",
+        "arr.tp.areal.wt-mn",
+        "arr.tp.areal.wt-ecnorth"
+      ],
+      "verification": "verification/arr-temporal-patterns.md"
     },
     {
       "path": "areal_allstats.parquet",
       "rows": 17820,
       "bytes": 160395,
-      "sha256": "c3039f0bc4728fdd84b47a69f8c7878e1680d10362656ac6a6e9fca3014b9161"
+      "sha256": "c3039f0bc4728fdd84b47a69f8c7878e1680d10362656ac6a6e9fca3014b9161",
+      "id": "arr.tp.areal.allstats",
+      "version": "1.0.0",
+      "schema": "arr.tp.areal.allstats-v1",
+      "manifest_path": "resources/areal_allstats.parquet",
+      "source_ids": [
+        "arr.tp.areal.rwest",
+        "arr.tp.areal.cs",
+        "arr.tp.areal.ecnorth",
+        "arr.tp.areal.ecsouth",
+        "arr.tp.areal.flteast",
+        "arr.tp.areal.fltwest",
+        "arr.tp.areal.mb",
+        "arr.tp.areal.mn",
+        "arr.tp.areal.r",
+        "arr.tp.areal.rwest-fltwest",
+        "arr.tp.areal.rwest-r",
+        "arr.tp.areal.ssmainland",
+        "arr.tp.areal.sstas",
+        "arr.tp.areal.wt",
+        "arr.tp.areal.wt-mn",
+        "arr.tp.areal.wt-ecnorth"
+      ],
+      "verification": "verification/arr-temporal-patterns.md"
     }
   ],
   "limitations": [
-    "All pins transcribed from the retained receipts; the current review did not access the donor bytes.",
-    "Exact manifest resource IDs, versions, schema IDs, member paths, notices and verification bindings must be recovered from the sealed donor and reviewed, not inferred from filenames.",
-    "No public version assigned, no public pack built, no publication approval.",
+    "The sealed donor manifest identities, source/member fingerprints, delivered notice bindings and four payload digests were independently verified by the authorised local custodian and installed Toolkit readback; this inventory transcribes their receipts, not a new payload rebuild.",
+    "Rights in the donor remain authorised-local. The four prepared resources have a verified CC BY 4.0 source basis; final per-resource public admission and target generation 2 manifest/package review remain required.",
+    "No final public version assigned or public candidate package pinned; no publication approval.",
     "Geographic selection and production consumer qualification are separate."
   ]
 }

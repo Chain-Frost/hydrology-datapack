@@ -38,7 +38,9 @@ combined regions are separate qualifications. See the
 
 **Original source identities** — The [32-archive receipt-derived inventory](evidence/arr-temporal-patterns-donor-inventory.json)
 records all exact original unmodified archive links, archive and member
-SHA-256 hashes, and prepared table pins. Verify these against the delivered
-profile's bound source and transformation records. This documentation
+SHA-256 hashes, and prepared table pins. The [installed donor readback](https://github.com/Chain-Frost/hydrology-datapack/pull/19#issuecomment-7450193347)
+verified these against the sealed profile's bound source and transformation
+records, including the full local CC BY 4.0 text. The actual new public
+candidate must retain the reviewed source terms and exact bindings. This documentation
 notice does not replace the actual local source notices required in the
 pack. See the [admission checkpoint](ARR_TEMPORAL_PATTERN_ADMISSION.md).

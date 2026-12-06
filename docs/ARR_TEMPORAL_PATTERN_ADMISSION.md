@@ -14,8 +14,9 @@ The [donor inventory](evidence/arr-temporal-patterns-donor-inventory.json)
 reconciles the committed 30-archive receipt with the two verified WT_ECnorth
 archives. All 32 distinct original archive URLs and hashes, 80 member hashes,
 and the four payload sizes and hashes reconcile to the recorded totals.
-It is a public-safe metadata input, **not** an independently inspected new
-manifest, public admission decision or reviewed release inventory.
+It is a public-safe donor inventory, including the subsequently verified
+sealed manifest identities; it is not a new public manifest, admission
+decision or reviewed release inventory.
 
 Use the unchanged authorised-local donor `0.1.0-arr.local.1 / arr-temporal-patterns`.
 The donor archive, detached index and manifest digests are pinned in the
@@ -47,11 +48,36 @@ source-prefixed string fields with a sorted union of original headings.
 Do not trim or rename member identities (including the space before
 `.csv`), join on EventID alone, substitute one regional component for
 another, normalize, resample, deduplicate or invent missing members.
-Use explicit archive/component selection. The exact resource IDs, schema
-IDs, versions and paths must be extracted from the pinned donor manifest.
-The earlier public receipt records their existence but does not enumerate
-them. They are not inferred here. Supply the actual pins to PMP6-B and
-PMP6-E before production integration.
+Use explicit archive/component selection.
+
+## Exact sealed manifest and installed-resource readback
+
+The [owner-local manifest verification](https://github.com/Chain-Frost/hydrology-datapack/pull/19#issuecomment-7450206480)
+and [PMP6-B installed readback](https://github.com/Chain-Frost/pmp-toolkit/pull/80#issuecomment-7450192063)
+independently establish these exact identities. All resource versions are
+`1.0.0`.
+
+| Resource ID | Payload schema | Manifest path | Rows |
+| --- | --- | --- | ---: |
+| `arr.tp.point.patterns` | `arr.tp.point.patterns-v1` | `resources/point_patterns.parquet` | 14,400 |
+| `arr.tp.point.allstats` | `arr.tp.point.allstats-v1` | `resources/point_allstats.parquet` | 14,963 |
+| `arr.tp.areal.patterns` | `arr.tp.areal.patterns-v1` | `resources/areal_patterns.parquet` | 17,820 |
+| `arr.tp.areal.allstats` | `arr.tp.areal.allstats-v1` | `resources/areal_allstats.parquet` | 17,820 |
+
+The inventory records all source IDs in manifest order, paths, exact digests
+and the three bound notice/evidence files. Each family binds 16 archive
+sources and each table binds 20 CSV members. The two pattern tables contain
+32,220 records; AllStats contains 32,783 records. The actual sealed archive,
+index, manifest, notices and payloads were verified without rewriting any
+files. The installed Toolkit wheel was built from tree
+`2e618dd4df8efe7dbc951dc995b33c3fd8a9c754` at PR #80 head
+`5fab1f9be655614cf8cd6907a0721a197f6e7471`, SHA-256
+`cde2f42a4bc5370ad6aff3bb54b709d6a3ac8feb71e3c87dc28e8d797fcbf500`,
+using Windows CPython 3.11.16 and PyArrow 26.0.1. The receipt records full
+readback through `Registry.file_resource`; all four installed digests and
+80 member bindings matched. This closes the original v1 installed-transport
+gate for that reviewed wheel; the new v2 cutover wheel still needs the
+coordinated final acceptance. Use these exact pins in PMP6-E.
 
 ## Rights and disclosure
 
@@ -63,9 +89,12 @@ CC BY 4.0 for GA website material with stated exceptions, and requests
 retaining accompanying notices. See the [source notice](ARR_TEMPORAL_PATTERN_SOURCE_NOTICE.md).
 No conflicting source condition was identified in this bounded review.
 The rights basis supports public redistribution of the four prepared
-tables, retaining the source-specific conditions. Actual delivered notice
-and evidence bytes, resource-level rights decisions and independent
-candidate review remain required; do not declare them completed here.
+tables, retaining the source-specific conditions. The owner-local and installed-wheel receipts now confirm the delivered
+notice and evidence bytes and all original source/member bindings. The
+source notice includes the complete CC BY 4.0 legal text. The rights basis
+is suitable for all four exact tables; preserve the notice and verification
+bindings. The donor remains authorised-local; final item-specific public
+admission and independent review of the actual new candidate are required.
 
 Use the existing donor notice and verification documents where valid.
 Verify the full original attribution, applicable disclaimer and CC BY 4.0
@@ -92,7 +121,7 @@ new public candidates use paired generation 2 manifest/index metadata and
 the strict `hydrology-datapack-` asset name. The sealed donor remains v1.
 Coordinate final matching Toolkit transport and checked wheel before staging.
 
-1. On the authorised custody PC, verify the sealed donor detached index
+1. Reuse the completed authorised custody verification of the sealed donor detached index
    and archive SHA-256 against the inventory. Use
    `tools.verification.reference_install.install` with the pinned index
    and archive in a new private root. Verify the installed manifest SHA-256
@@ -100,8 +129,9 @@ Coordinate final matching Toolkit transport and checked wheel before staging.
    resources, and match each filename, byte count and digest to the inventory.
    Compare the 32 original source entries and the 80 member hashes in
    their bound evidence; inspect actual notices and transformation records.
-   Report resource ID, resource version, schema ID, exact path and SHA-256
-   for each table, plus source and notice/evidence bindings.
+   The above owner-local receipt and donor inventory now establish these
+   pins. Rehash during new staging, not a separate repeated acquisition,
+   preparation or standalone donor verification campaign.
 2. Make a new, separate staging directory. Copy only the manifest-listed
    files and manifest; do not copy installed-index.json, original source
    archives/CSV or private working evidence. Preserve the four payloads
@@ -147,12 +177,15 @@ admission, boundary repair or region precedence is added by this profile.
 
 ## Disposition
 
-The preparation and v1 transport source review and receipt reconciliation
-are complete for the pinned starting revisions. Actual donor and candidate
-bytes are in owner-local custody; no sealed donor file was available in
-the current session, and no Actions artifact contains it. Therefore exact
-manifest identities, actual delivered notices, independently reviewed
-public admission, target package byte pins and final paired installed
-acceptance remain outstanding. Do not treat this record as a public
-manifest or a completed release. Keep #17 open for the separate hydrology
-resources. No new provider requests, payload upload, merge or publication.
+The preparation, original v1 transport review, receipt reconciliation,
+exact manifest identities and actual donor readback are complete. The
+owner-local custodian and PMP6-B verified the sealed donor and all delivered
+notice and evidence bindings; preserve these existing receipts. This PR adds
+paired v2 transport for the renamed repository while retaining historical
+v1 replay. New candidate staging, independent public admission, target
+package pins and final compatible v2 installed acceptance remain required.
+The authorised custody agent can stage using the established pins and
+existing distribution acceptance tools once PMP6-A/B confirm the cutover
+head and version. No repeated source preparation or broad numerical replay.
+Keep #17 open for other hydrology resources. No new provider requests,
+payload upload, merge or publication.
