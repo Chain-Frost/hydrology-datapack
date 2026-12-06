@@ -17,7 +17,7 @@ ARR Book 1 v4.2, Chapter 6, Table 1.6.3, printed pages 168–169
 712 bytes, SHA-256
 `cc4dcc270f9cba287d6e4a5af52058fa048238a73c8ca8cb153cebabfada2825`.
 The earlier independent source-cell comparison is recorded in
-[Datapack PR #18](https://github.com/Chain-Frost/pmp-datapack/pull/18).
+[Datapack PR #18](https://github.com/Chain-Frost/hydrology-datapack/pull/18).
 On 6 December the pinned CSV bytes were recovered, all seven groups and
 42 values compared to the publisher's rendered table, and the canonical
 JSON serialization independently reconstructed: 1,960 bytes, SHA-256

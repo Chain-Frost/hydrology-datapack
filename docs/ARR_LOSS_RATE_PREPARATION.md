@@ -1,7 +1,7 @@
 # ARR regional climate loss-rate preparation and admission
 
-Refs [Datapack #17](https://github.com/Chain-Frost/pmp-datapack/issues/17),
-[PR #18](https://github.com/Chain-Frost/pmp-datapack/pull/18) and
+Refs [Datapack #17](https://github.com/Chain-Frost/hydrology-datapack/issues/17),
+[PR #18](https://github.com/Chain-Frost/hydrology-datapack/pull/18) and
 [Ryan Tools #370](https://github.com/Chain-Frost/ryan-tools/pull/370).
 
 ## Canonical contract
@@ -28,7 +28,7 @@ selection are separate under #17 / Ryan Tools #369. PR #19 is independent;
 no shared envelope, dependency, registry or Parquet transport change here.
 
 Reuse admitted `arr.climate.rainfall-rates` and `arr.climate.global-warming`
-from the [public.3 receipt](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7296341904),
+from the [public.3 receipt](https://github.com/Chain-Frost/hydrology-datapack/issues/11#issuecomment-7296341904),
 prepared hashes respectively
 `fc0cfe84ae1daad8ecc48d3a2a5e185b8d91ff5473dba5b784a7bda7383c3667` and
 `eca68615c601c4396a3b7006c33fc14a0d02937b450cc91493a14d11e249c76e`.
@@ -107,3 +107,11 @@ with the reviewed rights decision, regenerate/rebind the source directory
 and sign the inventory. Never edit the sealed local profile or publish
 automatically. PMP6-A owns protected integration; owner separately
 authorises release.
+
+## Distribution
+
+Use the canonical [Hydrology Datapack transport](https://github.com/Chain-Frost/hydrology-datapack/issues/20)
+for new packages. The retained loss-rate JSON, resource ID, schema ID and
+publisher attribution carry forward from the verified donor. The prepared
+profile remains in authorised local custody pending independent admission and
+release approval.
