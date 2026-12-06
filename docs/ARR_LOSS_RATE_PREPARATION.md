@@ -24,8 +24,8 @@ ordered bounds. Consumers must preserve these checks, explicitly select
 a declared region and refuse unknown or ambiguous provider mappings.
 No generic NRM geography, new GIS layer or provider assignment follows.
 Provider geometry, Data Hub factor versions, WA IFD and automatic spatial
-selection are separate under #17 / Ryan Tools #369. PR #19 is independent;
-no shared envelope, dependency, registry or Parquet transport change here.
+selection are separate under #17 / Ryan Tools #369. PR #19 supplies the
+shared v2 envelope; this increment adds no competing transport or dependency.
 
 Reuse admitted `arr.climate.rainfall-rates` and `arr.climate.global-warming`
 from the [public.3 receipt](https://github.com/Chain-Frost/hydrology-datapack/issues/11#issuecomment-7296341904),
@@ -96,8 +96,13 @@ python -m tools.preparation.arr_loss_rates ORIGINAL_PDF REVIEWED_CSV NEW_STAGED_
 The wrapper calls the existing producer, verifies both original and CSV
 hashes and the independently reconstructed JSON pin, validates the payload
 schema and assembles the local profile
-`0.1.0-local.loss.1/climate-loss-rates`. The supplied Toolkit version is
-a candidate test target, not an assertion of completed verification.
+`0.1.0-local.loss.3/climate-loss-rates` with the v2 envelope and freshly
+generated root notice. Use a compatible v2 Toolkit development wheel;
+the published dev3 wheel is historical and refuses v2. The prior local.1
+and local.2 donors, their receipts and their hashes remain unchanged.
+The supplied Toolkit version is a candidate test target, not an assertion
+of completed verification. For the already accepted source data, use the
+retained donor and public staging inputs instead of repeating conversion.
 Replay into a second new directory; compare all bytes. Independently review
 the exact manifest and inventory pins and use existing
 [distribution acceptance](DISTRIBUTION_ACCEPTANCE.md) with the exact

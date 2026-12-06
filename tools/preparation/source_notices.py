@@ -255,7 +255,7 @@ def _transformation(staged: Path, manifest: Manifest, resource: Resource) -> dic
 def render_notice_index(staged: Path, manifest: Manifest) -> bytes:
     """Render original-source links and pointers to the unchanged local notices.
 
-    The manifest must have passed v1 validation. This checks the actual notice
+    The manifest must have passed v2 validation. This checks the actual notice
     and transformation record bytes, not legal authority, scientific correctness
     or online source availability.
     """
@@ -357,7 +357,7 @@ def verify_notice_index(staged: Path, manifest: Manifest) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("staged", type=Path, help="New staging profile with reviewed source notices and v1 manifest")
+    parser.add_argument("staged", type=Path, help="New staging profile with reviewed source notices and v2 manifest")
     parser.add_argument("output", type=Path, help="New output file, for review before binding in the manifest")
     args = parser.parse_args()
     staged: Path = args.staged

@@ -39,12 +39,12 @@ block the adopted assumption; preserve scientific and release review gates.
 
 The owner has confirmed that the national EPW and other adjustment datasets will be distributed as prepared GeoTIFFs in versioned Datapack releases (Toolkit #27/#28). The QGIS project must load **the same canonical GeoPackage and every admitted, published relevant GeoTIFF**. Do not generate second display-only rasters or require a second download of the scientific datasets.
 
-The v1 pack contract requires exactly its declared scientific resources, source notices and verification records. It does not admit QGS files as scientific resources. Provide a small, separately versioned QGIS companion asset, proposed as `pmp-datapack-VERSION-qgis.zip`, containing the actual generated `pmp-gis.qgs`, viewing instructions, checksum receipt and applicable project/source attribution. Do not modify the installer contract or an immutable installed profile to add the viewer.
+The v2 pack contract requires exactly its declared scientific resources, source notices and verification records. It does not admit QGS files as scientific resources. Provide a small, separately versioned QGIS companion asset, proposed as `hydrology-datapack-VERSION-qgis.zip`, containing the actual generated `pmp-gis.qgs`, viewing instructions, checksum receipt and applicable project/source attribution. Do not modify the installer contract or an immutable installed profile to add the viewer.
 
 Extract the QGIS companion at a common release directory and unpack each required, verified data profile under `profiles/PROFILE/`. The following names are illustrative: use the actual released profile names, manifest resource paths and exact version, not an independently maintained naming scheme.
 
 ```text
-pmp-datapack-VERSION/
+hydrology-datapack-VERSION/
   pmp-gis.qgs
   README.md
   viewer-checksums.json

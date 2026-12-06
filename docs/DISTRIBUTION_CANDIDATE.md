@@ -378,7 +378,7 @@ original source extraction is required.
    retained evidence bytes. Include the conditional rule JSON in vectors
    only after its actual qualification and hash are available; otherwise
    identify the result as the provisional 19-resource baseline.
-3. Create new v1 manifests and complete source/rights/verification metadata.
+3. Create new v2 manifests and complete source/rights/verification metadata.
    Use `authorised-local` for this candidate. Preserve unresolved
    scientific limitations; do not relabel them verified to pass a check.
    Use the current compatible Toolkit distribution version under the

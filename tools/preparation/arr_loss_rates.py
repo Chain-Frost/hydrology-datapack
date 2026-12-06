@@ -28,6 +28,8 @@ from tools.preparation.source_notices import render_notice_index
 
 CSV_SHA256 = "cc4dcc270f9cba287d6e4a5af52058fa048238a73c8ca8cb153cebabfada2825"
 PAYLOAD_SHA256 = "2dd24b2bd3ddc27e079c5baee421aa0e59fd13876f6749a67dccb675e5dd682d"
+PAYLOAD_BYTES = 1960
+LOCAL_PACK_VERSION = "0.1.0-local.loss.3"
 RESOURCE_ID = "arr.climate.loss-rates"
 SCHEMA_ID = "arr.climate.loss-rates-v1"
 PROFILE = "climate-loss-rates"
@@ -89,15 +91,15 @@ def stage_candidate(source: Path, csv: Path, output: Path, toolkit_version: str)
             (staged / folder).mkdir(parents=True)
         payload = staged / RESOURCE_PATH
         digest = prepare_file("loss-rates", source, SOURCE_SHA256, csv, CSV_SHA256, payload)
-        if digest != PAYLOAD_SHA256 or payload.stat().st_size != 1960:
+        if digest != PAYLOAD_SHA256 or payload.stat().st_size != PAYLOAD_BYTES:
             raise PackError("Loss-rate payload differs from the independent CSV reconstruction")
         validate_payload(payload.read_bytes())
         (staged / NOTICE_PATH).write_bytes(_source_notice(source))
         (staged / EVIDENCE_PATH).write_bytes(EVIDENCE.read_bytes())
         (staged / NOTICE_INDEX).write_bytes(b"# Provisional source directory\n")
         raw = {
-            "schema_version": 1,
-            "pack_version": "0.1.0-local.loss.1",
+            "schema_version": 2,
+            "pack_version": LOCAL_PACK_VERSION,
             "profile": PROFILE,
             "distribution": "authorised-local",
             "toolkit_versions": [toolkit_version],

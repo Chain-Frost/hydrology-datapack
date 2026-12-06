@@ -32,7 +32,7 @@ def stage_synthetic(staged: Path, pack_version: str) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "pack_version": pack_version,
         "profile": "core",
         "distribution": "synthetic",
@@ -40,11 +40,11 @@ def stage_synthetic(staged: Path, pack_version: str) -> None:
         "files": {name: file_digest(staged / name) for name in files},
         "sources": {
             "synthetic.samples": {
-                "publisher": "PMP Datapack contributors",
-                "rightsholder": "PMP Datapack contributors",
+                "publisher": "Hydrology Datapack contributors",
+                "rightsholder": "Hydrology Datapack contributors",
                 "title": "Synthetic signal samples",
                 "edition": "fixture 1",
-                "official_url": "https://github.com/Chain-Frost/pmp-datapack",
+                "official_url": "https://github.com/Chain-Frost/hydrology-datapack",
                 "acquisition_id": "synthetic fixture in Git",
                 "original_name": source_path.name,
                 "sha256": file_digest(source_path)["sha256"],
@@ -64,7 +64,7 @@ def stage_synthetic(staged: Path, pack_version: str) -> None:
                     "method": "synthetic",
                     "tool": "tools.verification.demo_pack",
                     "version": "1",
-                    "operator": "PMP Datapack fixture author",
+                    "operator": "Hydrology Datapack fixture author",
                 },
                 "units": "dimensionless",
                 "precision": "exact integers",
@@ -74,7 +74,7 @@ def stage_synthetic(staged: Path, pack_version: str) -> None:
                 "rights": {
                     "status": "synthetic",
                     "basis": "Original test values with an explicit permission notice",
-                    "reviewer": "PMP Datapack fixture author",
+                    "reviewer": "Hydrology Datapack fixture author",
                     "date": "2026-11-28",
                 },
                 "verification": {

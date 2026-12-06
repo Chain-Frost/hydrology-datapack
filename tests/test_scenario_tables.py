@@ -6,8 +6,10 @@ from pathlib import Path
 import pytest
 from jsonschema import ValidationError
 
-from tools.contract import PackError, json_bytes
+from tools.contract import PackError, file_digest, json_bytes, parse_manifest
+from tools.preparation import arr_loss_rates
 from tools.preparation.arr_loss_rates import validate_payload
+from tools.preparation.build_pack import build_pack
 from tools.preparation.scenario_tables import (
     HEADERS,
     HORIZONS,
@@ -17,6 +19,7 @@ from tools.preparation.scenario_tables import (
     prepare_file,
     prepare_table,
 )
+from tools.preparation.source_notices import verify_notice_index
 
 
 def rate_cells() -> bytes:
@@ -167,3 +170,28 @@ def test_loss_rate_payload_schema_rejects_changed_identity(old: bytes, new: byte
     payload = json_bytes(prepare_table("loss-rates", loss_rate_cells()))
     with pytest.raises(ValidationError):
         validate_payload(payload.replace(old, new, 1))
+
+
+def test_loss_rate_staging_uses_v2_and_regenerated_notice(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    original = tmp_path / "fictional.pdf"
+    transcription = tmp_path / "fictional.csv"
+    original.write_bytes(b"fictional original source")
+    transcription.write_bytes(loss_rate_cells())
+    payload = json_bytes(prepare_table("loss-rates", transcription.read_bytes()))
+    monkeypatch.setattr(arr_loss_rates, "SOURCE_SHA256", sha256(original.read_bytes()).hexdigest())
+    monkeypatch.setattr(arr_loss_rates, "CSV_SHA256", sha256(transcription.read_bytes()).hexdigest())
+    monkeypatch.setattr(arr_loss_rates, "PAYLOAD_SHA256", sha256(payload).hexdigest())
+    monkeypatch.setattr(arr_loss_rates, "PAYLOAD_BYTES", len(payload))
+    monkeypatch.setattr(arr_loss_rates, "_source_notice", lambda _path: b"# Fictional source notice\n")
+    staged = tmp_path / "staged"
+    arr_loss_rates.stage_candidate(original, transcription, staged, "0.1.0.dev3")
+    manifest = parse_manifest((staged / "manifest.json").read_bytes())
+    assert manifest["schema_version"] == 2
+    assert manifest["pack_version"] == "0.1.0-local.loss.3"
+    assert manifest["distribution"] == "authorised-local"
+    assert (staged / arr_loss_rates.RESOURCE_PATH).read_bytes() == payload
+    assert manifest["files"][arr_loss_rates.RESOURCE_PATH] == file_digest(staged / arr_loss_rates.RESOURCE_PATH)
+    verify_notice_index(staged, manifest)
+    archive, index = build_pack(staged, tmp_path / "release")
+    assert archive.name == "hydrology-datapack-0.1.0-local.loss.3-climate-loss-rates.zip"
+    assert index.name == "hydrology-datapack-0.1.0-local.loss.3-climate-loss-rates.index.json"
