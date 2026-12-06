@@ -13,7 +13,7 @@ TOOLKIT_VERSION = BOOTSTRAP_TOOLKIT_VERSION
 DATASET = "synthetic.signal"
 
 
-def stage_synthetic(staged: Path, pack_version: str, *, schema_version: int = 1) -> None:
+def stage_synthetic(staged: Path, pack_version: str) -> None:
     source_path = FIXTURES / "synthetic-source.csv"
     with source_path.open(encoding="utf-8", newline="") as stream:
         samples = [(int(row["sample"]), int(row["signal"])) for row in csv.DictReader(stream)]
@@ -32,7 +32,7 @@ def stage_synthetic(staged: Path, pack_version: str, *, schema_version: int = 1)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
     manifest = {
-        "schema_version": schema_version,
+        "schema_version": 2,
         "pack_version": pack_version,
         "profile": "core",
         "distribution": "synthetic",
@@ -40,11 +40,11 @@ def stage_synthetic(staged: Path, pack_version: str, *, schema_version: int = 1)
         "files": {name: file_digest(staged / name) for name in files},
         "sources": {
             "synthetic.samples": {
-                "publisher": "PMP Datapack contributors",
-                "rightsholder": "PMP Datapack contributors",
+                "publisher": "Hydrology Datapack contributors",
+                "rightsholder": "Hydrology Datapack contributors",
                 "title": "Synthetic signal samples",
                 "edition": "fixture 1",
-                "official_url": "https://github.com/Chain-Frost/pmp-datapack",
+                "official_url": "https://github.com/Chain-Frost/hydrology-datapack",
                 "acquisition_id": "synthetic fixture in Git",
                 "original_name": source_path.name,
                 "sha256": file_digest(source_path)["sha256"],
@@ -64,7 +64,7 @@ def stage_synthetic(staged: Path, pack_version: str, *, schema_version: int = 1)
                     "method": "synthetic",
                     "tool": "tools.verification.demo_pack",
                     "version": "1",
-                    "operator": "PMP Datapack fixture author",
+                    "operator": "Hydrology Datapack fixture author",
                 },
                 "units": "dimensionless",
                 "precision": "exact integers",
@@ -74,7 +74,7 @@ def stage_synthetic(staged: Path, pack_version: str, *, schema_version: int = 1)
                 "rights": {
                     "status": "synthetic",
                     "basis": "Original test values with an explicit permission notice",
-                    "reviewer": "PMP Datapack fixture author",
+                    "reviewer": "Hydrology Datapack fixture author",
                     "date": "2026-11-28",
                 },
                 "verification": {
@@ -94,12 +94,11 @@ def stage_synthetic(staged: Path, pack_version: str, *, schema_version: int = 1)
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path, help="new scratch directory")
-    parser.add_argument("--schema-version", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     work: Path = args.work
     work.mkdir(parents=True)
     staged = work / "staged"
-    stage_synthetic(staged, "0.1.0-synthetic.1", schema_version=args.schema_version)
+    stage_synthetic(staged, "0.1.0-synthetic.1")
     try:
         for path in build_pack(staged, work / "release"):
             print(f"{path.name} {path.stat().st_size} bytes {file_digest(path)['sha256']}")

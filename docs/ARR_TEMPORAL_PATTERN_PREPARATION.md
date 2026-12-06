@@ -7,7 +7,7 @@ verified. The subsequent Queensland query returned `WT_ECnorth`, adding two
 observed archive URLs. This is a bounded source inventory, not a claim that
 every combined region is now known. Reuse the existing regional polygon
 qualification in [Ryan Tools #370](https://github.com/Chain-Frost/ryan-tools/pull/370)
-and [Datapack #17](https://github.com/Chain-Frost/pmp-datapack/issues/17).
+and [Datapack #17](https://github.com/Chain-Frost/hydrology-datapack/issues/17).
 No network acquisition during calculations or routine CI.
 
 On the authorised custody PC, Python 3.11 or the existing normal supported
@@ -56,7 +56,7 @@ Retain any archive notices and third-party conditions. Independently check full
 source-to-Parquet parity and the existing consumer's grouping/selection
 semantics, and record resource-specific rights and verification before any
 public admission. The additive Parquet format extension in this PR permits
-the existing v1 envelope to carry nonspatial Parquet files; the companion
+the v2 envelope to carry nonspatial Parquet files; the companion
 [Toolkit #80](https://github.com/Chain-Frost/pmp-toolkit/pull/80) must be
 reviewed and accepted for installer compatibility. The four source-bound candidate files are pinned in the later custody
 receipt; see the [admission checkpoint](ARR_TEMPORAL_PATTERN_ADMISSION.md)
@@ -131,7 +131,7 @@ overlaps, and RFFE version applicability remain explicit limitations.
 
 ## Verified local 32-archive acceptance — 5 December 2026
 
-The [independent custody receipt](https://github.com/Chain-Frost/pmp-datapack/issues/17#issuecomment-7439427121)
+The [independent custody receipt](https://github.com/Chain-Frost/hydrology-datapack/issues/17#issuecomment-7439427121)
 records preparation at `e9df9372f00ec5bda68bc89d5b8d651ad5fc583d`.
 All 32 archives (2,265,237 bytes), 80 CSV members, 831,120 increments at
 source decimal precision and every metadata value were independently compared.

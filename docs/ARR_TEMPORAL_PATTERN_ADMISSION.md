@@ -2,9 +2,9 @@
 
 ## Scope and retained donor
 
-PMP6-C owns Datapack [#19](https://github.com/Chain-Frost/pmp-datapack/pull/19)
-under [#17](https://github.com/Chain-Frost/pmp-datapack/issues/17).
-The [32-archive custody receipt](https://github.com/Chain-Frost/pmp-datapack/pull/19#issuecomment-7439428787)
+PMP6-C owns Datapack [#19](https://github.com/Chain-Frost/hydrology-datapack/pull/19)
+under [#17](https://github.com/Chain-Frost/hydrology-datapack/issues/17).
+The [32-archive custody receipt](https://github.com/Chain-Frost/hydrology-datapack/pull/19#issuecomment-7439428787)
 records independent verification of 80 CSV members, 831,120 increments at
 source decimal precision, all AllStats cells, and byte-identical offline replay.
 The 58,559 previous records and ordering are retained. The 563 additional
@@ -30,7 +30,7 @@ already use Zstandard; the existing pack builder uses ZIP_STORED.
 At Datapack `65052ad17b962bb03601cc3dcdea124b59f469d6` and Toolkit
 `b48fbc7bce9c4dff5ad15e7deccf9774877de62d` the v1 manifest schema blobs
 match exactly (`60145151e0b3317b1aea78ac15f108e77918e018`).
-[Datapack CI](https://github.com/Chain-Frost/pmp-datapack/actions/runs/47530571484)
+[Datapack CI](https://github.com/Chain-Frost/hydrology-datapack/actions/runs/47530571484)
 passed 261 pytest tests, GIS, lint and strict typing.
 [Toolkit CI](https://github.com/Chain-Frost/pmp-toolkit/actions/runs/47530615973)
 also passed. The shared format is nonspatial Parquet, with explicit
@@ -123,7 +123,7 @@ Coordinate final matching Toolkit transport and checked wheel before staging.
 
 1. Reuse the completed authorised custody verification of the sealed donor detached index
    and archive SHA-256 against the inventory. Use
-   `tools.verification.reference_install.install` with the pinned index
+   the reference installer at the original donor checkpoint with the pinned index
    and archive in a new private root. Verify the installed manifest SHA-256
    and all its listed file digests. Confirm exactly four nonspatial Parquet
    resources, and match each filename, byte count and digest to the inventory.
@@ -181,8 +181,7 @@ The preparation, original v1 transport review, receipt reconciliation,
 exact manifest identities and actual donor readback are complete. The
 owner-local custodian and PMP6-B verified the sealed donor and all delivered
 notice and evidence bindings; preserve these existing receipts. This PR adds
-paired v2 transport for the renamed repository while retaining historical
-v1 replay. New candidate staging, independent public admission, target
+the paired v2 transport for the renamed repository. New candidate staging, independent public admission, target
 package pins and final compatible v2 installed acceptance remain required.
 The authorised custody agent can stage using the established pins and
 existing distribution acceptance tools once PMP6-A/B confirm the cutover

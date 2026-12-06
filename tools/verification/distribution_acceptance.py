@@ -133,7 +133,6 @@ def verify_selection(staged: Sequence[Path], inventory: Inventory) -> dict[str, 
     """Match actual manifests/resources to independent review pins without rebinding."""
     selected: dict[str, PreparedProfile] = {}
     distributions: set[str] = set()
-    generations: set[int] = set()
     for directory in staged:
         require_regular(directory, directory=True)
         require_regular(directory / MANIFEST_NAME)
@@ -160,14 +159,11 @@ def verify_selection(staged: Sequence[Path], inventory: Inventory) -> dict[str, 
         # This does not retrofit or mutate old sealed private/synthetic packs.
         verify_notice_index(directory, manifest)
         distributions.add(manifest["distribution"])
-        generations.add(manifest["schema_version"])
         selected[profile] = {"staged": directory, "manifest": manifest, "manifest_sha256": digest}
     if selected.keys() != inventory["profiles"].keys():
         raise PackError("Selected profile set differs from reviewed inventory")
     if len(distributions) != 1:
         raise PackError("A distribution cannot mix public, authorised-local and synthetic profiles")
-    if len(generations) != 1:
-        raise PackError("A distribution cannot mix transport generations")
     return selected
 
 

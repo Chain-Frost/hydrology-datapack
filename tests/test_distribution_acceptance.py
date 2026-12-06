@@ -134,16 +134,6 @@ def test_duplicate_or_incomplete_profile_selection_refused(tmp_path: Path) -> No
         read_inventory(path)
 
 
-def test_mixed_transport_generations_refused(tmp_path: Path) -> None:
-    first, second = tmp_path / "first", tmp_path / "second"
-    stage_profile(first, "core", "synthetic.first")
-    manifest = stage_profile(second, "temporal", "synthetic.second")
-    manifest["schema_version"] = 2
-    (second / "manifest.json").write_bytes(json_bytes(manifest))
-    with pytest.raises(PackError, match="cannot mix transport generations"):
-        verify_selection([first, second], inventory_for([first, second]))
-
-
 def test_all_new_profiles_require_notice_completeness(tmp_path: Path) -> None:
     staged = tmp_path / "staged"
     manifest = stage_profile(staged, "core", "synthetic.signal")

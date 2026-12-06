@@ -10,7 +10,7 @@ permissions:
 
 env:
   # Reproducible compatibility-test input, not a runtime wheel/commit restriction.
-  TOOLKIT_TEST_COMMIT: 1f39cf77431017d7144783c2dc6718eca89dd7f6
+  TOOLKIT_TEST_COMMIT: 5cd7d6a950b51a894bcb6795b27dda39ed61cc29
 
 jobs:
   contract:
@@ -46,6 +46,18 @@ jobs:
           wheels=(build/toolkit-wheel/*.whl)
           test "${#wheels[@]}" -eq 1
           test -f "${wheels[0]}"
+          python - "${wheels[0]}" <<'PY'
+          import sys
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          with ZipFile(sys.argv[1]) as wheel:
+              for name in ("index-v2.json", "manifest-v2.json"):
+                  shipped = wheel.read(f"pmp_toolkit/data/schemas/{name}").decode("utf-8").splitlines()
+                  canonical = (Path("schemas") / name).read_text(encoding="utf-8").splitlines()
+                  assert shipped == canonical, f"Toolkit schema differs: {name}"
+              assert not any(name.endswith(("/index-v1.json", "/manifest-v1.json")) for name in wheel.namelist())
+          PY
           python -m pip download --only-binary=:all: --dest build/toolkit-wheelhouse "${wheels[0]}"
           python -c 'import hashlib,json,os,pathlib; p=next(pathlib.Path("build/toolkit-wheel").glob("*.whl")); print(json.dumps({"toolkit_commit":os.environ["TOOLKIT_TEST_COMMIT"],"wheel":p.name,"wheel_sha256":hashlib.sha256(p.read_bytes()).hexdigest()}))'
           DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" \

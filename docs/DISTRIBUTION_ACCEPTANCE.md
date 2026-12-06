@@ -23,7 +23,7 @@ Every selected profile must use the same new pack version and distribution class
 Each resource ID must occur in only one selected profile. Do not compose a runtime
 selection directly from the differently versioned private donor profiles.
 
-The reviewed inventory is a preparation input, separate from the unchanged v1
+The reviewed inventory is a preparation input, separate from the v2
 runtime manifest. It pins the complete intended membership, payload schema and
 prepared-resource SHA-256, as well as each **new target** manifest SHA-256:
 
@@ -85,7 +85,7 @@ exist and must be outside every input staging profile.
 
 The command performs the following checks:
 
-1. Validate the inventory and supported manifest v1/v2 contracts. Match every selected
+1. Validate the inventory and manifest v2 contracts. Match every selected
    profile, target manifest, resource ID, payload schema and prepared digest.
 2. Require generated original-source and transformation indexes for every selected
    new profile, including `authorised-local` candidates. Verify bound notices and
@@ -110,7 +110,7 @@ The retained files are:
   and prepared-resource hashes, actual installed inventory, observed Toolkit wheel
   identity/version, declared build commits, interpreter/platform and limitations.
 - `reviewed-inventory.json`: the unchanged review input used for the check.
-- `assets/<profile>/hydrology-datapack-<version>-<profile>.zip` for v2 (historical v1 uses `pmp-datapack-`) and its detached
+- `assets/<profile>/hydrology-datapack-<version>-<profile>.zip` and its detached
   `.index.json`: release assets prepared without upload.
 
 The temporary virtual environment, installation and repeated-build copy are removed
@@ -138,7 +138,7 @@ verification and scientific dispositions remain attached to each resource. Candi
 assets can remain `authorised-local` until the responsible reviewers complete
 admission; do not relabel evidence as public acceptance merely to build an archive.
 
-Keep the QGIS companion separate from the v1 profile file allowlist and reuse its
+Keep the QGIS companion separate from the v2 profile file allowlist and reuse its
 existing prepared raster/vector paths. Include it in the reviewed release inventory
 with its own digest and demonstrated relative links. No original BoM archives,
 private fixtures or unnecessary source trace geometry enter the runtime profiles.
