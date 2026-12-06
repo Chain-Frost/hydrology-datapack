@@ -13,7 +13,7 @@ TOOLKIT_VERSION = BOOTSTRAP_TOOLKIT_VERSION
 DATASET = "synthetic.signal"
 
 
-def stage_synthetic(staged: Path, pack_version: str) -> None:
+def stage_synthetic(staged: Path, pack_version: str, *, schema_version: int = 1) -> None:
     source_path = FIXTURES / "synthetic-source.csv"
     with source_path.open(encoding="utf-8", newline="") as stream:
         samples = [(int(row["sample"]), int(row["signal"])) for row in csv.DictReader(stream)]
@@ -32,7 +32,7 @@ def stage_synthetic(staged: Path, pack_version: str) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
     manifest = {
-        "schema_version": 1,
+        "schema_version": schema_version,
         "pack_version": pack_version,
         "profile": "core",
         "distribution": "synthetic",
@@ -94,11 +94,12 @@ def stage_synthetic(staged: Path, pack_version: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path, help="new scratch directory")
+    parser.add_argument("--schema-version", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     work: Path = args.work
     work.mkdir(parents=True)
     staged = work / "staged"
-    stage_synthetic(staged, "0.1.0-synthetic.1")
+    stage_synthetic(staged, "0.1.0-synthetic.1", schema_version=args.schema_version)
     try:
         for path in build_pack(staged, work / "release"):
             print(f"{path.name} {path.stat().st_size} bytes {file_digest(path)['sha256']}")

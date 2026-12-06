@@ -14,9 +14,10 @@ from tools.verification.reference_install import install, verify_installed
 VERSION = "0.1.0-synthetic.1"
 
 
-def test_parquet_profile_round_trip(tmp_path: Path) -> None:
+@pytest.mark.parametrize("schema_version", [1, 2])
+def test_parquet_profile_round_trip(tmp_path: Path, schema_version: int) -> None:
     staged = tmp_path / "staged"
-    stage_synthetic(staged, VERSION)
+    stage_synthetic(staged, VERSION, schema_version=schema_version)
     manifest_path = staged / "manifest.json"
     manifest = parse_manifest(manifest_path.read_bytes())
     manifest["profile"] = "temporal-patterns"

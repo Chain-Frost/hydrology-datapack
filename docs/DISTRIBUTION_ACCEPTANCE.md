@@ -85,7 +85,7 @@ exist and must be outside every input staging profile.
 
 The command performs the following checks:
 
-1. Validate the inventory and unchanged manifest v1 contracts. Match every selected
+1. Validate the inventory and supported manifest v1/v2 contracts. Match every selected
    profile, target manifest, resource ID, payload schema and prepared digest.
 2. Require generated original-source and transformation indexes for every selected
    new profile, including `authorised-local` candidates. Verify bound notices and
@@ -110,7 +110,7 @@ The retained files are:
   and prepared-resource hashes, actual installed inventory, observed Toolkit wheel
   identity/version, declared build commits, interpreter/platform and limitations.
 - `reviewed-inventory.json`: the unchanged review input used for the check.
-- `assets/<profile>/pmp-datapack-<version>-<profile>.zip` and its detached
+- `assets/<profile>/hydrology-datapack-<version>-<profile>.zip` for v2 (historical v1 uses `pmp-datapack-`) and its detached
   `.index.json`: release assets prepared without upload.
 
 The temporary virtual environment, installation and repeated-build copy are removed

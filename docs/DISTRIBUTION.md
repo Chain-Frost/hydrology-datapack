@@ -36,6 +36,13 @@ upgrades do not require a new data release or changes to immutable manifests.
 
 ## Review and release sequence
 
+For new release candidates following the repository rename, use the paired
+v2 manifest/index contract and `hydrology-datapack-` asset prefix described
+in [the contract](CONTRACT.md#transport-generation-2--repository-naming-cutover-20).
+Retain existing public.1–4 and sealed local donor assets with their original
+v1 names, hashes and manifests. The builder selects the asset prefix from
+the actual manifest generation, not its filename or repository name.
+
 The [combined candidate inventory](DISTRIBUTION_CANDIDATE.md) records the
 historical prepared-profile planning and donor identities; the final released membership/pins are in the public.3 receipt above. Use the
 [distribution acceptance command](DISTRIBUTION_ACCEPTANCE.md) on reviewed

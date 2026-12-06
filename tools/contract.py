@@ -142,16 +142,24 @@ def read_limited(path: Path, limit: int) -> bytes:
 
 def _validate(data: bytes, kind: Literal["index", "manifest"]) -> object:
     value = read_json(data)
-    schema = cast(dict[str, object], read_json((SCHEMAS / f"{kind}-v1.json").read_bytes()))
+    if not isinstance(value, dict):
+        raise PackError(f"Expected a JSON object for {kind}")
+    generation = cast(dict[str, object], value).get("schema_version")
+    if type(generation) is not int or generation not in (1, 2):
+        raise PackError(f"Unsupported {kind} schema_version: {generation!r}")
+    schema = cast(dict[str, object], read_json((SCHEMAS / f"{kind}-v{generation}.json").read_bytes()))
     try:
         validate(value, schema, cls=Draft202012Validator, format_checker=Draft202012Validator.FORMAT_CHECKER)
     except ValidationError as error:
-        raise PackError(f"{kind} v1 at {error.json_path}: {error.message}") from error
+        raise PackError(f"{kind} v{generation} at {error.json_path}: {error.message}") from error
     return value
 
 
-def asset_name(version: str, profile: str) -> str:
-    return f"pmp-datapack-{version}-{profile}.zip"
+def asset_name(version: str, profile: str, *, schema_version: int = 1) -> str:
+    if type(schema_version) is not int or schema_version not in (1, 2):
+        raise PackError(f"Unsupported schema_version: {schema_version!r}")
+    prefix = "pmp-datapack" if schema_version == 1 else "hydrology-datapack"
+    return f"{prefix}-{version}-{profile}.zip"
 
 
 def _check_profile(profile: str) -> None:
@@ -170,7 +178,9 @@ def parse_index(data: bytes) -> Index:
     _check_profile(index["profile"])
     _check_integer(index["schema_version"], "schema version")
     _check_integer(index["asset"]["bytes"], "archive byte count")
-    if index["asset"]["name"] != asset_name(index["pack_version"], index["profile"]):
+    if index["asset"]["name"] != asset_name(
+        index["pack_version"], index["profile"], schema_version=index["schema_version"]
+    ):
         raise PackError("Asset name does not match the pinned version and profile")
     return index
 

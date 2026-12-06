@@ -32,7 +32,7 @@ def build_pack(staged: Path, output: Path) -> tuple[Path, Path]:
     if manifest["distribution"] == "public":
         verify_notice_index(staged, manifest)
     version, profile = manifest["pack_version"], manifest["profile"]
-    name = asset_name(version, profile)
+    name = asset_name(version, profile, schema_version=manifest["schema_version"])
     index_name = f"{name.removesuffix('.zip')}.index.json"
 
     output.parent.mkdir(parents=True, exist_ok=True)

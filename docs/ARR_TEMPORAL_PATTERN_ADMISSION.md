@@ -86,7 +86,11 @@ staging copy, record the reason and bind its new hash.
 
 The proposed public version is `0.1.0-public.5` with profile
 `arr-temporal-patterns`, subject to PMP6-A coordinating version and scope
-with the loss-rate owner. It is not reserved or published by this note.
+with the loss-rate owner. It is not reserved or published by this note. Following the in-place rename
+under [#20](https://github.com/Chain-Frost/hydrology-datapack/issues/20),
+new public candidates use paired generation 2 manifest/index metadata and
+the strict `hydrology-datapack-` asset name. The sealed donor remains v1.
+Coordinate final matching Toolkit transport and checked wheel before staging.
 
 1. On the authorised custody PC, verify the sealed donor detached index
    and archive SHA-256 against the inventory. Use
@@ -102,8 +106,8 @@ with the loss-rate owner. It is not reserved or published by this note.
    files and manifest; do not copy installed-index.json, original source
    archives/CSV or private working evidence. Preserve the four payloads
    byte-for-byte, resource IDs/versions/schemas, source IDs and original
-   source fingerprints. For the coordinated new pack version, record
-   distribution public and public-admitted resource rights only after the
+   source fingerprints. For the coordinated new pack version, select manifest schema_version 2;
+   record distribution public and public-admitted resource rights only after the
    responsible reviewer has explicitly recorded the per-resource decision.
    Do not replace historical independent numerical verification with a
    packaging reviewer or label a private receipt public without inspection.
