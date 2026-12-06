@@ -182,6 +182,7 @@ def test_loss_rate_staging_uses_v2_and_regenerated_notice(tmp_path: Path, monkey
     monkeypatch.setattr(arr_loss_rates, "CSV_SHA256", sha256(transcription.read_bytes()).hexdigest())
     monkeypatch.setattr(arr_loss_rates, "PAYLOAD_SHA256", sha256(payload).hexdigest())
     monkeypatch.setattr(arr_loss_rates, "PAYLOAD_BYTES", len(payload))
+
     def fictional_notice(_path: Path) -> bytes:
         return b"# Fictional source notice\n"
 
