@@ -10,7 +10,7 @@ permissions:
 
 env:
   # Reproducible compatibility-test input, not a runtime wheel/commit restriction.
-  TOOLKIT_TEST_COMMIT: 5cd7d6a950b51a894bcb6795b27dda39ed61cc29
+  TOOLKIT_TEST_COMMIT: 514f4a84c848977e9cee2f40fb1d2a7dcc4e8803
 
 jobs:
   contract:
