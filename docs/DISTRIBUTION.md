@@ -23,16 +23,16 @@ The smooth DEFLATE TIFF also passed local packaging, installation and re-verific
 
 ## Current distribution
 
-[Public.3](https://github.com/Chain-Frost/pmp-datapack/releases/tag/v0.1.0-public.3) is the complete admitted 20-resource/seven-profile release.
-Its [independent receipt](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7296341904) and [coordinator disposition](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7297504567)
-record the accepted asset, manifest, source and offline installation identities.
-The previous candidate inventories and local dist.3 remain historical evidence;
-do not rebuild or republish unchanged assets. Current tag creation/immutability
-rulesets 28281885/28281884 and main ruleset 28281882 are active.
-Public.3 was verified with 0.1.0.dev1. Its existing manifest version list records
-that test history. Current Toolkit checks the supported envelope and resource
-schemas/formats rather than an exact software version list. Software-only
-upgrades do not require a new data release or changes to immutable manifests.
+[Datapack v1.2](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
+is the public distribution. It provides a single ZIP containing the complete
+v2 profile with 27 resources, the QGIS viewer and the Toolkit index and
+project configuration. The release page also provides a downloader and one
+JSON inventory. The published bundle and hashes supersede the retired previews.
+
+Use the [verified Toolkit pairing](https://github.com/Chain-Frost/hydrology-datapack/pull/23)
+when qualifying the installer profile. Historical receipts describe earlier
+formats and scopes. Preserve them as provenance when updating current
+installation instructions.
 
 ## Review and release sequence
 
@@ -47,6 +47,7 @@ compatibility or granting source/scientific admission.
 1. Use a scoped PR and record the preparation commit, source identities and item-specific rights basis. Use the same rules as Toolkit for squash-only PRs to `main`, strict successful Datapack CI checks, linear history and resolved conversations. Use a PR-only owner bypass and record independent exact-head review.
 2. Prepare immutable resources. Pass schema and pack checks, replacement and offline replay tests, conversion-specific criterion checks, source notice inspection and clean installed Toolkit verification on Windows Python 3.11. Additional platform or Python-version checks are targeted to material compatibility changes.
 3. Review the release inventory, per-file actual sizes, profile scope, independent scientific verification, licensing and Toolkit compatibility. Stage each version and index with `python -m tools.preparation.build_pack STAGED NEW_OUTPUT`. No uploads are performed by this command.
+   Apply the [v2 profile naming guidance](CONTRACT.md#identity-and-storage) to new profiles and use the [release-note template](RELEASE_NOTE_TEMPLATE.md) to document the reviewed assets and software pairing.
 4. Obtain explicit owner approval for the admitted release. Confirm the selected exact `main` commit, tag guard and GitHub immutable release setting. Draft a release for that exact commit, attach each pinned versioned bundle and its index, record the SHA-256 of each index independently in the release acceptance record, and verify the draft attachments against that record. Publish only after the owner authorises the verified draft.
 5. Treat the version, tag, checksums and assets as permanent. Publish corrected data under a new version with a changelog entry. Record the software and transport schema needed to replay each release.
 
