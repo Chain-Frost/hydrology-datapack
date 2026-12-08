@@ -1,39 +1,36 @@
-# Release-note template
+﻿# Release-note template
 
-Use the template below for the GitHub release page. Fill it from the reviewed inventory and the exact installed compatibility receipt. Use decimal kB or MB for download sizes and keep exact byte counts in the inventory. For every profile, link its actual versioned ZIP and matching detached index. Include each required companion and label optional downloads.
+Use the reviewed inventory and exact installed compatibility receipt. Lead with
+one data ZIP. Link one JSON inventory with dataset paths, SHA-256 digests and
+file sizes. Put the installer profile, its detached index and its configuration
+inside the data ZIP. Link an optional downloader for scripts.
 
-Use [v2 profile names](CONTRACT.md#identity-and-storage) for new profiles. Preserve existing pinned filenames when updating a published page. Allow enough detail to choose a dataset and install it. Link review and validation records for the details.
+````markdown
+<!-- GitHub title: Datapack v<version> -->
 
-```markdown
-<!-- GitHub title: Hydrology Datapack v<pack-version> — <dataset and coverage> -->
+[**Download Datapack v<version> — <size>**](<ZIP asset URL>)
 
-<Describe the dataset, its geographic or method coverage and the engineering task it supports. Link any companion or earlier release users may need.>
+<Describe the datasets and their coverage in one sentence.>
 
-## Downloads
+[Dataset inventory and SHA-256 hashes (JSON)](<inventory asset URL>)
 
-| Dataset | ZIP size | Download | Verification index | Contents |
-| --- | ---: | --- | --- | --- |
-| <Plain-language dataset name> | <size> | [ZIP](<actual asset URL>) | [Index](<matching index URL>) | <Scope and required companions> |
+## Download and unpack from a script
 
-[SHA-256 checksums](<asset URL>) · [Reviewed inventory](<asset URL>)
+Save [download-datapack.py](<script asset URL>) and run:
 
-## Installation
-
-1. Install [<tested consumer version>](<exact software release URL>) using <supported environment>.
-2. Download the required ZIPs and matching indexes. Verify the index against <its independently reviewed pin>.
-3. Follow the [installation guide](<version-pinned guide URL>) for <data root, registry and companion setup>. State whether installation from local files supports offline use.
-
-<Add a tested copy-ready command or link to one in the version-pinned guide.>
-
-## Coverage and limitations
-
-<Give material geographic, method, duration, event and data exclusions. State the checks needed before project use.>
-
-## Sources and verification
-
-<Point readers to the delivered source notices and transformation records.>
-
-[Source and terms](<link>) · [Independent review](<link>) · [Installed compatibility](<link>)
+```sh
+python download-datapack.py
 ```
 
-Before publication, check download links, asset sizes, indexes, exact software versions and the installation instructions against the reviewed draft. Follow the [verified draft procedure](DISTRIBUTION.md#review-and-release-sequence) for new releases. For an existing release, compare the release ID, resolved tag, prerelease and draft status, immutable flag, asset IDs and digests, and signed attestation before and after editing the title and notes.
+<Explain where the files are extracted and link the exact verified consumer
+release or build for Toolkit installation.>
+
+<Give the material coverage and applicability limits. Point to the delivered
+source notices and linked verification evidence.>
+````
+
+Verify the draft ZIP, downloader, inventory, dataset paths and Toolkit pairing.
+Check that each distinct payload is included once. Follow the
+[release procedure](DISTRIBUTION.md#review-and-release-sequence) for review and
+publication. On an existing release, verify that a title or notes edit preserves
+the immutable tag, asset digests and attestation.
