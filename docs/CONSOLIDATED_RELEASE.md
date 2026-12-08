@@ -1,23 +1,32 @@
-# Consolidated Hydrology Datapack release
+﻿# Consolidated Hydrology Datapack release
 
-[Datapack #20](https://github.com/Chain-Frost/hydrology-datapack/issues/20) and [Datapack #21](https://github.com/Chain-Frost/hydrology-datapack/issues/21) coordinate one public release page for the PMP baseline, GSAM and BoM 2016 Western Australia design rainfall (IFD).
+[Datapack v1.2](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
+is the current release. Its one ZIP contains 27 resources for the Australian
+PMP baseline, GSAM, ARR climate references and BoM 2016 Western Australia
+design rainfall (IFD), plus the QGIS viewer. The annual EPW grid and shared
+GIS resources are each delivered once.
 
-## Release layout
+[The SHA-256 inventory](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.2.0/datapack-v1.2.json)
+lists final dataset paths, file identities and formats. For direct ingestion,
+use the release downloader to unpack the data. For Toolkit installation, use
+`--sealed` and the enclosed `toolkit/project.json`. The installer profile is
+`complete`, pack version `1.2.0`. PMP and GSAM can use the same registry.
 
-Use the planned `v0.1.0-cutover.1` release tag so Toolkit's existing baseline release acceptance can use the seven reviewed baseline index pins. Attach the two already staged GSAM profiles to the same release page with their exact `0.1.0-cutover.gsam.1` filenames and indexes. Retain the existing separate project configurations and data roots for the two pack versions. The download links on the release page must use the actual GitHub release tag even when a filename contains a different pack version.
+## Verified release
 
-| Dataset selection | Profiles | Installation |
-| --- | --- | --- |
-| Australian PMP baseline and ARR climate references | Seven ZIP/index pairs pinned in the [Toolkit baseline configuration](https://github.com/Chain-Frost/pmp-toolkit/blob/c24a9e60386c61bd6e367baeeca088d67b8b0957/examples/hydrology-baseline-project.json) | Verify the selected baseline root and registry. |
-| GSAM and its GIS references | Two ZIP/index pairs pinned in the [Toolkit GSAM configuration](https://github.com/Chain-Frost/pmp-toolkit/blob/c24a9e60386c61bd6e367baeeca088d67b8b0957/examples/hydrology-gsam-project.json) | Install both profiles in the GSAM root and registry. |
-| BoM 2016 WA design rainfall | New `bom-ifd-wa-2016` profile based on the prepared spatial NetCDF | Use its matching index and a consumer with spatial NetCDF transport support. A design-rainfall reader is a separate consumer function. |
+- The release ID is `473119258`. GitHub signed the immutable tag and all three
+  assets. The bundle SHA-256 is
+  `b2ae9d088bf168d9cc2cbffc943a47d605740def551bd762689dd1f2619ae4ea`.
+- The [paired Toolkit build](https://github.com/Chain-Frost/pmp-toolkit/actions/runs/47873842515)
+  installed and verified all 27 resources. The exact published dev4 software
+  acceptance remains with [Toolkit #83](https://github.com/Chain-Frost/pmp-toolkit/pull/83).
+- The WA NetCDF contains 522 probability–duration bands on the EPSG:4283
+  native grid at 0.025 degrees. Its SHA-256 is
+  `aaf1c6eed0eef19fb1117948a8900b0331e8712ba8678e22543fa1dc98fe9f6a`.
+  The owner approved the prepared NetCDF for admission under
+  [Datapack #21](https://github.com/Chain-Frost/hydrology-datapack/issues/21).
+  Consumers decode the resource and assess project applicability separately.
 
-The four historical public releases are immutable replay records. The consolidated release can use the existing baseline and GSAM assets without changing their manifests, notices or scientific bytes. ARR temporal patterns and regional climate loss rates keep their own admission evidence. List them on the release page only when their exact delivered profiles are approved for that release.
-
-## WA source and release checks
-
-The owner-local intake reuses the prepared NetCDF and its source inventory, VRT, notice and validation records. The NetCDF has 522 event bands on an EPSG:4283 grid at 0.025 degrees. The retained source inventory lists 60 extent tiles. The intake matches the existing NetCDF SHA-256 `aaf1c6eed0eef19fb1117948a8900b0331e8712ba8678e22543fa1dc98fe9f6a`. These are prepared-data custody and transport facts. Check the admitted coverage and limitations against the existing evidence before writing the public notes.
-
-1. Review the exact BoM source terms and WA redistribution basis independently. Record the approved notice, payload schema and verification evidence for the actual NetCDF in #21. Retain the originals in authorised custody. Stage the final profile with the canonical builder and read it back through the paired installed consumer, with index, hash and CRS checks.
-2. Prepare one reviewed release inventory covering the nine pinned PMP and GSAM profile pairs and the approved WA profile. Use the release-note template from [Datapack #22](https://github.com/Chain-Frost/hydrology-datapack/pull/22) with a single download table. Add an optional QGIS companion only when its exact package and relative sources have been reviewed against the delivered profiles.
-3. Review and verify the exact draft and request the owner publication decision following the [release procedure](DISTRIBUTION.md#review-and-release-sequence). After publication, verify the immutable tag, asset digests and attestation, then confirm the Toolkit release pairing against the actual public downloads. Keep Toolkit dev4 release selection pending until the consolidated data release and exact consumer pairing are ready.
+The [distribution procedure](DISTRIBUTION.md#review-and-release-sequence)
+governs future releases. Keep source notices, transformation records and
+scientific resource IDs and schemas bound to the exact delivered payloads.
