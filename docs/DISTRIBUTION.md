@@ -23,16 +23,16 @@ The smooth DEFLATE TIFF also passed local packaging, installation and re-verific
 
 ## Current distribution
 
-[Public.3](https://github.com/Chain-Frost/pmp-datapack/releases/tag/v0.1.0-public.3) is the complete admitted 20-resource/seven-profile release.
-Its [independent receipt](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7296341904) and [coordinator disposition](https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7297504567)
-record the accepted asset, manifest, source and offline installation identities.
-The previous candidate inventories and local dist.3 remain historical evidence;
-do not rebuild or republish unchanged assets. Current tag creation/immutability
-rulesets 28281885/28281884 and main ruleset 28281882 are active.
-Public.3 was verified with 0.1.0.dev1. Its existing manifest version list records
-that test history. Current Toolkit checks the supported envelope and resource
-schemas/formats rather than an exact software version list. Software-only
-upgrades do not require a new data release or changes to immutable manifests.
+[Datapack v1.2](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
+is the public distribution. It provides a single ZIP containing the complete
+v2 profile with 27 resources, the QGIS viewer and the Toolkit index and
+project configuration. The release page also provides a downloader and one
+JSON inventory. The published bundle and hashes supersede the retired previews.
+
+Use the [verified Toolkit pairing](https://github.com/Chain-Frost/hydrology-datapack/pull/23)
+when qualifying the installer profile. Historical receipts describe earlier
+formats and scopes. Preserve them as provenance when updating current
+installation instructions.
 
 ## Review and release sequence
 
