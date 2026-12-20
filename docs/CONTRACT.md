@@ -23,6 +23,13 @@ format; coordinate compatibility with [Toolkit #80](https://github.com/Chain-Fro
 The transport does not establish the payload schema's scientific semantics.
 Consumers read Parquet with PyArrow using explicit resource/schema pins.
 
+Spatial NetCDF is a verified file format in v2. Use `format: netcdf`, a
+`.nc` resource path and the evidenced CRS. The builder and installer
+preserve the original bytes. The resource schema defines the variables,
+axes, units and missing-data rules. Consumers decode the installed file
+with their own NetCDF reader after selecting the exact resource and schema.
+See the [consolidated release plan](CONSOLIDATED_RELEASE.md) for the WA IFD profile.
+
 The Toolkit installer design stages into a unique directory on the destination filesystem, verifies the entire archive and all files, then atomically renames the validated directory to `<data-root>/<pack-version>/<profile>`. It records the pinned index as `installed-index.json` beside the manifest. Do not replace a version with different bytes. Installations may coexist; an assessment pins version and profile. Activation here means the final directory appears after validation. Users select a version explicitly, with no mutable global latest selector and no automatic update.
 
 Use an owner-controlled data root. Toolkit #6/#16 will choose the platform defaults and environment/config precedence. An explicit local installation consumes a pinned index and local bundle. An authorised network installation may acquire the same assets by exact tag and names before running the same local validation. Calculations do not access the network. CLI status, verification, source lookup and explicit update semantics belong to #16. The reference installation code here is a verification harness and has no supported runtime API.
