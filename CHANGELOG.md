@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepared v1.3.0 direct data download for #24. Extract once, with six QGIS tree paths corrected. Separate v1.2.0 Toolkit assets retain their original hashes.
+
 - Routine Windows Python 3.11-only CI under #12/#13; source compatibility remains Python 3.11–3.14.
 - Documentation reconciliation only; no change to released payloads or manifests.
 
