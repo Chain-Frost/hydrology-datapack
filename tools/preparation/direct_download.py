@@ -1,0 +1,112 @@
+"""Stage a single-extraction distribution from the immutable v1.2 download, offline."""
+
+import argparse
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo
+
+from tools.contract import (
+    MANIFEST_NAME,
+    MAX_ASSET,
+    Digest,
+    Manifest,
+    PackError,
+    file_digest,
+    json_bytes,
+    parse_index,
+    verify_stream,
+)
+from tools.verification.reference_install import install, verify_installed
+
+SOURCE: Digest = {
+    "bytes": 398369252,
+    "sha256": "b2ae9d088bf168d9cc2cbffc943a47d605740def551bd762689dd1f2619ae4ea",
+}
+PROFILE = "hydrology-datapack-1.2.0-complete"
+DIRECT = "hydrology-datapack-1.3.0-direct.zip"
+WA = "resources/bom-ifd-wa-2016/bom_ifd_2016_wa-coverage.nc"
+PREFIX = "profiles/complete/"
+README = f"""Hydrology Datapack 1.3.0 | Direct download
+Extract this archive once. Keep the folder structure and open pmp-gis.qgs in QGIS.
+WA design rainfall: {PREFIX}{WA}
+Resource inventory and file hashes: {PREFIX}manifest.json
+Attribution, source links and transformations: {PREFIX}THIRD_PARTY_NOTICES.md
+Check coverage, limitations and notices before use.
+
+This layout preserves the complete 1.2.0 profile. For PMP Toolkit use the separate
+{PROFILE}.zip, detached index and project.json instead.
+""".encode()
+
+
+def _viewer(data: bytes, manifest: Manifest) -> bytes:
+    # v1.2 map layers use the complete profile, but the layer tree still names retired profiles.
+    for group in (b"vectors", b"spatial"):
+        data = data.replace(b"./profiles/" + group + b"/resources/", b"./profiles/complete/resources/" + group + b"/")
+    root = ET.fromstring(data)
+    paths = {"./" + PREFIX + item["path"] for item in manifest["resources"]}
+    layers = {layer.findtext("id"): layer.findtext("datasource", "") for layer in root.iter("maplayer")}
+    tree = {layer.get("id"): layer.get("source", "") for layer in root.iter("layer-tree-layer")}
+    if not layers or tree != layers or any(uri.partition("|")[0] not in paths for uri in layers.values()):
+        raise PackError("QGIS layer and tree sources must match the direct resources")
+    return data
+
+
+def _member(name: str) -> ZipInfo:
+    info = ZipInfo(name)
+    info.create_system = 3
+    return info
+
+
+def write_direct(target: Path, directory: Path, manifest: Manifest, viewer: bytes) -> None:
+    files = {MANIFEST_NAME: file_digest(directory / MANIFEST_NAME), **manifest["files"]}
+    with ZipFile(target, "x", allowZip64=False) as archive:
+        for name, data in (("README.txt", README), ("pmp-gis.qgs", _viewer(viewer, manifest))):
+            archive.writestr(_member(name), data)
+        for name, digest in sorted(files.items()):
+            with (directory / name).open("rb") as reader, archive.open(_member(PREFIX + name), "w") as writer:
+                verify_stream(reader, digest, writer)
+    if target.stat().st_size > MAX_ASSET:
+        raise PackError("Direct download exceeds the release size limit")
+
+
+def prepare(source: Path, output: Path) -> None:
+    """Verify the donor before reading any ZIP members and commit the complete set together."""
+    if output.exists() or output.is_symlink():
+        raise PackError("Choose a new staging directory")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as work:
+        result = Path(work) / "assets"
+        result.mkdir()
+        index = result / f"{PROFILE}.index.json"
+        bundle = result / f"{PROFILE}.zip"
+        with source.open("rb") as stream:
+            verify_stream(stream, SOURCE)
+            with ZipFile(stream) as donor:
+                viewer = donor.read("pmp-gis.qgs")
+                index.write_bytes(donor.read("toolkit/" + index.name))
+                (result / "project.json").write_bytes(donor.read("toolkit/project.json"))
+                pinned = parse_index(index.read_bytes())
+                with donor.open("toolkit/" + bundle.name) as reader, bundle.open("xb") as writer:
+                    verify_stream(reader, pinned["asset"], writer)
+        installed = install(index, bundle, Path(work) / "installed")
+        manifest = verify_installed(installed, pinned)
+        if manifest["distribution"] != "public" or len(manifest["resources"]) != 27 or WA not in manifest["files"]:
+            raise PackError("Expected the public complete profile with WA design rainfall")
+        write_direct(result / DIRECT, installed, manifest, viewer)
+        checksums = {path.name: file_digest(path) for path in result.iterdir()}
+        (result / "checksums.json").write_bytes(json_bytes(checksums))
+        result.rename(output)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    prepare(args.source, args.output)
+    print((args.output / "checksums.json").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    main()
