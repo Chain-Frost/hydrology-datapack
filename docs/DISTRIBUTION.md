@@ -51,8 +51,109 @@ compatibility or granting source/scientific admission.
 4. Obtain explicit owner approval for the admitted release. Confirm the selected exact `main` commit, tag guard and GitHub immutable release setting. Draft a release for that exact commit, attach each pinned versioned bundle and its index, record the SHA-256 of each index independently in the release acceptance record, and verify the draft attachments against that record. Publish only after the owner authorises the verified draft.
 5. Treat the version, tag, checksums and assets as permanent. Publish corrected data under a new version with a changelog entry. Record the software and transport schema needed to replay each release.
 
-Publishing is disabled by default. CI has read-only permissions and no publish job. The [owner redistribution decision](https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7254376356) records project-owner clearance for the discussed prepared numerical and spatial data; record it with the applicable original source terms and limits, not as a new publisher licence. Independent scientific verification and explicit release approval remain required. Keep originals in authorised reference storage, outside this repository and release artifacts.
+Routine CI is read-only. Publication requires the separate approval process below. The [owner redistribution decision](https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7254376356) records project-owner clearance for the discussed prepared numerical and spatial data; record it with the applicable original source terms and limits, not as a new publisher licence. Independent scientific verification and explicit release approval remain required. Keep originals in authorised reference storage, outside this repository and release artifacts.
 
 Every public profile must include the generated `THIRD_PARTY_NOTICES.md` in its delivered folder, the complete applicable original source notices, and the exact public publisher source links for users to obtain the unmodified data. The public build checks the generated index, pinned notices and per-resource transformation disclosures (including value changes, metadata, preservation and verification); see [the preparation instructions](PROVENANCE.md#delivered-folder-source-directory).
 
 [Immutable Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) · [Programme assignment #28](https://github.com/Chain-Frost/pmp-toolkit/issues/28)
+
+## Publishing a verified draft through an approval PR
+
+[Issue #27](https://github.com/Chain-Frost/hydrology-datapack/issues/27)
+tracks activation. The ordinary CI workflow remains read-only. The separate
+[publisher](../.github/workflows/publish.yml) never stages, uploads, moves
+a tag or builds software. It can publish only an existing standard draft.
+There is no approval file in the implementation change.
+
+### One-time repository decision
+
+The 20 December 2026 readback showed three active repository rulesets.
+Main 28281882 requires a PR and strict Windows CI. Tag rule 28281884
+forbids changes, force pushes and deletion with no bypass. Creation rule
+28281885 permits only the owner (user 178698445) to create version tags.
+The Toolkit equivalent 28392532 was disabled for its own automation.
+That decision does not extend to this repository.
+
+Prefer a release identity installed only for this repository and explicitly
+allowed on the creation rule if the administrator can provision one. No
+such identity was verified. That alternative would need a separately
+reviewed token integration. Do not assume the default Actions token is
+available as a selectable actor. This implementation uses the job token
+and refuses to publish while 28281885 is active.
+
+The following administrative change requires explicit separate permission.
+Until then leave the rule active. In Settings → Rules → Rulesets, inspect
+inherited and repository rules and save the current configuration. For
+the job-token option, set **only** “Owner approval for version tag creation”
+(28281885) to Disabled. This also permits other writers with tag creation
+rights to create new version tags. Review collaborators, apps and other
+write workflows before accepting that exposure. To roll back, restore
+Active with the original owner-only actor, then repeat the readback.
+Never weaken main, tag immutability or immutable releases.
+
+Before authorising a release, check immutable releases in repository
+settings and confirm the rule details as an administrator. The job token
+may not see bypass actors or have administration read access. Retain
+the administrator readback with the decision. These are optional CLI
+equivalents for an authorised administrator.
+
+```sh
+gh api 'repos/Chain-Frost/hydrology-datapack/rulesets?includes_parents=true'
+gh api repos/Chain-Frost/hydrology-datapack/rulesets/28281882
+gh api repos/Chain-Frost/hydrology-datapack/rulesets/28281884
+gh api repos/Chain-Frost/hydrology-datapack/rulesets/28281885
+gh api repos/Chain-Frost/hydrology-datapack/immutable-releases
+```
+
+### Routine publication
+
+1. Stage once using the approved preparation path. Independently review the
+   exact bytes, source rights, notices, method limits and release notes.
+   Record the successful source main-push CI and asset verification runs,
+   including their attempts and the successful readback job and step.
+   Keep the source commit fixed even if main advances.
+2. In a reviewed PR add the inventory and exact UTF-8 notes under
+   `.github/releases/`. See the [1.3.0 inventory](../.github/releases/v1.3.0.json).
+   Include the release ID, source, title, tag, note hash, evidence and approval
+   links and every attachment ID, filename, byte count and SHA-256. The
+   inventory alone cannot publish anything. Review notes as bytes including
+   the final newline. Retain the linked evidence even if CI logs expire.
+3. After the administrative and owner checks, create a separate same-repository
+   PR authored by the owner. Add exactly one new regular file named
+   `.github/approvals/vMAJOR.MINOR.PATCH.json`. The example is a template.
+   Replace the tag, the current main SHA and the SHA-256 of the inventory
+   file from that parent. Use the owner account to squash-merge only after
+   independent review. This merge is the instruction to publish. If the
+   base moves before merge, reassess and update the approval first.
+
+```json
+{
+  "publish": "vMAJOR.MINOR.PATCH",
+  "record_sha256": "<64 lowercase hex digits>",
+  "parent": "<40 lowercase hex digits>",
+  "immutable_releases_checked": true,
+  "tag_immutability_no_bypass_checked": true
+}
+```
+
+4. Successful main CI triggers read-only selection. The publication job
+   repeats the checks, compares the unique release and downloads all
+   attachments by ID, then rechecks main, tag and asset state. Only this
+   job can change the draft flag. It verifies public downloads without
+   credentials and checks the signed release and each asset. Copy the
+   workflow summary, tag URL and publication run URL into the owning
+   issue. Update the primary README download only after successful public
+   verification. No workstation or manual dispatch is needed for this path.
+5. If interrupted, inspect the actual release state. Retry the publisher
+   on the same approval commit while it remains main. A matching public
+   release goes through verification only. A missing or partial draft,
+   altered inventory, expired evidence, conflicting tag or changed main
+   requires investigation. Do not recreate assets, move tags, edit a
+   merged approval or bypass protections. A new decision following a
+   superseded approval requires a reviewed recovery plan.
+
+Run `python -m pytest tests/test_release.py` for synthetic publication
+and recovery tests. The read-only 1.3.0 workflow checks the committed
+inventory and original CI evidence before publication. A read-only token
+cannot reliably enumerate drafts. The publication job obtains a fresh
+authenticated download before any write.

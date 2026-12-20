@@ -1,0 +1,48 @@
+{
+  "tag": "v1.3.0",
+  "release_id": 489735918,
+  "title": "Hydrology Datapack v1.3.0",
+  "source": "15cbaeedab8d2e91c12ba64482c8938f505b50cb",
+  "ci_run": 50585963908,
+  "staging_run": 50586121473,
+  "staging_workflow": "direct-130.yml",
+  "evidence": "https://github.com/Chain-Frost/hydrology-datapack/issues/24#issuecomment-7879234984",
+  "approval": "https://github.com/Chain-Frost/hydrology-datapack/issues/24#issuecomment-7881205146",
+  "assets": [
+    {
+      "name": "checksums.json",
+      "id": 909203344,
+      "bytes": 591,
+      "sha256": "9711435a6ac749f6ae039736974dc0dbdaf29c42d9b60d0f8dfacadb8908fc65"
+    },
+    {
+      "name": "hydrology-datapack-1.2.0-complete.index.json",
+      "id": 909203339,
+      "bytes": 343,
+      "sha256": "4a65214dd7181972a2d942f27505428d63e5b3a8e91f9fba21305aeff1bed94a"
+    },
+    {
+      "name": "hydrology-datapack-1.2.0-complete.zip",
+      "id": 909203341,
+      "bytes": 398240015,
+      "sha256": "14bf74949ce72c1338f29a429c0608495d0378bded1fbd0d45fac55ef005d8f0"
+    },
+    {
+      "name": "hydrology-datapack-1.3.0-direct.zip",
+      "id": 909203345,
+      "bytes": 398370540,
+      "sha256": "c32de17cdb4bdb3f48ad0a9bcb691c40cc755805cb1d5b4b37b2cc50b658ef8f"
+    },
+    {
+      "name": "project.json",
+      "id": 909203340,
+      "bytes": 231,
+      "sha256": "a24f4f97f36be59ba0ee80a772b2952b8b81fd5eda48e8355c8d5bd31db96512"
+    }
+  ],
+  "notes_sha256": "4efa0875e3c484b2633048bace2f91fee59ab07247ac8ed0bc87d62765bb031d",
+  "ci_attempt": 1,
+  "staging_attempt": 1,
+  "staging_job": 156089662516,
+  "staging_step": "Independently download and check the exact five assets"
+}

@@ -51,3 +51,21 @@ Check downloaded assets against the independently verified `checksums.json`.
 - Follow the [review and release sequence](DISTRIBUTION.md#review-and-release-sequence)
   and obtain owner approval before publication. Keep the draft and public asset
   checks separate from local preparation.
+
+## Existing draft and read-only checks
+
+Retain draft 489735918 at `15cbaeedab8d2e91c12ba64482c8938f505b50cb`
+and the [reviewed inventory](../.github/releases/v1.3.0.json).
+The builder ran at `385d9054eb301a59b4a8ea45864263950e67c604`.
+Do not stage a second copy. The one-time staging workflow has been
+replaced by a read-only check. Run it on the candidate inventory with
+
+```sh
+python -m tools.verification.release audit v1.3.0
+```
+
+This check uses authenticated GitHub reads. Before publication it checks
+the source and staging records, including the actual download step. After
+publication it verifies all five public files and their attestations.
+Follow the [approval and recovery process](DISTRIBUTION.md#publishing-a-verified-draft-through-an-approval-pr).
+Keep the original v1.2 download and Toolkit pins available.

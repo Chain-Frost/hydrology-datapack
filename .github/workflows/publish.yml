@@ -1,0 +1,57 @@
+name: Publish approved Datapack
+on:
+  workflow_run:
+    workflows: [Datapack CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  select:
+    if: >-
+      github.repository == 'Chain-Frost/hydrology-datapack' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_sha == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.approval.outputs.tag }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tools.verification.release select
+
+  publish:
+    needs: select
+    if: needs.select.outputs.tag != ''
+    concurrency:
+      group: datapack-release-${{ needs.select.outputs.tag }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify, publish existing draft by ID and verify public bytes
+        env:
+          APPROVED_TAG: ${{ needs.select.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tools.verification.release publish
