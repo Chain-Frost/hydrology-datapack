@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   # Reproducible compatibility-test input, not a runtime wheel/commit restriction.
@@ -24,6 +25,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: Chain-Frost/pmp-toolkit
@@ -63,3 +65,27 @@ jobs:
           DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" \
             DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m pytest --durations=30 --durations-min=0.1
       - run: python -m tools.verification.demo_pack build/synthetic-evidence
+      - name: Prepare explicit distribution and preview release inventory
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.preparation.distribution
+      - name: Install and verify the generated project with the pinned Toolkit wheel
+        if: steps.prepare.outputs.inventory != ''
+        run: |
+          set -euo pipefail
+          python -m venv build/verify
+          build/verify/Scripts/python.exe -m pip install --no-index --find-links build/toolkit-wheelhouse build/toolkit-wheel/*.whl
+          mkdir build/project
+          cp build/distribution/*-complete.* build/distribution/project.json build/project/
+          cd build/project
+          ../verify/Scripts/pmp-toolkit.exe data install *-complete.zip --config project.json
+          ../verify/Scripts/pmp-toolkit.exe data verify --config project.json
+      - name: Retain reviewed inventory or main distribution
+        if: steps.prepare.outputs.inventory != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ github.event_name == 'push' && 'distribution' || format('preview-{0}', github.event.pull_request.number) }}-${{ github.run_attempt }}-${{ steps.prepare.outputs.inventory }}
+          path: ${{ github.event_name == 'push' && 'build/distribution/' || 'build/distribution/checksums.json' }}
+          if-no-files-found: error
+          compression-level: 0

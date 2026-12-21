@@ -23,11 +23,11 @@ The smooth DEFLATE TIFF also passed local packaging, installation and re-verific
 
 ## Current distribution
 
-[Datapack v1.2](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
-is the public distribution. It provides a single ZIP containing the complete
-v2 profile with 27 resources, the QGIS viewer and the Toolkit index and
-project configuration. The release page also provides a downloader and one
-JSON inventory. The published bundle and hashes supersede the retired previews.
+The [latest release](https://github.com/Chain-Frost/hydrology-datapack/releases/latest)
+lists the direct ZIP first, followed by the separate sealed Toolkit installer,
+detached index, project configuration and checksums. The
+[v1.2 bundle](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
+remains available for pinned installations.
 
 Use the [verified Toolkit pairing](https://github.com/Chain-Frost/hydrology-datapack/pull/23)
 when qualifying the installer profile. Historical receipts describe earlier
@@ -56,6 +56,51 @@ Routine CI is read-only. Publication requires the separate approval process belo
 Every public profile must include the generated `THIRD_PARTY_NOTICES.md` in its delivered folder, the complete applicable original source notices, and the exact public publisher source links for users to obtain the unmodified data. The public build checks the generated index, pinned notices and per-resource transformation disclosures (including value changes, metadata, preservation and verification); see [the preparation instructions](PROVENANCE.md#delivered-folder-source-directory).
 
 [Immutable Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) · [Programme assignment #28](https://github.com/Chain-Frost/pmp-toolkit/issues/28)
+
+## One-merge publication
+
+Ordinary changes do not publish data. For a new distribution, start with
+an independently qualified, redistribution-cleared public complete profile
+and a reviewed QGIS viewer. Scientific preparation, rights and admission
+decisions remain upstream. Keep the evidence on the owning issue.
+
+1. Supply a non-expired Actions artifact from a successful main push or
+   main dispatch in this repository. Upload the contents of a clean
+   directory with `actions/upload-artifact`. At its root include
+   `manifest.json`, exactly its listed files at their relative paths and
+   `pmp-gis.qgs`. Use the v2 public complete profile. Exclude private
+   inputs, enclosing folders, extra ZIPs and installation receipts.
+2. Use the owner CLI to generate the release PR. Supply the distribution
+   tag, artifact ID, review URL and short release summary. For example,
+   replace these illustrative values with your approved inputs.
+
+   ```sh
+   python -m tools.preparation.request_release v1.4.0 123456789 https://github.com/Chain-Frost/hydrology-datapack/issues/42 "Update the complete profile"
+   ```
+
+   The command reads the artifact SHA-256, creates a branch from current
+   main and adds only `.github/distributions/v1.4.0.json`. No new token or
+   repository permission is required. The distribution version may differ
+   from the profile version. Always advance the distribution version.
+3. Review the source pin, admission evidence and Windows CI summary.
+   CI checks the public manifest, notices, profile files and QGIS paths,
+   builds both archives and the detached files, tests the actual Toolkit
+   installation and reports the release text and five hashes.
+   The owner squash merge authorises publication. No second PR is needed.
+4. Main CI repeats preparation. The publisher requires matching PR and
+   main inventories and the current successful main push. It downloads the
+   exact main artifact, creates a draft, verifies all five files by ID and
+   publishes through the existing immutable release checks. The run summary
+   records the IDs and hashes. Release notes provide versioned links,
+   checksums and install commands. The README follows GitHub's latest
+   standard release and retains the pinned v1.3.0 direct download.
+
+If publication is interrupted, inspect the release and rerun the failed
+publisher on unchanged main. A complete matching draft can resume. A
+matching public release receives verification only. Stop for partial or
+conflicting assets, expired evidence or superseded main. Never replace an
+asset or move a tag. Keep the archived approval procedure below for
+already staged drafts such as v1.3.0.
 
 ## Publishing a verified draft through an approval PR
 

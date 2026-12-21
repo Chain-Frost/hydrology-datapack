@@ -58,10 +58,10 @@ def _member(name: str) -> ZipInfo:
     return info
 
 
-def write_direct(target: Path, directory: Path, manifest: Manifest, viewer: bytes) -> None:
+def write_direct(target: Path, directory: Path, manifest: Manifest, viewer: bytes, *, readme: bytes = README) -> None:
     files = {MANIFEST_NAME: file_digest(directory / MANIFEST_NAME), **manifest["files"]}
     with ZipFile(target, "x", allowZip64=False) as archive:
-        for name, data in (("README.txt", README), ("pmp-gis.qgs", _viewer(viewer, manifest))):
+        for name, data in (("README.txt", readme), ("pmp-gis.qgs", _viewer(viewer, manifest))):
             archive.writestr(_member(name), data)
         for name, digest in sorted(files.items()):
             with (directory / name).open("rb") as reader, archive.open(_member(PREFIX + name), "w") as writer:
