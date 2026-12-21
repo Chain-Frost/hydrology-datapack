@@ -67,22 +67,21 @@ There is no approval file in the implementation change.
 
 ### One-time repository decision
 
-The 20 December 2026 readback showed three active repository rulesets.
-Main 28281882 requires a PR and strict Windows CI. Tag rule 28281884
-forbids changes, force pushes and deletion with no bypass. Creation rule
-28281885 permits only the owner (user 178698445) to create version tags.
-The Toolkit equivalent 28392532 was disabled for its own automation.
-That decision does not extend to this repository.
+On 21 December 2026 the owner authorised the Actions job token for
+ongoing publication. Only tag creation rule 28281885 was disabled.
+Other writers can also create new version tags. Main 28281882 retains
+strict Windows CI and PR requirements. Rule 28281884 blocks updates,
+force pushes and deletion of version tags without bypass. Immutable
+releases remain enabled. See [the decision and verification](https://github.com/Chain-Frost/hydrology-datapack/issues/27).
 
 Prefer a release identity installed only for this repository and explicitly
 allowed on the creation rule if the administrator can provision one. No
-such identity was verified. That alternative would need a separately
+such identity was verified at activation. That alternative would need a separately
 reviewed token integration. Do not assume the default Actions token is
 available as a selectable actor. This implementation uses the job token
 and refuses to publish while 28281885 is active.
 
-The following administrative change requires explicit separate permission.
-Until then leave the rule active. In Settings → Rules → Rulesets, inspect
+Obtain fresh owner approval before re-enabling automation after rollback. In Settings → Rules → Rulesets, inspect
 inherited and repository rules and save the current configuration. For
 the job-token option, set **only** “Owner approval for version tag creation”
 (28281885) to Disabled. This also permits other writers with tag creation

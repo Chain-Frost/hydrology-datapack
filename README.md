@@ -4,25 +4,15 @@ Australian PMP and GSAM reference data, ARR climate tables, a QGIS viewer and Bo
 
 ## Download
 
-[**Download Datapack v1.2**](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.2.0/hydrology-datapack-v1.2.zip)
+[**Download Hydrology Datapack v1.3.0**](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/hydrology-datapack-1.3.0-direct.zip) (398,370,540 bytes) ? [SHA-256 checksums](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/checksums.json)
 
-Save [download-datapack.py](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.2.0/download-datapack.py) and run:
+Extract the ZIP once into an empty folder. Open `pmp-gis.qgs` there and keep the folder structure intact. The WA design rainfall NetCDF is at `profiles/complete/resources/bom-ifd-wa-2016/bom_ifd_2016_wa-coverage.nc`.
 
-```sh
-python download-datapack.py
-```
-
-The downloader verifies the ZIP, unpacks the data and prints the path to the WA NetCDF. The [dataset inventory](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.2.0/datapack-v1.2.json) lists paths and SHA-256 hashes for scripts.
-
-Open `datapack/pmp-gis.qgs` to inspect the PMP grids in QGIS. For PMP Toolkit installation, use a build with v2 NetCDF transport support, run the downloader with `--sealed`, and follow the included README.
+**PMP Toolkit users** can instead [download the sealed installer, index and project configuration](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0). Follow the [installation and verification instructions](docs/DIRECT_DOWNLOAD.md#download-options). The [original v1.2.0 download](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0) remains available for existing scripts.
 
 ## About the data
 
 Check method applicability and source notices for your catchment. The datasets retain their original units and applicability limits. [Dataset notices](THIRD_PARTY_NOTICES.md) document attribution, and the [tooling licence](LICENSE) covers the repository code.
-
-The [v1.3.0 candidate](docs/DIRECT_DOWNLOAD.md) separates the one-extraction
-GIS download from the sealed Toolkit installer. Continue using v1.2 until
-public verification is complete.
 
 ## Preparing a release
 

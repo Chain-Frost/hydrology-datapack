@@ -2,12 +2,13 @@
 
 ## Unreleased
 
-- Added a separate approval PR and verified draft publication workflow for #27. The original v1.3.0 staging job is now a read-only evidence check. No active publication approval or data change is included.
-
-- Prepared v1.3.0 direct data download for #24. Extract once, with six QGIS tree paths corrected. Separate v1.2.0 Toolkit assets retain their original hashes.
-
 - Routine Windows Python 3.11-only CI under #12/#13; source compatibility remains Python 3.11–3.14.
 - Documentation reconciliation only; no change to released payloads or manifests.
+
+## 1.3.0 ? 21 December 2026
+
+- [Download the data and QGIS project](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0) and extract once (#24). Six QGIS layer-tree paths were corrected. Dataset bytes and the separate v1.2.0 Toolkit assets are unchanged.
+- GitHub Actions now verifies and publishes an existing draft after the owner merges a dedicated approval PR (#27).
 
 ## 0.1.0-public.3 — 1 December 2026
 
