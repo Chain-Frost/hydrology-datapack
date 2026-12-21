@@ -1,5 +1,6 @@
 """Offline one-merge release tests with an invented complete profile."""
 
+import base64
 import json
 from pathlib import Path
 from unittest.mock import Mock
@@ -9,6 +10,7 @@ import pytest
 from test_direct_download import VIEWER
 from test_source_notices import bind_notice, public_stage
 
+from tools.preparation import request_release
 from tools.preparation.distribution import prepare
 from tools.preparation.source_notices import render_notice_index
 from tools.verification import distribution as dist
@@ -133,3 +135,27 @@ def test_stage_without_replacement(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert record["release_id"] == 17 and len(record["assets"]) == 5
     assert create.call_count == int(not existing)
     check.assert_called_once_with(record)
+
+
+def test_owner_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pub.sys, "argv", ["request_release", TAG, "42", DATA["evidence"], DATA["summary"]])
+    monkeypatch.setattr(pub.subprocess, "check_output", Mock(return_value=json.dumps(dict(id=pub.OWNER))))
+    monkeypatch.setattr(pub, "guards", Mock())
+    settings: pub.Record = {
+        "immutable-releases": dict(enabled=False),
+        "rulesets/28281885": dict(enforcement="disabled"),
+        "actions/artifacts/42": dict(expired=False, digest="sha256:" + DATA["sha256"]),
+        "git/ref/heads/main": dict(object=dict(sha="main")),
+    }
+    monkeypatch.setattr(pub, "api", settings.__getitem__)
+    send = Mock(return_value=dict(html_url="url"))
+    monkeypatch.setattr(request_release, "send", send)
+    with pytest.raises(RuntimeError, match="Immutable"):
+        request_release.main()
+    send.assert_not_called()
+    settings["immutable-releases"]["enabled"] = True
+    request_release.main()
+    ref, change, pr = send.call_args_list
+    assert ref.kwargs["sha"] == "main" and pr.kwargs["base"] == "main"
+    assert change.args == ("contents/" + dist.PREFIX + TAG + ".json", "PUT")
+    assert json.loads(base64.b64decode(change.kwargs["content"])) == DATA

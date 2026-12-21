@@ -28,6 +28,9 @@ def main() -> None:
     args = parser.parse_args()
     user = json.loads(subprocess.check_output(["gh", "api", "user"]))
     pub.require(user["id"] == pub.OWNER, "Use the repository owner account")
+    pub.guards()
+    pub.require(pub.api("immutable-releases")["enabled"], "Immutable releases must be enabled")
+    pub.require(pub.api("rulesets/28281885")["enforcement"] == "disabled", "Creation restriction active")
     artifact = pub.api(f"actions/artifacts/{args.artifact_id}")
     pub.require(not artifact["expired"], "Expired source")
     data: pub.Record = dict(
