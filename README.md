@@ -4,7 +4,7 @@ Australian PMP and GSAM reference data, ARR climate tables, a QGIS viewer and Bo
 
 ## Download
 
-[**Download Hydrology Datapack v1.3.0**](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/hydrology-datapack-1.3.0-direct.zip) (398,370,540 bytes) ? [SHA-256 checksums](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/checksums.json)
+[**Download Hydrology Datapack v1.3.0**](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/hydrology-datapack-1.3.0-direct.zip) (398,370,540 bytes) · [SHA-256 checksums](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/checksums.json)
 
 Extract the ZIP once into an empty folder. Open `pmp-gis.qgs` there and keep the folder structure intact. The WA design rainfall NetCDF is at `profiles/complete/resources/bom-ifd-wa-2016/bom_ifd_2016_wa-coverage.nc`.
 
