@@ -1,0 +1,7 @@
+{
+  "publish": "v1.3.0",
+  "record_sha256": "8d0fd9f4f3187eb62e26793f2f026fc0064a426449577a0dcb613bfd9edf0613",
+  "parent": "d9148566ea6e89275489d24a383e4343945d2d1e",
+  "immutable_releases_checked": true,
+  "tag_immutability_no_bypass_checked": true
+}
