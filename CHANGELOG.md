@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a separate approval PR and verified draft publication workflow for #27. The original v1.3.0 staging job is now a read-only evidence check. No active publication approval or data change is included.
+
 - Prepared v1.3.0 direct data download for #24. Extract once, with six QGIS tree paths corrected. Separate v1.2.0 Toolkit assets retain their original hashes.
 
 - Routine Windows Python 3.11-only CI under #12/#13; source compatibility remains Python 3.11–3.14.

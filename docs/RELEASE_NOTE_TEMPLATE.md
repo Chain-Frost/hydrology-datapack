@@ -26,3 +26,10 @@ Keep the ZIP sealed. <Give the exact tested install and verify commands.>
 Verify draft assets, extracted paths, hashes and the installed Toolkit pairing.
 Follow the [release procedure](DISTRIBUTION.md#review-and-release-sequence).
 Preserve prior tags, asset digests and attestations.
+
+Before approval, save the exact reviewed Markdown with LF line endings
+under `.github/releases/vMAJOR.MINOR.PATCH.md`. Match the staged title,
+note hash and complete asset inventory to the adjacent JSON record.
+Keep the direct extraction and sealed Toolkit commands separate. Follow
+the [publication procedure](DISTRIBUTION.md#publishing-a-verified-draft-through-an-approval-pr)
+to record verification and change the primary link only after publication.

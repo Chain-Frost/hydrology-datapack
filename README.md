@@ -20,7 +20,13 @@ Open `datapack/pmp-gis.qgs` to inspect the PMP grids in QGIS. For PMP Toolkit in
 
 Check method applicability and source notices for your catchment. The datasets retain their original units and applicability limits. [Dataset notices](THIRD_PARTY_NOTICES.md) document attribution, and the [tooling licence](LICENSE) covers the repository code.
 
+The [v1.3.0 candidate](docs/DIRECT_DOWNLOAD.md) separates the one-extraction
+GIS download from the sealed Toolkit installer. Continue using v1.2 until
+public verification is complete.
+
 ## Preparing a release
+
+- [Approval, publication and recovery](docs/DISTRIBUTION.md#publishing-a-verified-draft-through-an-approval-pr)
 
 - [Transport contract](docs/CONTRACT.md)
 - [Release procedure](docs/DISTRIBUTION.md#review-and-release-sequence) and [release-note template](docs/RELEASE_NOTE_TEMPLATE.md)
