@@ -507,3 +507,63 @@ Independent package review is coordinated through PMP4-A in
 [public3]: https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7296341904
 [oldci]: https://github.com/Chain-Frost/pmp-datapack/actions/runs/47008201333
 [dp15]: https://github.com/Chain-Frost/pmp-datapack/pull/15
+
+## Candidate antecedent rainfall preparation (#29)
+
+The [pre-burst issue](https://github.com/Chain-Frost/hydrology-datapack/issues/29)
+tracks the two additional workbooks and their separate source decisions.
+No pre-burst resource is in a published profile as part of this change.
+[BoM HRS6](https://www.bom.gov.au/water/designRainfalls/document/hrs6.pdf)
+§§5.1–5.4 and Appendix B provide comparison clocks. The December 1999
+report cannot establish the values, precision or permissions of the
+[October 2006 media](https://www.bom.gov.au/water/designRainfalls/pmp/gsam_cd.shtml).
+
+### From verified cells to a candidate JSON series
+
+Use `tools.preparation.gsam_preburst.prepare_series` separately for each
+verified worksheet series. Before conversion, bind the workbook SHA-256 to
+its source record and obtain the source zone and burst duration from the
+worksheet headings. Supply the expected zone and burst duration independently
+from the inventory. Retain the original workbook, sheet name, raw numeric
+cells, formats and any formula evidence in authorised custody. The function
+starts after cell extraction and does not authenticate a workbook.
+
+The [gsam.preburst-v1 schema](../schemas/payloads/gsam.preburst-v1.json) is a
+candidate JSON payload for v2. Each `SourceRow` gives hours prior, incremental
+and cumulative percentages and the three canonical uppercase A1 cell addresses
+on one sheet. Process oldest first. Pass unmodified decimal strings with two
+verified printed places, including trailing zeros. Hold other precisions,
+hidden digits and unsupported layouts for separate review. Never round a more
+precise native cell to force it through this interface.
+
+The candidate intersects HRS6 Tables B.1–B.2 with ordinary GSAM durations.
+Entries below give the first interval start relative to the burst in hours.
+
+| Zone | 24 h | 36 h | 48 h | 72 h | 96 h |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Coastal | −33 | −27 | −21 | −15 | −9 |
+| Inland | −21 | −18 | −15 | −6 | unavailable |
+
+Each interval spans 10,800 seconds with zero at burst start. Preserve all
+dry intervals. Reject mismatched clocks and absent combinations. No empty
+or zero-filled substitute is produced. These are structural screens only.
+Regional eligibility, transition restrictions and the admissibility of the
+burst remain separate Toolkit checks.
+
+Apply a fixed half-unit rounding bound of 0.005 percentage points to each
+displayed increment and cumulative value. At each step intersect the running
+range with the reported cumulative range. Reject empty intersections or a
+decrease in the cumulative column. The independent sum of increments must
+be positive and below 100 percent. Preserve both columns without adjustment.
+Record `cumulative_residuals(series)` for each interval in hundredths of a
+percentage point, positive when the running incremental sum exceeds the
+reported cumulative. A numerically compatible display does not qualify the
+data. Never normalise to unit mass.
+
+Serialize with `tools.contract.json_bytes`. Reopen with `read_json` and
+`validate_payload`, then independently compare every cell and signed time
+against the source. Use the [Toolkit HRS6 replay](https://github.com/Chain-Frost/pmp-toolkit/issues/71#issuecomment-7900832034)
+for cross-edition comparison only. Keep any differences visible. Admission
+still requires item-specific rights and notices, independent verification,
+reviewed resource IDs, a sealed v2 profile and installed Toolkit replay.
+The existing depth and design-burst resources are unchanged.
