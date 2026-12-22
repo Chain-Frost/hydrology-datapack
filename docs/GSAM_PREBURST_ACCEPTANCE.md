@@ -5,7 +5,30 @@ complete profile at 1.2.0 for design bursts. Do not replace its files or change
 its project pins. The [source register](PROVENANCE.md) records permission for
 the prepared JSON. Release approval is a separate decision under [#29](https://github.com/Chain-Frost/hydrology-datapack/issues/29).
 
-## Check a supplied candidate on Windows CPython 3.11
+## Accepted installation
+
+**Passed on Linux CPython 3.12.16.** This standalone supplement contains
+nine JSON series with textual notices and verification records in the
+existing v2 transport. It uses the unchanged Toolkit 0.1.3 installer and
+has no platform-specific data dependency. Under the [platform criteria](DISTRIBUTION_ACCEPTANCE.md#platform-selection)
+the exact offline replay completes installation acceptance. No additional
+workstation run is required.
+
+The [reviewed preparation revision](https://github.com/Chain-Frost/hydrology-datapack/pull/34)
+`663b1cb340a9855a41e0153ee7a128aee5cacae4` and merged
+`52fde3d6c04f8a7a61bd639815ea5092f93887b7` share tree
+`5254918a905c70fb4101e9ed6da3ccc4f1f4591e`. The [acceptance record](https://github.com/Chain-Frost/hydrology-datapack/issues/29#issuecomment-7949938338)
+retains the inventory and receipt hashes. Its Windows handoff is superseded.
+
+The clean install verified the [exact assets](GSAM_PREPARATION.md#gsam-pre-burst-supplement-131)
+and all nine resources. A separate offline replay paired them with the
+unchanged 27-resource baseline. Both spatial choices across nine zone and
+duration combinations matched 220 antecedent amounts within 1e-12 mm.
+Two positive controls exported. The other 16 refused export without
+longer-duration evidence. The [Windows CI run](https://github.com/Chain-Frost/hydrology-datapack/actions/runs/51051524511)
+used synthetic data. No exact-file Windows run is claimed.
+
+## Optional reproduction on Windows CPython 3.11
 
 Use a fresh directory containing the sealed candidate ZIP and detached index,
 the [Toolkit 0.1.3 wheel](https://github.com/Chain-Frost/pmp-toolkit/commit/9903f2a31c1edf8cbd4c9c6c5584e4cbff3a74e3)
@@ -47,8 +70,8 @@ foreach ($operation in "verify", "sources") {
 }
 ```
 
-Record the exact Python version, wheel and index hashes, commands and outcome
-in #29. Refuse a changed or missing file. Do not regenerate the candidate to
+For an optional replay, record the Python version, wheel and index hashes,
+commands and outcome. Refuse a changed or missing file. Do not regenerate the candidate to
 work around a discrepancy.
 
 For an optional application replay with the separate design profile and
