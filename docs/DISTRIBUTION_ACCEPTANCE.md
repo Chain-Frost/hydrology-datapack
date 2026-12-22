@@ -69,6 +69,24 @@ Use a reviewed Toolkit integration build containing any required pending runtime
 changes for method-specific acceptance. The installation/inventory check here
 does not replace GSDM spatial, applicability or other scientific acceptance.
 
+## Platform selection
+
+For an exact candidate containing only platform-independent data, one clean
+offline installation on a supported Python and operating system is sufficient.
+For example, a JSON supplement with ordinary portable member names and the
+existing ZIP, index and installer contracts can use Linux CPython 3.12.
+Record the tested interpreter, host, wheel, pinned input inventory and asset
+hashes. Verify the actual payloads, notices, reproducible builds, installed
+inventory, method behaviour and refusals. A synthetic run alone is insufficient.
+
+Retain Windows CPython 3.11 acceptance for software changes and candidates
+that depend on platform behaviour, including changes to path handling,
+extraction, native GIS drivers or binary dependencies. Target additional
+platforms when their behaviour is material. Investigate any observed
+cross-platform difference before acceptance. The Windows PR and main CI
+checks remain required. Scientific review, rights decisions, immutable asset
+verification and release approvals are separate requirements.
+
 ## Run
 
 From the Datapack repository, using the desired Python interpreter:
@@ -78,7 +96,7 @@ python -m tools.verification.distribution_acceptance --inventory COMPLETED_INVEN
 ```
 
 Replace all uppercase paths and full commit labels with actual reviewed values.
-For routine acceptance use Windows Python 3.11. Use separate new output directories for any targeted additional interpreter checks, supplying compatible
+Choose the platform using the criteria above. Use separate new output directories for any targeted additional interpreter checks, supplying compatible
 local wheels. Input paths may be outside the repository. Keep all private staged
 resources and outputs outside Git history. The output directory must not already
 exist and must be outside every input staging profile.
