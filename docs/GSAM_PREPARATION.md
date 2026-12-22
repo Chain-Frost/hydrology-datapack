@@ -654,3 +654,55 @@ on hold pending documented member-specific clearance. Earlier clearance
 of the six GSAM resources does not cover these two files. Keep payloads,
 hashes, notices, pack and evidence outside public Git and CI. No release or
 change to previously published profiles is implied.
+
+### Pre-burst admission and installed verification
+
+[PMP8-B](https://github.com/Chain-Frost/pmp-toolkit/issues/71), 22 December 2026.
+The reviewed [preparation code](https://github.com/Chain-Frost/hydrology-datapack/pull/30)
+at `3e67a28ebd1951af989a49d0be404153d135dd73` was tested with Datapack
+main `fad88bba6ba7d7161013be1a0fbc5757d20dbfdf`. See the
+[original private preparation record](https://github.com/Chain-Frost/hydrology-datapack/issues/29#issuecomment-7945105207).
+
+| October 2006 source | Independent check against HRS6 Appendix B | Disposition |
+| --- | --- | --- |
+| `pre_burst_coastal.xls` | Table B.1, 5 blocks, 35 intervals | Private verification passed. Public supply and commercial use held. |
+| `pre_burst_inland.xls` | Table B.2, 4 blocks, 20 intervals | Private verification passed. Public supply and commercial use held. No 96 h series. |
+
+The replay checked the archived media digest, separate workbook identities,
+original source links and both notices including the complete readme and
+disclaimer. A BIFF record scan found no formulas on any of the six sheets.
+All supported start times, increments and cumulative values agreed across
+the PDF, workbooks and JSON at integer hours and hundredths of a percentage
+point. The five terminal discrepancies above remain in the data. Replaying
+the private staging profile with both xlrd 2.0.1 and 2.0.2 reproduced the
+sealed archive and detached index byte for byte.
+
+The Linux CPython 3.12.16 check used a clean environment and a local
+[Toolkit integration build](https://github.com/Chain-Frost/pmp-toolkit/commit/da9f73f14ace5b1547e69cc007dd6d4a167adba9)
+(wheel SHA-256 `5ca002d88b43463b51749b27457bee358b0ce43da9875fd131ab868fa2b8ba6d`).
+Offline dependency installation and `pip check` passed. The public
+installer, index and configuration matched the
+[v1.3.0 inventory](https://github.com/Chain-Frost/hydrology-datapack/blob/fad88bba6ba7d7161013be1a0fbc5757d20dbfdf/.github/releases/v1.3.0.json).
+The installed CLI verified all 27 resources of the unchanged `1.2.0`
+`complete` profile. The private `1.3.0-local.1` profile was installed into
+a separate root, using a separate registry selection.
+
+With socket access disabled, each of the nine AVM combinations ran with
+uniform and burst-proportional antecedent rainfall. Synthetic subareas of
+40 and 60 km² received burst depths of 450 and 700 mm, giving a 600 mm
+catchment mean. Independent checks covered all 220 subarea pre-burst
+intervals, the unchanged burst, complete clocks, mean depths and available
+rolling and burst-ending windows at 1e-12 mm absolute tolerance. The
+Coastal 24 h control reached 693.36 mm over 57 h and passed the export
+check under synthetic 36 and 48 h limits of 650 and 680 mm. Both spatial
+choices passed. All 16 runs without longer-duration evidence refused
+export. These controls establish software behaviour only.
+
+For public admission, record how the applicable permission covers each
+named workbook's prepared JSON, intended recipients, onward supply and
+commercial engineering use. Keep the original copyright notice and
+disclaimer with each source. The earlier [six-resource decision][owner4]
+covered design AVMs and other named resources. It supplies no decision
+for these two additional workbooks. Retain the private seals. Any future
+public candidate requires a new version, independently reviewed notices
+and acceptance against the exact public installer before publication.
