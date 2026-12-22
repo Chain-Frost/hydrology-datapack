@@ -567,3 +567,90 @@ for cross-edition comparison only. Keep any differences visible. Admission
 still requires item-specific rights and notices, independent verification,
 reviewed resource IDs, a sealed v2 profile and installed Toolkit replay.
 The existing depth and design-burst resources are unchanged.
+
+### October 2006 workbook adapter and private profile
+
+Use the [original GSAM archive](https://www.bom.gov.au/water/designRainfalls/document/GSAM_CD_Oct_06.7z)
+and retain the media, original `readme.txt` and inventory privately.
+The two `pre_burst_{zone}.xls` files are under
+`GSAM_CD_Oct_06/temporal_distributions/pre_burst_temporal_distributions/`.
+Verify each SHA-256 independently before extraction. Review BIFF records for
+formulas first. The preparation-only `xlrd` reader can expose cached formula
+results and cannot certify that a workbook is formula-free. Bind the reviewed
+bytes to the source manifest. Do not generate the expected digest from an
+unreviewed input at conversion time.
+
+The 22 December 2026 comparison used the two original BIFF8 workbooks.
+Sheet1 columns A, B and C contain integer hours (General), incremental
+percent and cumulative percent (both 0.00). No formulas or hidden digits
+were observed. Sheets 2 and 3 are empty. Each block begins with an extra
+zero reference row three hours earlier than the first HRS6 interval.
+Keep this row and its addresses in the transformation evidence. Including
+it as an interval would move the historical start three hours too early.
+Every subsequent interval, including any zero increment, is retained.
+
+| Burst | Coastal Sheet1 including origin | Inland Sheet1 including origin |
+| --- | --- | --- |
+| 24 h | A21:C32 | A16:C23 |
+| 36 h | A36:C45 | A27:C33 |
+| 48 h | A49:C56 | A37:C42 |
+| 72 h | A60:C65 | A46:C48 |
+| 96 h | A69:C72 | unavailable |
+
+Across these nine blocks, all 55 clocks and both percentage columns agreed
+exactly with HRS6 Appendix B. The final displayed increment sums exceed
+the stated cumulative by 0.01 percentage point for Coastal 36, 48 and
+96 h and Inland 36 and 72 h. The other four close exactly. The 12 h
+blocks are outside the supported burst domain. Do not create 120 h data.
+
+Use the `preparation` dependency group. The offline preparation API below
+takes the reviewed source record, original bytes and an empty private
+resources directory. Repeat for each zone.
+
+```python
+from tools.contract import json_bytes
+from tools.preparation.gsam_preburst import cumulative_residuals
+from tools.preparation.gsam_preburst_profile import extract_workbook
+
+blocks = extract_workbook(workbook, zone=zone, expected_sha256=record["sha256"])
+for key, block in blocks.items():
+    with (resources / f"{key}.json").open("xb") as output:
+        output.write(json_bytes(block.series))
+    print(key, block.locator, block.origin, cumulative_residuals(block.series))
+```
+
+Stage profile `bom-gsam-preburst` independently of the released profiles.
+Use the following fields in the reviewed v2 manifest.
+
+- Each source ID is `gsam.preburst.{zone}`, with the lowercase zone,
+  original XLS filename and its own digest and notice.
+- Each resource ID appends `.{hours}h`, for example
+  `gsam.preburst.coastal.24h`. Use `resources/{id}.json`, schema
+  `gsam.preburst-v1`, version `1.0.0`, conversion `lossless-conversion`,
+  units `percent of burst`, precision `0.01 percentage points`,
+  interpolation `none` and the returned locator including the origin.
+- Retain the original copyright and disclaimer, unmodified source link,
+  transformation record, zero row, all residuals and independent comparison
+  for each series. Bind the [notice index](PROVENANCE.md) and all file
+  digests to the reviewed manifest. Do not infer review or rights decisions
+  from successful conversion.
+
+After independent review, run the following with the reviewed staging path
+and original workbook bytes. Use an unused output directory and a new
+immutable pack version for any changed inputs.
+
+```python
+from tools.preparation.build_pack import build_pack
+from tools.preparation.gsam_preburst_profile import verify_profile
+
+verify_profile(staged, coastal=coastal_bytes, inland=inland_bytes)
+archive, index = build_pack(staged, output_directory)
+```
+
+The initial `1.3.0-local.1` profile is an `authorised-local` verification
+candidate. For **each** workbook the disposition is private project
+verification only. Public admission, commercial use and supply remain
+on hold pending documented member-specific clearance. Earlier clearance
+of the six GSAM resources does not cover these two files. Keep payloads,
+hashes, notices, pack and evidence outside public Git and CI. No release or
+change to previously published profiles is implied.
