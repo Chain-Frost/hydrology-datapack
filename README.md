@@ -10,6 +10,10 @@ Extract the ZIP once into an empty folder. Open `pmp-gis.qgs` there and keep the
 
 **PMP Toolkit users** can instead [download the sealed installer, index and project configuration](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0). Follow the [installation and verification instructions](docs/DIRECT_DOWNLOAD.md#download-options). The [original v1.2.0 download](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0) remains available for existing scripts.
 
+### Optional GSAM pre-burst supplement
+
+For historical annual complete storms, install the [v1.3.1 ZIP and index](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1) in a separate data root alongside the v1.3.0 baseline. The supplement adds nine pre-burst series and leaves the design burst and GIS files unchanged. See [installation checks and limits](docs/GSAM_PREBURST_ACCEPTANCE.md).
+
 ## About the data
 
 Check method applicability and source notices for your catchment. The datasets retain their original units and applicability limits. [Dataset notices](THIRD_PARTY_NOTICES.md) document attribution, and the [tooling licence](LICENSE) covers the repository code.
