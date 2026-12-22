@@ -647,13 +647,11 @@ verify_profile(staged, coastal=coastal_bytes, inland=inland_bytes)
 archive, index = build_pack(staged, output_directory)
 ```
 
-The initial `1.3.0-local.1` profile is an `authorised-local` verification
-candidate. For **each** workbook the disposition is private project
-verification only. Public admission, commercial use and supply remain
-on hold pending documented member-specific clearance. Earlier clearance
-of the six GSAM resources does not cover these two files. Keep payloads,
-hashes, notices, pack and evidence outside public Git and CI. No release or
-change to previously published profiles is implied.
+The initial `1.3.0-local.1` profile remains an `authorised-local` verification
+candidate. Its historical rights decisions and seals remain unchanged.
+Keep private staging and evidence outside public Git and CI. The
+[separate public candidate](#gsam-pre-burst-supplement-131) below records
+the subsequent owner confirmation for both prepared representations.
 
 ### Pre-burst admission and installed verification
 
@@ -663,7 +661,7 @@ at `3e67a28ebd1951af989a49d0be404153d135dd73` was tested with Datapack
 main `fad88bba6ba7d7161013be1a0fbc5757d20dbfdf`. See the
 [original private preparation record](https://github.com/Chain-Frost/hydrology-datapack/issues/29#issuecomment-7945105207).
 
-| October 2006 source | Independent check against HRS6 Appendix B | Disposition |
+| October 2006 source | Independent check against HRS6 Appendix B | Initial private disposition |
 | --- | --- | --- |
 | `pre_burst_coastal.xls` | Table B.1, 5 blocks, 35 intervals | Private verification passed. Public supply and commercial use held. |
 | `pre_burst_inland.xls` | Table B.2, 4 blocks, 20 intervals | Private verification passed. Public supply and commercial use held. No 96 h series. |
@@ -698,11 +696,47 @@ check under synthetic 36 and 48 h limits of 650 and 680 mm. Both spatial
 choices passed. All 16 runs without longer-duration evidence refused
 export. These controls establish software behaviour only.
 
-For public admission, record how the applicable permission covers each
-named workbook's prepared JSON, intended recipients, onward supply and
-commercial engineering use. Keep the original copyright notice and
-disclaimer with each source. The earlier [six-resource decision][owner4]
-covered design AVMs and other named resources. It supplies no decision
-for these two additional workbooks. Retain the private seals. Any future
-public candidate requires a new version, independently reviewed notices
-and acceptance against the exact public installer before publication.
+### GSAM pre-burst supplement 1.3.1
+
+On 22 December 2026 the [owner confirmed both uses for both workbooks](https://github.com/Chain-Frost/hydrology-datapack/issues/29#issuecomment-7949705402).
+This supersedes the initial supply and commercial-use holds above.
+The decision covers commercial engineering use and onward distribution
+of prepared JSON from `pre_burst_coastal.xls` and `pre_burst_inland.xls`.
+It excludes the original workbooks and unrelated products. This is an
+owner-attested source decision, separate from approval to publish.
+
+The standalone v2 candidate `1.3.1 / bom-gsam-preburst` retains all nine
+verified JSON payloads byte for byte. Each notice includes the source link,
+workbook identity, original media readme, copyright, disclaimer and permission
+reference. The generated notice index links the nine transformation and
+verification records. Install the supplement separately from the unmodified
+27-resource `1.2.0 / complete` profile distributed in v1.3.0. Applications
+must select the two versioned registries separately. The supplement alone
+cannot generate a design burst.
+
+#### Reproduce the candidate
+
+In an authorised environment with the preparation dependencies installed,
+set `DONOR` to the reviewed private staging folder, `MEDIA` to the original
+`GSAM_CD_Oct_06` directory containing `readme.txt`, and `STAGE` and `OUT`
+to unused directories outside the repository and source trees.
+
+```sh
+python -m tools.preparation.gsam_preburst_supplement "$DONOR" "$MEDIA" "$STAGE"
+python -m tools.preparation.build_pack "$STAGE" "$OUT"
+```
+
+The first command rechecks workbook cells and private notices, regenerates
+the public notices and verifies the resulting manifest before exposing the
+new staging directory. The second command builds only the two local assets.
+A digest mismatch requires investigation before any further use.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `manifest.json` | 22022 | `d420cd8f44872ca26eb110b5556a15f764b1de83d3db84ac741d6c35f5934415` |
+| `hydrology-datapack-1.3.1-bom-gsam-preburst.zip` | 102514 | `6f23ea8c231bf6fce7c3c29797b706b52053837ee3f1bcac7027ba1312e28ece` |
+| `hydrology-datapack-1.3.1-bom-gsam-preburst.index.json` | 358 | `2198c6f150a07ee496d4f1a5825b1e8ac8225aca1caea9c02272262a90bf9ab6` |
+
+Use the [installed acceptance procedure](GSAM_PREBURST_ACCEPTANCE.md)
+with the independently verified candidate bytes. Keep release authorisation
+and site-specific engineering adoption separate from this replay.

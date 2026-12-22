@@ -1,12 +1,14 @@
 """Public notice packaging checks using invented source metadata only."""
 
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 import pytest
 
 from tools.contract import NOTICE_INDEX, Manifest, PackError, file_digest, json_bytes, parse_manifest
 from tools.preparation.build_pack import build_pack
+from tools.preparation.gsam_preburst_supplement import stage_supplement
 from tools.preparation.source_notices import render_notice_index
 from tools.verification.demo_pack import stage_synthetic
 
@@ -389,3 +391,32 @@ def test_public_profile_accepts_unambiguous_markdown_variants(tmp_path: Path) ->
     manifest["files"][evidence] = file_digest(staged / evidence)
     (staged / "manifest.json").write_bytes(json_bytes(manifest))
     assert render_notice_index(staged, manifest) == index
+
+
+def test_gsam_supplement_rejects_unreviewed_content(tmp_path: Path) -> None:
+    donor, media, output = tmp_path / "donor", tmp_path / "media", tmp_path / "result"
+    manifest = public_stage(donor)
+    manifest.update(distribution="authorised-local", pack_version="1.3.0-local.1")
+    manifest["resources"][0]["rights"]["status"] = "authorised-local"
+    bind_notice(donor, manifest, render_notice_index(donor, manifest))
+    snapshot = {p: p.read_bytes() for p in donor.rglob("*") if p.is_file()}
+    tables = media / "temporal_distributions" / "pre_burst_temporal_distributions"
+    tables.mkdir(parents=True)
+    (media / "readme.txt").write_bytes(b"Invented terms")
+    for zone in ("coastal", "inland"):
+        (tables / f"pre_burst_{zone}.xls").write_bytes(b"fixture")
+    # Even if the workbook replay succeeds, a different public manifest must never escape staging.
+    with patch("tools.preparation.gsam_preburst_supplement.verify_profile", return_value=manifest):
+        with pytest.raises(PackError, match="reviewed public GSAM manifest"):
+            stage_supplement(donor, media, output)
+    assert not output.exists()
+    assert snapshot == {p: p.read_bytes() for p in donor.rglob("*") if p.is_file()}
+
+
+def test_gsam_supplement_protects_existing_directories(tmp_path: Path) -> None:
+    donor, media = tmp_path / "donor", tmp_path / "media"
+    donor.mkdir()
+    media.mkdir()
+    for destination in (donor, media, donor / "out", media / "out"):
+        with pytest.raises(PackError, match="staging destination|outside both"):
+            stage_supplement(donor, media, destination)

@@ -1,0 +1,60 @@
+# GSAM pre-burst supplement 1.3.1 verification
+
+This candidate adds nine historical annual pre-burst series. Keep the 27-resource
+complete profile at 1.2.0 for design bursts. Do not replace its files or change
+its project pins. The [source register](PROVENANCE.md) records permission for
+the prepared JSON. Release approval is a separate decision under [#29](https://github.com/Chain-Frost/hydrology-datapack/issues/29).
+
+## Check a supplied candidate on Windows CPython 3.11
+
+Use a fresh directory containing the sealed candidate ZIP and detached index,
+the [Toolkit 0.1.3 wheel](https://github.com/Chain-Frost/pmp-toolkit/commit/9903f2a31c1edf8cbd4c9c6c5584e4cbff3a74e3)
+from [main CI](https://github.com/Chain-Frost/pmp-toolkit/actions/runs/51049188541),
+and a compatible local dependency wheelhouse. The wheelhouse can be prepared
+in advance using `py -3.11 -m pip download --only-binary=:all: --dest wheelhouse ./pmp_toolkit-0.1.3-py3-none-any.whl`.
+Leave the data archive sealed. Run these PowerShell commands offline.
+
+```powershell
+$ErrorActionPreference = "Stop"
+$wheel = "pmp_toolkit-0.1.3-py3-none-any.whl"
+$archive = "hydrology-datapack-1.3.1-bom-gsam-preburst.zip"
+$index = "hydrology-datapack-1.3.1-bom-gsam-preburst.index.json"
+$pin = "2198c6f150a07ee496d4f1a5825b1e8ac8225aca1caea9c02272262a90bf9ab6"
+$manifest = "d420cd8f44872ca26eb110b5556a15f764b1de83d3db84ac741d6c35f5934415"
+if ((Get-FileHash $wheel -Algorithm SHA256).Hash -ne "41e5acd55b7229e03f08b662d8f70ef819549098928e89a4e52dd3d293a2905b") { throw "Wrong wheel" }
+if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne "6f23ea8c231bf6fce7c3c29797b706b52053837ee3f1bcac7027ba1312e28ece") { throw "Wrong ZIP" }
+if ((Get-FileHash $index -Algorithm SHA256).Hash -ne $pin) { throw "Wrong index" }
+if ((Test-Path .venv) -or (Test-Path antecedent)) { throw "Select a fresh directory" }
+py -3.11 -m venv .venv
+if ($LASTEXITCODE -ne 0) { throw "venv failed" }
+$python = ".\.venv\Scripts\python.exe"
+$cli = ".\.venv\Scripts\pmp-toolkit.exe"
+& $python -I -m pip --isolated install --no-index --only-binary=:all: --find-links wheelhouse "./$wheel"
+if ($LASTEXITCODE -ne 0) { throw "Wheel installation failed" }
+& $python -I -m pip check
+if ($LASTEXITCODE -ne 0) { throw "Dependencies failed" }
+& $cli data install $archive --data-root antecedent --index $index $pin
+if ($LASTEXITCODE -ne 0) { throw "Profile installation failed" }
+foreach ($operation in "verify", "sources") {
+    $json = & $cli data $operation --data-root antecedent --index $index $pin
+    if ($LASTEXITCODE -ne 0) { throw "Profile check failed" }
+    $check = ($json -join "`n") | ConvertFrom-Json
+    $profile = $check.profiles[0]
+    if ($check.status -ne "verified" -or $check.profiles.Count -ne 1 -or
+        $profile.pack.manifest_sha256 -ne $manifest -or $profile.distribution -ne "public" -or
+        $profile.resources.Count -ne 9) { throw "Unexpected inventory" }
+    Write-Output "$operation passed for nine resources"
+}
+```
+
+Record the exact Python version, wheel and index hashes, commands and outcome
+in #29. Refuse a changed or missing file. Do not regenerate the candidate to
+work around a discrepancy.
+
+For an optional application replay with the separate design profile and
+`models` extra, follow the [Toolkit example](https://github.com/Chain-Frost/pmp-toolkit/blob/9903f2a31c1edf8cbd4c9c6c5584e4cbff3a74e3/examples/gsam_complete_storm.py).
+Use `--preburst antecedent` followed by the index path and its trusted digest.
+The hypothetical Coastal 24 h control combines 93.36 mm of antecedent
+rainfall and a 600 mm burst over 57 hours. Its limits are test inputs.
+The control does not establish site eligibility or supply longer-duration
+evidence for other storms.
