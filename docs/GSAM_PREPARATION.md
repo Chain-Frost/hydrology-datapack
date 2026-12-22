@@ -507,3 +507,202 @@ Independent package review is coordinated through PMP4-A in
 [public3]: https://github.com/Chain-Frost/pmp-datapack/issues/11#issuecomment-7296341904
 [oldci]: https://github.com/Chain-Frost/pmp-datapack/actions/runs/47008201333
 [dp15]: https://github.com/Chain-Frost/pmp-datapack/pull/15
+
+## Candidate antecedent rainfall preparation (#29)
+
+The [pre-burst issue](https://github.com/Chain-Frost/hydrology-datapack/issues/29)
+tracks the two additional workbooks and their separate source decisions.
+No pre-burst resource is in a published profile as part of this change.
+[BoM HRS6](https://www.bom.gov.au/water/designRainfalls/document/hrs6.pdf)
+§§5.1–5.4 and Appendix B provide comparison clocks. The December 1999
+report cannot establish the values, precision or permissions of the
+[October 2006 media](https://www.bom.gov.au/water/designRainfalls/pmp/gsam_cd.shtml).
+
+### From verified cells to a candidate JSON series
+
+Use `tools.preparation.gsam_preburst.prepare_series` separately for each
+verified worksheet series. Before conversion, bind the workbook SHA-256 to
+its source record and obtain the source zone and burst duration from the
+worksheet headings. Supply the expected zone and burst duration independently
+from the inventory. Retain the original workbook, sheet name, raw numeric
+cells, formats and any formula evidence in authorised custody. The function
+starts after cell extraction and does not authenticate a workbook.
+
+The [gsam.preburst-v1 schema](../schemas/payloads/gsam.preburst-v1.json) is a
+candidate JSON payload for v2. Each `SourceRow` gives hours prior, incremental
+and cumulative percentages and the three canonical uppercase A1 cell addresses
+on one sheet. Process oldest first. Pass unmodified decimal strings with two
+verified printed places, including trailing zeros. Hold other precisions,
+hidden digits and unsupported layouts for separate review. Never round a more
+precise native cell to force it through this interface.
+
+The candidate intersects HRS6 Tables B.1–B.2 with ordinary GSAM durations.
+Entries below give the first interval start relative to the burst in hours.
+
+| Zone | 24 h | 36 h | 48 h | 72 h | 96 h |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Coastal | −33 | −27 | −21 | −15 | −9 |
+| Inland | −21 | −18 | −15 | −6 | unavailable |
+
+Each interval spans 10,800 seconds with zero at burst start. Preserve all
+dry intervals. Reject mismatched clocks and absent combinations. No empty
+or zero-filled substitute is produced. These are structural screens only.
+Regional eligibility, transition restrictions and the admissibility of the
+burst remain separate Toolkit checks.
+
+Apply a fixed half-unit rounding bound of 0.005 percentage points to each
+displayed increment and cumulative value. At each step intersect the running
+range with the reported cumulative range. Reject empty intersections or a
+decrease in the cumulative column. The independent sum of increments must
+be positive and below 100 percent. Preserve both columns without adjustment.
+Record `cumulative_residuals(series)` for each interval in hundredths of a
+percentage point, positive when the running incremental sum exceeds the
+reported cumulative. A numerically compatible display does not qualify the
+data. Never normalise to unit mass.
+
+Serialize with `tools.contract.json_bytes`. Reopen with `read_json` and
+`validate_payload`, then independently compare every cell and signed time
+against the source. Use the [Toolkit HRS6 replay](https://github.com/Chain-Frost/pmp-toolkit/issues/71#issuecomment-7900832034)
+for cross-edition comparison only. Keep any differences visible. Admission
+still requires item-specific rights and notices, independent verification,
+reviewed resource IDs, a sealed v2 profile and installed Toolkit replay.
+The existing depth and design-burst resources are unchanged.
+
+### October 2006 workbook adapter and private profile
+
+Use the [original GSAM archive](https://www.bom.gov.au/water/designRainfalls/document/GSAM_CD_Oct_06.7z)
+and retain the media, original `readme.txt` and inventory privately.
+The two `pre_burst_{zone}.xls` files are under
+`GSAM_CD_Oct_06/temporal_distributions/pre_burst_temporal_distributions/`.
+Verify each SHA-256 independently before extraction. Review BIFF records for
+formulas first. The preparation-only `xlrd` reader can expose cached formula
+results and cannot certify that a workbook is formula-free. Bind the reviewed
+bytes to the source manifest. Do not generate the expected digest from an
+unreviewed input at conversion time.
+
+The 22 December 2026 comparison used the two original BIFF8 workbooks.
+Sheet1 columns A, B and C contain integer hours (General), incremental
+percent and cumulative percent (both 0.00). No formulas or hidden digits
+were observed. Sheets 2 and 3 are empty. Each block begins with an extra
+zero reference row three hours earlier than the first HRS6 interval.
+Keep this row and its addresses in the transformation evidence. Including
+it as an interval would move the historical start three hours too early.
+Every subsequent interval, including any zero increment, is retained.
+
+| Burst | Coastal Sheet1 including origin | Inland Sheet1 including origin |
+| --- | --- | --- |
+| 24 h | A21:C32 | A16:C23 |
+| 36 h | A36:C45 | A27:C33 |
+| 48 h | A49:C56 | A37:C42 |
+| 72 h | A60:C65 | A46:C48 |
+| 96 h | A69:C72 | unavailable |
+
+Across these nine blocks, all 55 clocks and both percentage columns agreed
+exactly with HRS6 Appendix B. The final displayed increment sums exceed
+the stated cumulative by 0.01 percentage point for Coastal 36, 48 and
+96 h and Inland 36 and 72 h. The other four close exactly. The 12 h
+blocks are outside the supported burst domain. Do not create 120 h data.
+
+Use the `preparation` dependency group. The offline preparation API below
+takes the reviewed source record, original bytes and an empty private
+resources directory. Repeat for each zone.
+
+```python
+from tools.contract import json_bytes
+from tools.preparation.gsam_preburst import cumulative_residuals
+from tools.preparation.gsam_preburst_profile import extract_workbook
+
+blocks = extract_workbook(workbook, zone=zone, expected_sha256=record["sha256"])
+for key, block in blocks.items():
+    with (resources / f"{key}.json").open("xb") as output:
+        output.write(json_bytes(block.series))
+    print(key, block.locator, block.origin, cumulative_residuals(block.series))
+```
+
+Stage profile `bom-gsam-preburst` independently of the released profiles.
+Use the following fields in the reviewed v2 manifest.
+
+- Each source ID is `gsam.preburst.{zone}`, with the lowercase zone,
+  original XLS filename and its own digest and notice.
+- Each resource ID appends `.{hours}h`, for example
+  `gsam.preburst.coastal.24h`. Use `resources/{id}.json`, schema
+  `gsam.preburst-v1`, version `1.0.0`, conversion `lossless-conversion`,
+  units `percent of burst`, precision `0.01 percentage points`,
+  interpolation `none` and the returned locator including the origin.
+- Retain the original copyright and disclaimer, unmodified source link,
+  transformation record, zero row, all residuals and independent comparison
+  for each series. Bind the [notice index](PROVENANCE.md) and all file
+  digests to the reviewed manifest. Do not infer review or rights decisions
+  from successful conversion.
+
+After independent review, run the following with the reviewed staging path
+and original workbook bytes. Use an unused output directory and a new
+immutable pack version for any changed inputs.
+
+```python
+from tools.preparation.build_pack import build_pack
+from tools.preparation.gsam_preburst_profile import verify_profile
+
+verify_profile(staged, coastal=coastal_bytes, inland=inland_bytes)
+archive, index = build_pack(staged, output_directory)
+```
+
+The initial `1.3.0-local.1` profile is an `authorised-local` verification
+candidate. For **each** workbook the disposition is private project
+verification only. Public admission, commercial use and supply remain
+on hold pending documented member-specific clearance. Earlier clearance
+of the six GSAM resources does not cover these two files. Keep payloads,
+hashes, notices, pack and evidence outside public Git and CI. No release or
+change to previously published profiles is implied.
+
+### Pre-burst admission and installed verification
+
+[PMP8-B](https://github.com/Chain-Frost/pmp-toolkit/issues/71), 22 December 2026.
+The reviewed [preparation code](https://github.com/Chain-Frost/hydrology-datapack/pull/30)
+at `3e67a28ebd1951af989a49d0be404153d135dd73` was tested with Datapack
+main `fad88bba6ba7d7161013be1a0fbc5757d20dbfdf`. See the
+[original private preparation record](https://github.com/Chain-Frost/hydrology-datapack/issues/29#issuecomment-7945105207).
+
+| October 2006 source | Independent check against HRS6 Appendix B | Disposition |
+| --- | --- | --- |
+| `pre_burst_coastal.xls` | Table B.1, 5 blocks, 35 intervals | Private verification passed. Public supply and commercial use held. |
+| `pre_burst_inland.xls` | Table B.2, 4 blocks, 20 intervals | Private verification passed. Public supply and commercial use held. No 96 h series. |
+
+The replay checked the archived media digest, separate workbook identities,
+original source links and both notices including the complete readme and
+disclaimer. A BIFF record scan found no formulas on any of the six sheets.
+All supported start times, increments and cumulative values agreed across
+the PDF, workbooks and JSON at integer hours and hundredths of a percentage
+point. The five terminal discrepancies above remain in the data. Replaying
+the private staging profile with both xlrd 2.0.1 and 2.0.2 reproduced the
+sealed archive and detached index byte for byte.
+
+The Linux CPython 3.12.16 check used a clean environment and a local
+[Toolkit integration build](https://github.com/Chain-Frost/pmp-toolkit/commit/da9f73f14ace5b1547e69cc007dd6d4a167adba9)
+(wheel SHA-256 `5ca002d88b43463b51749b27457bee358b0ce43da9875fd131ab868fa2b8ba6d`).
+Offline dependency installation and `pip check` passed. The public
+installer, index and configuration matched the
+[v1.3.0 inventory](https://github.com/Chain-Frost/hydrology-datapack/blob/fad88bba6ba7d7161013be1a0fbc5757d20dbfdf/.github/releases/v1.3.0.json).
+The installed CLI verified all 27 resources of the unchanged `1.2.0`
+`complete` profile. The private `1.3.0-local.1` profile was installed into
+a separate root, using a separate registry selection.
+
+With socket access disabled, each of the nine AVM combinations ran with
+uniform and burst-proportional antecedent rainfall. Synthetic subareas of
+40 and 60 km² received burst depths of 450 and 700 mm, giving a 600 mm
+catchment mean. Independent checks covered all 220 subarea pre-burst
+intervals, the unchanged burst, complete clocks, mean depths and available
+rolling and burst-ending windows at 1e-12 mm absolute tolerance. The
+Coastal 24 h control reached 693.36 mm over 57 h and passed the export
+check under synthetic 36 and 48 h limits of 650 and 680 mm. Both spatial
+choices passed. All 16 runs without longer-duration evidence refused
+export. These controls establish software behaviour only.
+
+For public admission, record how the applicable permission covers each
+named workbook's prepared JSON, intended recipients, onward supply and
+commercial engineering use. Keep the original copyright notice and
+disclaimer with each source. The earlier [six-resource decision][owner4]
+covered design AVMs and other named resources. It supplies no decision
+for these two additional workbooks. Retain the private seals. Any future
+public candidate requires a new version, independently reviewed notices
+and acceptance against the exact public installer before publication.
