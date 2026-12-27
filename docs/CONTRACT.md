@@ -2,6 +2,8 @@
 
 Datapack owns the distribution schema. Toolkit [#4](https://github.com/Chain-Frost/pmp-toolkit/issues/4) and [#6](https://github.com/Chain-Frost/pmp-toolkit/issues/6) will freeze the shared model and own typed runtime access. Both the index and manifest use schema_version 2. The released v1 transport requires its original software and data. Each dataset needs its own reviewed payload schema under its conversion issue.
 
+See the [resource unit inventory](RESOURCE_UNITS.md) for source and prepared units, supported temporal labels and checks applied during manifest parsing.
+
 ## Identity and storage
 
 - Pack versions are independent of Toolkit. A stable release uses tag `v<pack-version>` with versioned assets named `hydrology-datapack-<pack-version>-<profile>.zip`. The matching detached index is `hydrology-datapack-<pack-version>-<profile>.index.json`. Synthetic fixtures use `-synthetic.N`.
