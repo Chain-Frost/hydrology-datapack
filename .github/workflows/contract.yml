@@ -8,10 +8,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # Reproducible compatibility-test input, not a runtime wheel/commit restriction.
-  TOOLKIT_TEST_COMMIT: 583e3117c5af4d691100be6d33a7522006d5293d
-
 jobs:
   contract:
     name: Datapack contract (windows-latest, Python 3.11)
@@ -27,9 +23,14 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: Chain-Frost/pmp-toolkit
-          ref: ${{ env.TOOLKIT_TEST_COMMIT }}
+          ref: main
           path: build/toolkit
           persist-credentials: false
+      - name: Record the resolved Toolkit revision
+        run: |
+          revision=$(git -C build/toolkit rev-parse --verify HEAD)
+          echo "Toolkit main at $revision"
+          echo "TOOLKIT_TEST_COMMIT=$revision" >> "$GITHUB_ENV"
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.11"
