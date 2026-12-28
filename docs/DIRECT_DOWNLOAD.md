@@ -25,6 +25,11 @@ pmp-toolkit data verify --config project.json
 
 Check downloaded assets against the independently verified `checksums.json`.
 
+For automatic historical annual GSAM complete storms, also install the published
+[v1.3.1 pre-burst supplement](GSAM_PREBURST_ACCEPTANCE.md) in a separate Toolkit
+data root. See the [consolidated release plan](CONSOLIDATED_RELEASE.md) for the
+next complete download.
+
 ## Prepare offline
 
 Use the [development environment](../CONTRIBUTING.md) with the published

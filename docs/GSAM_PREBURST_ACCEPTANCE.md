@@ -1,9 +1,15 @@
 # GSAM pre-burst supplement 1.3.1 verification
 
-This candidate adds nine historical annual pre-burst series. Keep the 27-resource
-complete profile at 1.2.0 for design bursts. Do not replace its files or change
-its project pins. The [source register](PROVENANCE.md) records permission for
-the prepared JSON. Release approval is a separate decision under [#29](https://github.com/Chain-Frost/hydrology-datapack/issues/29).
+[Datapack v1.3.1](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1)
+publishes nine historical annual pre-burst series as a separate supplement.
+Use the 27-resource `complete` 1.2.0 profile distributed in
+[v1.3.0](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
+for design bursts and retain its project pins. The [source register](PROVENANCE.md)
+records permission for the prepared JSON. The
+[publication receipt](https://github.com/Chain-Frost/hydrology-datapack/issues/29#issuecomment-7966381196)
+records independent public download, attestation and installed verification
+with the released Toolkit 0.1.3 wheel. The published tag points to
+`62735d8920b07217fe22d6a2ae534f64b3f12a80`.
 
 ## Accepted installation
 
@@ -30,9 +36,8 @@ used synthetic data. No exact-file Windows run is claimed.
 
 ## Optional reproduction on Windows CPython 3.11
 
-Use a fresh directory containing the sealed candidate ZIP and detached index,
-the [Toolkit 0.1.3 wheel](https://github.com/Chain-Frost/pmp-toolkit/commit/9903f2a31c1edf8cbd4c9c6c5584e4cbff3a74e3)
-from [main CI](https://github.com/Chain-Frost/pmp-toolkit/actions/runs/51049188541),
+Use a fresh directory containing the [published ZIP and detached index](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1),
+the [released Toolkit 0.1.3 wheel](https://github.com/Chain-Frost/pmp-toolkit/releases/download/v0.1.3/pmp_toolkit-0.1.3-py3-none-any.whl)
 and a compatible local dependency wheelhouse. The wheelhouse can be prepared
 in advance using `py -3.11 -m pip download --only-binary=:all: --dest wheelhouse ./pmp_toolkit-0.1.3-py3-none-any.whl`.
 Leave the data archive sealed. Run these PowerShell commands offline.
@@ -71,7 +76,7 @@ foreach ($operation in "verify", "sources") {
 ```
 
 For an optional replay, record the Python version, wheel and index hashes,
-commands and outcome. Refuse a changed or missing file. Do not regenerate the candidate to
+commands and outcome. Refuse a changed or missing file. Do not regenerate the published assets to
 work around a discrepancy.
 
 For an optional application replay with the separate design profile and
