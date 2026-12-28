@@ -67,10 +67,11 @@ profile directories.
 1. Supply a non-expired Actions artifact from a successful main push or
    main dispatch in this repository. At its root include `pmp-gis.qgs`,
    `complete/` and `bom-gsam-preburst/`. Each profile directory contains its
-   public v2 `manifest.json` and exactly the listed files. For the first
-   complete distribution, dispatch Datapack CI on main to verify the
-   published v1.3.0 baseline and v1.3.1 supplement and retain
-   `reviewed-release-source`. Record the independent review and applicable
+   public v2 `manifest.json` and exactly the listed files. The main push
+   that adds the distribution builder verifies the published v1.3.0
+   baseline and v1.3.1 supplement and retains `reviewed-release-source`.
+   To recreate expired or interrupted preparation evidence, dispatch
+   Datapack CI on main. Record the independent review and applicable
    source terms on the owning issue.
 2. Use the owner CLI with the next distribution tag, artifact ID, review URL
    and short release summary. Replace these illustrative values with the

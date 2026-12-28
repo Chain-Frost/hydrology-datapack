@@ -69,14 +69,18 @@ jobs:
       - run: python -m tools.verification.demo_pack build/synthetic-evidence
       - name: Replay published inputs and stage the first complete distribution source
         id: replay
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]] &&
             git diff --quiet "$BASE_SHA" HEAD -- tools/preparation/distribution.py tools/verification/distribution.py .github/workflows/contract.yml; then
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push ]] &&
+            [[ "$(git diff --diff-filter=A --name-only "$BASE_SHA" HEAD -- tools/preparation/distribution.py)" != tools/preparation/distribution.py ]]; then
             exit 0
           fi
           gh release download v1.3.0 --dir build/donors \
@@ -85,12 +89,15 @@ jobs:
             --pattern hydrology-datapack-1.3.1-bom-gsam-preburst.zip \
             --pattern hydrology-datapack-1.3.1-bom-gsam-preburst.index.json
           options=()
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main ]]; then
+          if [[ "$GITHUB_EVENT_NAME" != pull_request && "$GITHUB_REF" == refs/heads/main ]]; then
             options=(--stage-source build/release-source)
           fi
           python -m tools.preparation.distribution --replay build/donors build/replay 1.4.0 "${options[@]}"
           cat build/replay/checksums.json >> "$GITHUB_STEP_SUMMARY"
           echo "replayed=true" >> "$GITHUB_OUTPUT"
+          if [[ -d build/release-source ]]; then
+            echo "source=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Prepare explicit distribution and preview release inventory
         id: prepare
         if: github.event_name != 'workflow_dispatch'
@@ -160,7 +167,7 @@ jobs:
               print(f'SHA-256: `{digest}`', file=summary)
           PY
       - name: Retain the pinned released profiles as a reviewable source
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: steps.replay.outputs.source == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: reviewed-release-source
