@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -102,7 +103,9 @@ def select(sha: str) -> Record | None:
     check_run(trigger, sha, "contract.yml", "push")
     commit = api(f"commits/{sha}")
     files: list[Record] = commit["files"]
-    approvals = [f for f in files if f["filename"].startswith(".github/approvals/")]
+    from tools.verification import distribution
+
+    approvals = [f for f in files if f["filename"].startswith((".github/approvals/", distribution.PREFIX))]
     if not approvals:
         return None
     require(
@@ -126,6 +129,8 @@ def select(sha: str) -> Record | None:
         "Owner approval PR required",
     )
     path = Path(approvals[0]["filename"])
+    if approvals[0]["filename"].startswith(distribution.PREFIX):
+        return distribution.candidate(distribution.request(path), live, merged)
     tag = path.stem
     require(path.as_posix() == f".github/approvals/{tag}.json", "Invalid approval path")
     record = load_record(tag)
@@ -271,12 +276,18 @@ def publish(record: Record, sha: str, folder: Path) -> None:
         guards()
         require(state(record), "Concurrent release change")
         current(sha)
-        subprocess.run(
-            ["gh", "api", "--method", "PATCH", f"repos/{REPO}/releases/{record['release_id']}", "-F", "draft=false"],
-            stdout=subprocess.DEVNULL,
-            check=True,
-        )
+        args = ["gh", "api", "--method", "PATCH", f"repos/{REPO}/releases/{record['release_id']}", "-F", "draft=false"]
+        if "request" in record:
+            args.extend(("-f", "make_latest=true"))
+        subprocess.run(args, stdout=subprocess.DEVNULL, check=True)
     verify_public(record, folder)
+    if "request" in record:
+        for delay in (1, 2, 4, 8, 0):
+            if api("releases/latest")["id"] == record["release_id"]:
+                return
+            if delay:
+                time.sleep(delay)
+        raise RuntimeError("Published complete distribution is not the latest release")
 
 
 def verify_public(record: Record, folder: Path) -> None:
@@ -310,10 +321,18 @@ def main() -> None:
     assert record is not None
     require(record["tag"] == os.environ["APPROVED_TAG"], "Selection changed")
     with tempfile.TemporaryDirectory() as directory:
+        if "request" in record:
+            from tools.verification import distribution
+
+            distribution.stage(record, Path(directory))
         publish(record, sha, Path(directory))
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as out:
         print(f"Verified https://github.com/{REPO}/releases/tag/{record['tag']}", file=out)
-        for run in (record["ci_run"], record["staging_run"], os.environ["GITHUB_RUN_ID"]):
+        for run in (
+            record["ci_run"],
+            record.get("staging_run") or record.get("preview_run"),
+            os.environ["GITHUB_RUN_ID"],
+        ):
             print(f"- https://github.com/{REPO}/actions/runs/{run}", file=out)
         print("\n```json", json.dumps(record, indent=2), "```", sep="\n", file=out)
 

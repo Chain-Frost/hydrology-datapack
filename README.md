@@ -4,21 +4,29 @@ Australian PMP and GSAM reference data, ARR climate tables, a QGIS viewer and Bo
 
 ## Download
 
-[**Download Hydrology Datapack v1.3.0**](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/hydrology-datapack-1.3.0-direct.zip) (398,370,540 bytes) · [SHA-256 checksums](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/checksums.json)
+A complete distribution provides one ZIP with the 27 baseline resources,
+nine historical GSAM pre-burst series, QGIS viewer and offline Toolkit
+configuration. Look for the complete ZIP in the
+[release history](https://github.com/Chain-Frost/hydrology-datapack/releases).
+Extract it into an empty directory. Open `pmp-gis.qgs` or follow
+`README.txt` for PMP Toolkit.
 
-Extract the ZIP once into an empty folder. Open `pmp-gis.qgs` there and keep the folder structure intact. The WA design rainfall NetCDF is at `profiles/complete/resources/bom-ifd-wa-2016/bom_ifd_2016_wa-coverage.nc`.
+### Currently published baseline and supplement
 
-**PMP Toolkit users** can instead [download the sealed installer, index and project configuration](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0). Follow the [installation and verification instructions](docs/DIRECT_DOWNLOAD.md#download-options). The [original v1.2.0 download](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0) remains available for existing scripts.
-
-### Optional GSAM pre-burst supplement
-
-For historical annual complete storms, install the [v1.3.1 ZIP and index](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1) in a separate data root alongside the v1.3.0 baseline. The supplement adds nine pre-burst series and leaves the design burst and GIS files unchanged. See [installation checks and limits](docs/GSAM_PREBURST_ACCEPTANCE.md).
+[v1.3.0 baseline ZIP](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/hydrology-datapack-1.3.0-direct.zip)
+(398,370,540 bytes) provides the 27 baseline resources and QGIS viewer.
+See the [v1.3.0 release](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
+for its sealed Toolkit installer or the
+[v1.3.1 supplement](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1)
+for the historical GSAM pre-burst series.
 
 ## About the data
 
 Check method applicability and source notices for your catchment. The datasets retain their original units and applicability limits. [Dataset notices](THIRD_PARTY_NOTICES.md) document attribution, and the [tooling licence](LICENSE) covers the repository code.
 
 ## Preparing a release
+
+- [One-merge publication from approved inputs](docs/DISTRIBUTION.md#one-merge-publication)
 
 - [Approval, publication and recovery](docs/DISTRIBUTION.md#publishing-a-verified-draft-through-an-approval-pr)
 

@@ -4,15 +4,17 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   contract:
     name: Datapack contract (windows-latest, Python 3.11)
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         shell: bash
@@ -20,6 +22,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: Chain-Frost/pmp-toolkit
@@ -64,3 +67,118 @@ jobs:
           DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" \
             DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m pytest --durations=30 --durations-min=0.1
       - run: python -m tools.verification.demo_pack build/synthetic-evidence
+      - name: Replay published inputs and stage the first complete distribution source
+        id: replay
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] &&
+            git diff --quiet "$BASE_SHA" HEAD -- tools/preparation/distribution.py tools/verification/distribution.py .github/workflows/contract.yml; then
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push ]] &&
+            [[ "$(git diff --diff-filter=A --name-only "$BASE_SHA" HEAD -- tools/preparation/distribution.py)" != tools/preparation/distribution.py ]]; then
+            exit 0
+          fi
+          gh release download v1.3.0 --dir build/donors \
+            --pattern hydrology-datapack-1.3.0-direct.zip --pattern hydrology-datapack-1.2.0-complete.index.json
+          gh release download v1.3.1 --dir build/donors \
+            --pattern hydrology-datapack-1.3.1-bom-gsam-preburst.zip \
+            --pattern hydrology-datapack-1.3.1-bom-gsam-preburst.index.json
+          options=()
+          if [[ "$GITHUB_EVENT_NAME" != pull_request && "$GITHUB_REF" == refs/heads/main ]]; then
+            options=(--stage-source build/release-source)
+          fi
+          python -m tools.preparation.distribution --replay build/donors build/replay 1.4.0 "${options[@]}"
+          cat build/replay/checksums.json >> "$GITHUB_STEP_SUMMARY"
+          echo "replayed=true" >> "$GITHUB_OUTPUT"
+          if [[ -d build/release-source ]]; then
+            echo "source=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare explicit distribution and preview release inventory
+        id: prepare
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.preparation.distribution
+      - name: Verify the extracted registries with the resolved Toolkit wheel
+        if: steps.prepare.outputs.inventory != '' || steps.replay.outputs.replayed == 'true'
+        run: |
+          set -euo pipefail
+          python -m venv build/verify
+          build/verify/Scripts/python.exe -m pip install --no-index --find-links build/toolkit-wheelhouse build/toolkit-wheel/*.whl
+          archives=()
+          [[ ! -d build/distribution ]] || archives+=(build/distribution/*-complete.zip)
+          [[ ! -d build/replay ]] || archives+=(build/replay/*-complete.zip)
+          for package in "${archives[@]}"; do
+            build/verify/Scripts/python.exe -m zipfile -e "$package" build/project
+            build/verify/Scripts/python.exe -I - <<'PY'
+          import json
+          import sys
+          from contextlib import redirect_stdout
+          from io import StringIO
+          from pathlib import Path
+
+          from pmp_toolkit.cli import main
+
+          def reject_network(event, args):
+              if event.startswith("socket."):
+                  raise RuntimeError("Offline replay attempted network access")
+
+          sys.addaudithook(reject_network)
+          for config, expected in (("project.json", 27), ("preburst.json", 9)):
+              output = StringIO()
+              with redirect_stdout(output):
+                  status = main(["data", "verify", "--config", str(Path("build/project") / config)])
+              assert status == 0, output.getvalue()
+              (profile,) = json.loads(output.getvalue())["profiles"]
+              assert len(profile["resources"]) == expected
+              print(profile["pack"], [item["reference"]["resource_id"] for item in profile["resources"]])
+          PY
+            rm -r build/project
+          done
+      - name: Retain the verified complete ZIP as a single download
+        id: complete
+        if: steps.replay.outputs.replayed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: build/replay/hydrology-datapack-1.4.0-complete.zip
+          archive: false
+          if-no-files-found: error
+      - name: Record the downloadable complete ZIP and SHA-256
+        if: steps.replay.outputs.replayed == 'true'
+        env:
+          DOWNLOAD_URL: ${{ steps.complete.outputs.artifact-url }}
+          DOWNLOAD_DIGEST: ${{ steps.complete.outputs.artifact-digest }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          (name, item), = json.loads(Path("build/replay/checksums.json").read_bytes()).items()
+          digest = os.environ["DOWNLOAD_DIGEST"].removeprefix("sha256:")
+          assert digest == item["sha256"], "Retained ZIP digest differs"
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf8") as summary:
+              print(f'[{name}]({os.environ["DOWNLOAD_URL"]}) ({item["bytes"]:,} bytes)', file=summary)
+              print(f'SHA-256: `{digest}`', file=summary)
+          PY
+      - name: Retain the pinned released profiles as a reviewable source
+        if: steps.replay.outputs.source == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reviewed-release-source
+          path: build/release-source/
+          if-no-files-found: error
+          compression-level: 0
+      - name: Retain reviewed inventory or main distribution
+        if: steps.prepare.outputs.inventory != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ github.event_name == 'push' && 'distribution' || format('preview-{0}', github.event.pull_request.number) }}-${{ github.run_attempt }}-${{ steps.prepare.outputs.inventory }}
+          path: ${{ github.event_name == 'push' && 'build/distribution/' || 'build/distribution/checksums.json' }}
+          if-no-files-found: error
+          compression-level: 0

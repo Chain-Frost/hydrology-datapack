@@ -50,7 +50,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Verify, publish existing draft by ID and verify public bytes
+      - name: Stage approved inputs, verify draft by ID and verify public bytes
         env:
           APPROVED_TAG: ${{ needs.select.outputs.tag }}
           GH_TOKEN: ${{ github.token }}

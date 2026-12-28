@@ -341,3 +341,37 @@ def test_stale_staging_receipt(context: dict[str, Any], changed: str) -> None:
         context[f"actions/jobs/{record['staging_job']}"]["steps"][0]["conclusion"] = "skipped"
     with pytest.raises(RuntimeError):
         pub.select(HEAD)
+
+
+def test_explicit_distribution_selection(
+    context: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tools.verification import distribution
+
+    path = Path(distribution.PREFIX + "v1.4.0.json")
+    monkeypatch.chdir(tmp_path)
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        json.dumps(
+            dict(
+                publish="v1.4.0",
+                artifact_id=123,
+                sha256="a" * 64,
+                evidence=f"https://github.com/{pub.REPO}/issues/42",
+                summary="Update profile",
+            )
+        )
+    )
+    files = context[f"commits/{HEAD}"]["files"]
+    files[0]["filename"] = path.as_posix()
+    candidate = Mock(return_value=dict(tag="v1.4.0"))
+    monkeypatch.setattr(distribution, "candidate", candidate)
+    assert pub.select(HEAD) == dict(tag="v1.4.0")
+    files.append(dict(filename="another", status="added"))
+    with pytest.raises(RuntimeError, match="single"):
+        pub.select(HEAD)
+    files.pop()
+    context["pulls/42"]["merged_by"]["id"] = 0
+    with pytest.raises(RuntimeError, match="Owner"):
+        pub.select(HEAD)
+    candidate.assert_called_once()
