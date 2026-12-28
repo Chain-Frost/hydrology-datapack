@@ -23,8 +23,7 @@ The smooth DEFLATE TIFF also passed local packaging, installation and re-verific
 
 ## Current distribution
 
-Use the [latest release](https://github.com/Chain-Frost/hydrology-datapack/releases/latest)
-to find published assets. The [v1.3.0 baseline](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
+The [v1.3.0 baseline](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
 and [v1.3.1 GSAM supplement](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1)
 retain their pinned downloads. Future complete distributions use one ZIP
 for QGIS and offline Toolkit access to both profiles.
@@ -86,7 +85,8 @@ profile directories.
 3. Review the source pin, admission evidence and Windows CI summary.
    CI checks both manifests and notice directories, validates QGIS paths,
    extracts the sole ZIP, verifies both Toolkit selections offline and records
-   the proposed release notes and ZIP digest.
+   the proposed release notes and ZIP digest. The published-input replay
+   retains the verified ZIP as a download with the same digest.
 4. The owner squash merge authorises publication. Main CI repeats preparation.
    The publisher requires identical PR and main inventories, stages the
    verified ZIP by release ID, then verifies the immutable result and the

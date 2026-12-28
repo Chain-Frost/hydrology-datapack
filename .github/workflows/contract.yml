@@ -133,6 +133,32 @@ jobs:
           PY
             rm -r build/project
           done
+      - name: Retain the verified complete ZIP as a single download
+        id: complete
+        if: steps.replay.outputs.replayed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: build/replay/hydrology-datapack-1.4.0-complete.zip
+          archive: false
+          if-no-files-found: error
+      - name: Record the downloadable complete ZIP and SHA-256
+        if: steps.replay.outputs.replayed == 'true'
+        env:
+          DOWNLOAD_URL: ${{ steps.complete.outputs.artifact-url }}
+          DOWNLOAD_DIGEST: ${{ steps.complete.outputs.artifact-digest }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          (name, item), = json.loads(Path("build/replay/checksums.json").read_bytes()).items()
+          digest = os.environ["DOWNLOAD_DIGEST"].removeprefix("sha256:")
+          assert digest == item["sha256"], "Retained ZIP digest differs"
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf8") as summary:
+              print(f'[{name}]({os.environ["DOWNLOAD_URL"]}) ({item["bytes"]:,} bytes)', file=summary)
+              print(f'SHA-256: `{digest}`', file=summary)
+          PY
       - name: Retain the pinned released profiles as a reviewable source
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

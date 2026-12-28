@@ -4,13 +4,14 @@ Australian PMP and GSAM reference data, ARR climate tables, a QGIS viewer and Bo
 
 ## Download
 
-See the [latest release](https://github.com/Chain-Frost/hydrology-datapack/releases/latest)
-for the available download. A complete distribution provides one ZIP with
-the 27 baseline resources, nine historical GSAM pre-burst series, QGIS
-viewer and offline Toolkit configuration. Extract it into an empty directory.
-Open `pmp-gis.qgs` in QGIS or follow `README.txt` for PMP Toolkit.
+A complete distribution provides one ZIP with the 27 baseline resources,
+nine historical GSAM pre-burst series, QGIS viewer and offline Toolkit
+configuration. Look for the complete ZIP in the
+[release history](https://github.com/Chain-Frost/hydrology-datapack/releases).
+Extract it into an empty directory. Open `pmp-gis.qgs` or follow
+`README.txt` for PMP Toolkit.
 
-### Pinned legacy downloads
+### Currently published baseline and supplement
 
 [v1.3.0 baseline ZIP](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/hydrology-datapack-1.3.0-direct.zip)
 (398,370,540 bytes) provides the 27 baseline resources and QGIS viewer.
