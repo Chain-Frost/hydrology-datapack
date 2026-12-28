@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -275,12 +276,18 @@ def publish(record: Record, sha: str, folder: Path) -> None:
         guards()
         require(state(record), "Concurrent release change")
         current(sha)
-        subprocess.run(
-            ["gh", "api", "--method", "PATCH", f"repos/{REPO}/releases/{record['release_id']}", "-F", "draft=false"],
-            stdout=subprocess.DEVNULL,
-            check=True,
-        )
+        args = ["gh", "api", "--method", "PATCH", f"repos/{REPO}/releases/{record['release_id']}", "-F", "draft=false"]
+        if "request" in record:
+            args.extend(("-f", "make_latest=true"))
+        subprocess.run(args, stdout=subprocess.DEVNULL, check=True)
     verify_public(record, folder)
+    if "request" in record:
+        for delay in (1, 2, 4, 8, 0):
+            if api("releases/latest")["id"] == record["release_id"]:
+                return
+            if delay:
+                time.sleep(delay)
+        raise RuntimeError("Published complete distribution is not the latest release")
 
 
 def verify_public(record: Record, folder: Path) -> None:

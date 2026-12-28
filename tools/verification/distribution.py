@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -66,34 +67,37 @@ def fingerprint(items: dict[str, pub.Record]) -> str:
     return hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest()
 
 
+def asset_name(version: str) -> str:
+    return f"hydrology-datapack-{version}-complete.zip"
+
+
 def notes(data: pub.Record, items: dict[str, pub.Record]) -> str:
     tag = data["publish"]
-    url = f"https://github.com/{pub.REPO}/releases/download/{tag}"
-    direct = f"hydrology-datapack-{tag[1:]}-direct.zip"
-    (bundle,) = [n for n in items if n.endswith("-complete.zip")]
-    index = bundle[:-4] + ".index.json"
-    pub.require(set(items) == {direct, bundle, index, "project.json", "checksums.json"}, "Unexpected files")
-    rows = "\n".join(f"| [{n}]({url}/{n}) | {a['bytes']:,} | `{a['sha256']}` |" for n, a in items.items())
-    return f"""[**Download the data and QGIS project**]({url}/{direct}) ({items[direct]["bytes"]:,} bytes)
+    archive = asset_name(tag[1:])
+    pub.require(set(items) == {archive, "checksums.json"}, "Unexpected files")
+    url = f"https://github.com/{pub.REPO}/releases/download/{tag}/{archive}"
+    item = items[archive]
+    return f"""[**Download the complete Hydrology Datapack**]({url}) ({item["bytes"]:,} bytes)
 
 {data["summary"]} [Review and scope]({data["evidence"]}).
 
-Extract once and open `pmp-gis.qgs`. Preserve the folder structure.
-See `profiles/complete/` for the manifest, source notices, limits and verification records.
+SHA-256 `{item["sha256"]}`
+
+Extract once into an empty directory. Open `pmp-gis.qgs` there.
+The archive includes the 27 baseline resources and nine GSAM pre-burst series.
+Both sets retain their own manifests, source notices and verification records under `registry/`.
 
 ### PMP Toolkit
 
-Download the [sealed ZIP]({url}/{bundle}), [index]({url}/{index}) and [configuration]({url}/project.json) together.
-Use a compatible Toolkit listed in the manifest.
+From the extracted directory, verify the ready-to-use registry with a compatible Toolkit.
 
 ```sh
-pmp-toolkit data install {bundle} --config project.json
 pmp-toolkit data verify --config project.json
 ```
 
-| File | Bytes | SHA-256 |
-|---|---:|---|
-{rows}
+Use `project.json` for the baseline. Verify the GSAM pre-burst profile with
+`pmp-toolkit data verify --config preburst.json`. See the enclosed `README.txt`
+for the GSAM pre-burst export arguments. Both selections work offline.
 """
 
 
@@ -138,7 +142,7 @@ def stage(record: pub.Record, folder: Path) -> None:
     assets = folder / "assets"
     assets.mkdir()
     with ZipFile(package) as archive:
-        pub.require(len(archive.infolist()) == 5, "Expected five files")
+        pub.require(len(archive.infolist()) == 2, "Expected a ZIP and its CI inventory")
         for member in archive.infolist():
             pub.require(bool(re.fullmatch("[a-z0-9][a-z0-9.-]+", member.filename)), "Invalid asset path")
             with archive.open(member) as src, (assets / member.filename).open("xb") as out:
@@ -146,6 +150,13 @@ def stage(record: pub.Record, folder: Path) -> None:
     items = inventory(assets)
     pub.require(fingerprint(items) == record["inventory_sha256"], "Changed CI assets")
     body = notes(record["request"], items)
+    name = asset_name(tag[1:])
+    pub.require(
+        json.loads((assets / "checksums.json").read_bytes()) == {name: items[name]},
+        "CI checksum record differs",
+    )
+    (assets / "checksums.json").unlink()
+    items = {name: items[name]}
     title = f"Hydrology Datapack {tag}"
     pub.guards()
     pub.current(source)
@@ -153,7 +164,14 @@ def stage(record: pub.Record, folder: Path) -> None:
     if not matches:
         create_draft(tag, source, title, body, assets)
         matches = matching_releases(tag)
+        for delay in (1, 2, 4, 8):
+            if release_inventory_visible(matches, items):
+                break
+            time.sleep(delay)
+            matches = matching_releases(tag)
+    pub.require(len(matches) == 1, "Expected one release by tag")
     (release,) = matches
+    pub.require(release_inventory_visible(matches, items), "Draft inventory missing or incomplete")
     ids = {a["name"]: a["id"] for a in release["assets"]}
     record.update(
         title=title,
@@ -164,22 +182,43 @@ def stage(record: pub.Record, folder: Path) -> None:
     pub.state(record)
 
 
-def matching_releases(tag: str) -> list[pub.Record]:
-    releases = json.loads(
+def release_inventory_visible(releases: list[pub.Record], items: dict[str, pub.Record]) -> bool:
+    pub.require(len(releases) <= 1, "Duplicate releases by tag")
+    if not releases:
+        return False
+    assets = releases[0]["assets"]
+    return len(assets) == len(items) and {a["name"] for a in assets} == set(items)
+
+
+def releases() -> list[pub.Record]:
+    pages: list[list[pub.Record]] = json.loads(
         subprocess.check_output(["gh", "api", "--paginate", "--slurp", f"repos/{pub.REPO}/releases?per_page=100"])
     )
-    return [r for page in releases for r in page if r["tag_name"] == tag]
+    return [release for page in pages for release in page]
+
+
+def matching_releases(tag: str) -> list[pub.Record]:
+    return [release for release in releases() if release["tag_name"] == tag]
+
+
+def _version(tag: str) -> tuple[int, ...]:
+    return tuple(map(int, tag[1:].split(".")))
 
 
 def create_draft(tag: str, source: str, title: str, body: str, assets: Path) -> None:
     pub.require(pub.api("rulesets/28281885")["enforcement"] == "disabled", "Creation restriction active")
-    pub.require(not pub.api(f"git/matching-refs/tags/{tag}"), "Conflicting tag")
-    latest = pub.api("releases/latest")
     pub.require(
-        latest["immutable"]
-        and bool(re.fullmatch(VERSION, latest["tag_name"]))
-        and tuple(map(int, tag[1:].split("."))) > tuple(map(int, latest["tag_name"][1:].split("."))),
-        "Expected a newer distribution",
+        not any(r["ref"] == "refs/tags/" + tag for r in pub.api(f"git/matching-refs/tags/{tag}")),
+        "Conflicting tag",
+    )
+    public = [
+        release
+        for release in releases()
+        if not release["draft"] and not release["prerelease"] and re.fullmatch(VERSION, release["tag_name"])
+    ]
+    pub.require(
+        bool(public) and all(r["immutable"] and _version(tag) > _version(r["tag_name"]) for r in public),
+        "Expected a newer distribution than the immutable public versions",
     )
     pub.current(source)
     subprocess.run(

@@ -4,23 +4,20 @@ Australian PMP and GSAM reference data, ARR climate tables, a QGIS viewer and Bo
 
 ## Download
 
-[**Download the latest Hydrology Datapack**](https://github.com/Chain-Frost/hydrology-datapack/releases/latest)
+See the [latest release](https://github.com/Chain-Frost/hydrology-datapack/releases/latest)
+for the available download. A complete distribution provides one ZIP with
+the 27 baseline resources, nine historical GSAM pre-burst series, QGIS
+viewer and offline Toolkit configuration. Extract it into an empty directory.
+Open `pmp-gis.qgs` in QGIS or follow `README.txt` for PMP Toolkit.
 
-Choose the direct ZIP at the top of the release notes. Check its SHA-256,
-extract it once into an empty folder and open `pmp-gis.qgs` there. Keep
-the folder structure intact. The manifest and notices are in `profiles/complete/`.
+### Pinned legacy downloads
 
-**PMP Toolkit users** can use the separate sealed ZIP, detached index and
-project configuration linked on the same release. Follow that version's
-installation commands.
-
-### Pinned downloads
-
-[v1.3.0 direct ZIP](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/hydrology-datapack-1.3.0-direct.zip) (398,370,540 bytes) · [SHA-256 checksums](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/checksums.json)
-
-Extract the ZIP once into an empty folder. Open `pmp-gis.qgs` there and keep the folder structure intact. The WA design rainfall NetCDF is at `profiles/complete/resources/bom-ifd-wa-2016/bom_ifd_2016_wa-coverage.nc`.
-
-**PMP Toolkit users** can instead [download the sealed installer, index and project configuration](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0). Follow the [installation and verification instructions](docs/DIRECT_DOWNLOAD.md#download-options). The [original v1.2.0 download](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0) remains available for existing scripts.
+[v1.3.0 baseline ZIP](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.3.0/hydrology-datapack-1.3.0-direct.zip)
+(398,370,540 bytes) provides the 27 baseline resources and QGIS viewer.
+See the [v1.3.0 release](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
+for its sealed Toolkit installer or the
+[v1.3.1 supplement](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1)
+for the historical GSAM pre-burst series.
 
 ## About the data
 

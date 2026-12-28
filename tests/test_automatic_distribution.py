@@ -2,6 +2,7 @@
 
 import base64
 import json
+from copy import deepcopy
 from pathlib import Path
 from unittest.mock import Mock
 from zipfile import ZipFile
@@ -10,8 +11,10 @@ import pytest
 from test_direct_download import VIEWER
 from test_source_notices import bind_notice, public_stage
 
+from tools.contract import INSTALL_RECEIPT, Manifest, file_digest
 from tools.preparation import request_release
-from tools.preparation.distribution import prepare
+from tools.preparation.direct_download import WA
+from tools.preparation.distribution import COMPLETE, PREBURST_IDS, PROFILE, prepare
 from tools.preparation.source_notices import render_notice_index
 from tools.verification import distribution as dist
 from tools.verification import release as pub
@@ -26,15 +29,45 @@ DATA: pub.Record = dict(
 )
 
 
-def build(tmp_path: Path) -> Path:
-    staged = tmp_path / "data"
+def stage(staged: Path, profile: str) -> Manifest:
     manifest = public_stage(staged)
-    manifest["profile"] = "complete"
+    manifest["profile"] = profile
+    exemplar = manifest["resources"][0]
+    if profile == COMPLETE:
+        # Add 25 distinct logical resources and the required WA data path.
+        manifest["resources"].extend(deepcopy(exemplar) for _ in range(26))
+        for index, item in enumerate(manifest["resources"][1:], 1):
+            item["id"] = f"synthetic.signal{index}"
+        wa = manifest["resources"][-1]
+        wa.update(path=WA, format="netcdf", crs="EPSG:4283")
+        path = staged / WA
+        path.parent.mkdir()
+        path.write_bytes(b"fictional grid")
+        manifest["files"][WA] = file_digest(path)
+    else:
+        manifest["pack_version"] = "1.0.1"
+        manifest["resources"] = [deepcopy(exemplar) for _ in PREBURST_IDS]
+        for resource, name in zip(manifest["resources"], sorted(PREBURST_IDS), strict=True):
+            resource.update(id=name, schema="gsam.preburst-v1", units="percent of burst")
+    evidence = exemplar["verification"]["evidence"]
+    evidence_path = staged / evidence
+    record = evidence_path.read_bytes()
+    evidence_path.write_bytes(
+        b"\n".join(record.replace(b"synthetic.signal", item["id"].encode()) for item in manifest["resources"])
+    )
+    manifest["files"][evidence] = file_digest(evidence_path)
     bind_notice(staged, manifest, render_notice_index(staged, manifest))
+    return manifest
+
+
+def build(tmp_path: Path) -> Path:
     archive = tmp_path / "inputs.zip"
     with ZipFile(archive, "x") as z:
-        for name in ["manifest.json", *manifest["files"]]:
-            z.write(staged / name, name)
+        for profile in (COMPLETE, PROFILE):
+            staged = tmp_path / profile
+            manifest = stage(staged, profile)
+            for name in ["manifest.json", *manifest["files"]]:
+                z.write(staged / name, profile + "/" + name)
         z.writestr("pmp-gis.qgs", VIEWER)
     assets = tmp_path / "output"
     prepare(archive, tmp_path, assets, TAG[1:])
@@ -44,17 +77,22 @@ def build(tmp_path: Path) -> Path:
 def test_generated_distribution(tmp_path: Path) -> None:
     assets = build(tmp_path)
     items = dist.inventory(assets)
-    notes = dist.notes(DATA, items)
-    assert len(items) == 5 and all(i["sha256"] in notes for i in items.values())
-    project = json.loads((assets / "project.json").read_bytes())
-    index = project["indices"][0]
-    assert index["sha256"] == items[index["path"]]["sha256"]
-    assert json.loads((assets / "checksums.json").read_bytes()) == {
-        k: v for k, v in items.items() if k != "checksums.json"
-    }
-    with ZipFile(assets / "hydrology-datapack-1.4.0-direct.zip") as archive:
+    name = dist.asset_name(TAG[1:])
+    assert set(items) == {name, "checksums.json"}
+    assert items[name]["sha256"] in dist.notes(DATA, items)
+    assert json.loads((assets / "checksums.json").read_bytes()) == {name: items[name]}
+    with ZipFile(assets / name) as archive:
         assert b"1.4.0" in archive.read("README.txt")
         assert not any(n.endswith(".zip") for n in archive.namelist())
+        assert b"./registry/1.0.0/complete/resources/signal.json" in archive.read("pmp-gis.qgs")
+        for cfg, profile, version in (("project.json", COMPLETE, "1.0.0"), ("preburst.json", PROFILE, "1.0.1")):
+            project = json.loads(archive.read(cfg))
+            root = project["data_root"]
+            (index,) = project["indices"]
+            receipt = archive.read(f"{root}/{version}/{profile}/{INSTALL_RECEIPT}")
+            assert archive.read(index["path"]) == receipt
+            manifest = archive.read(f"{root}/{version}/{profile}/manifest.json")
+            assert manifest == (tmp_path / profile / "manifest.json").read_bytes()
     with ZipFile(tmp_path / "inputs.zip", "a") as archive:
         archive.writestr("../unexpected", "oops")
     work = tmp_path / "again"
@@ -122,9 +160,12 @@ def test_stage_without_replacement(tmp_path: Path, monkeypatch: pytest.MonkeyPat
         artifact={"digest": "abc"},
         inventory_sha256=dist.fingerprint(dist.inventory(assets)),
     )
-    match = [dict(id=17, assets=[dict(name=p.name, id=i) for i, p in enumerate(assets.iterdir(), 1)])]
+    name = dist.asset_name(TAG[1:])
+    match = [dict(id=17, assets=[dict(name=name, id=1)])]
     monkeypatch.setattr(dist, "fetch", Mock())
-    monkeypatch.setattr(dist, "matching_releases", Mock(side_effect=[match] if existing else [[], match]))
+    monkeypatch.setattr(dist, "matching_releases", Mock(side_effect=[match] if existing else [[], [], match]))
+    sleep = Mock()
+    monkeypatch.setattr(dist.time, "sleep", sleep)
     create = Mock()
     monkeypatch.setattr(dist, "create_draft", create)
     monkeypatch.setattr(pub, "current", Mock())
@@ -132,8 +173,11 @@ def test_stage_without_replacement(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     check = Mock()
     monkeypatch.setattr(pub, "state", check)
     dist.stage(record, tmp_path)
-    assert record["release_id"] == 17 and len(record["assets"]) == 5
-    assert create.call_count == int(not existing)
+    assert record["release_id"] == 17 and len(record["assets"]) == 1
+    assert create.call_count == sleep.call_count == int(not existing)
+    if not existing:
+        (upload,) = create.call_args.args[-1].iterdir()
+        assert upload.name == name
     check.assert_called_once_with(record)
 
 

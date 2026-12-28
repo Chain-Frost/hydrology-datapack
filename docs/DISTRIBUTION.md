@@ -23,11 +23,11 @@ The smooth DEFLATE TIFF also passed local packaging, installation and re-verific
 
 ## Current distribution
 
-The [latest release](https://github.com/Chain-Frost/hydrology-datapack/releases/latest)
-lists the direct ZIP first, followed by the separate sealed Toolkit installer,
-detached index, project configuration and checksums. The
-[v1.2 bundle](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
-remains available for pinned installations.
+Use the [latest release](https://github.com/Chain-Frost/hydrology-datapack/releases/latest)
+to find published assets. The [v1.3.0 baseline](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
+and [v1.3.1 GSAM supplement](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1)
+retain their pinned downloads. Future complete distributions use one ZIP
+for QGIS and offline Toolkit access to both profiles.
 
 Use the [verified Toolkit pairing](https://github.com/Chain-Frost/hydrology-datapack/pull/23)
 when qualifying the installer profile. Historical receipts describe earlier
@@ -45,9 +45,9 @@ records the tested wheel hash as evidence, without changing runtime
 compatibility or granting source/scientific admission.
 
 1. Use a scoped PR and record the preparation commit, source identities and item-specific rights basis. Use the same rules as Toolkit for squash-only PRs to `main`, strict successful Datapack CI checks, linear history and resolved conversations. Use a PR-only owner bypass and record independent exact-head review.
-2. Prepare immutable resources. Pass schema and pack checks, replacement and offline replay tests, conversion-specific criterion checks, source notice inspection and clean installed Toolkit verification on Windows Python 3.11. Additional platform or Python-version checks are targeted to material compatibility changes.
-3. For new public complete distributions follow [one-merge publication](#one-merge-publication). Review CI's generated inventory, per-file sizes, profile scope, independent scientific verification, licensing and Toolkit compatibility. Apply the [v2 naming guidance](CONTRACT.md#identity-and-storage).
-4. The owner squash merge authorises staging and publication of the reviewed inventory. Actions binds it to the current main commit, verifies the draft against that inventory and checks the immutable result. For a separately staged existing draft use the [legacy approval path](#publishing-a-verified-draft-through-an-approval-pr).
+2. Prepare immutable resources. Pass schema and pack checks, replacement and offline replay tests, conversion-specific criterion checks, source notice inspection and clean offline verification with the installed Toolkit on a [suitable platform](DISTRIBUTION_ACCEPTANCE.md#platform-selection). A portable data-only supplement can use a supported non-Windows environment.
+3. For new public complete distributions follow [one-merge publication](#one-merge-publication). Review CI's inventory, scope, independent scientific verification, licensing and Toolkit compatibility. Apply the [v2 naming guidance](CONTRACT.md#identity-and-storage).
+4. The owner squash merge authorises staging and publication of the reviewed inventory. Actions binds it to the current main commit, verifies the draft and checks the immutable result. For a separately staged existing draft use the [legacy approval path](#publishing-a-verified-draft-through-an-approval-pr).
 5. Treat the version, tag, checksums and assets as permanent. Publish corrected data under a new version with a changelog entry. Record the software and transport schema needed to replay each release.
 
 Routine CI is read-only. Publication requires an explicit release merge. The [owner redistribution decision](https://github.com/Chain-Frost/pmp-toolkit/issues/3#issuecomment-7254376356) records project-owner clearance for the discussed prepared numerical and spatial data; record it with the applicable original source terms and limits, not as a new publisher licence. Independent scientific verification and explicit release approval remain required. Keep originals in authorised reference storage, outside this repository and release artifacts.
@@ -58,48 +58,44 @@ Every public profile must include the generated `THIRD_PARTY_NOTICES.md` in its 
 
 ## One-merge publication
 
-Ordinary changes do not publish data. For a new distribution, start with
-an independently qualified, redistribution-cleared public complete profile
-and a reviewed QGIS viewer. Scientific preparation, rights and admission
-decisions remain upstream. Keep the evidence on the owning issue.
+Ordinary changes do not publish data. A complete distribution carries the
+27-resource baseline, the nine historical GSAM pre-burst series and the QGIS
+viewer. Its one ZIP includes a verified offline Toolkit registry with two
+configuration files. The Toolkit selects each pack version separately.
+The original release manifests, notices and data stay in their respective
+profile directories.
 
 1. Supply a non-expired Actions artifact from a successful main push or
-   main dispatch in this repository. Upload the contents of a clean
-   directory with `actions/upload-artifact`. At its root include
-   `manifest.json`, exactly its listed files at their relative paths and
-   `pmp-gis.qgs`. Use the v2 public complete profile. Exclude private
-   inputs, enclosing folders, extra ZIPs and installation receipts.
-2. Use the owner CLI to generate the release PR. Supply the distribution
-   tag, artifact ID, review URL and short release summary. For example,
-   replace these illustrative values with your approved inputs.
+   main dispatch in this repository. At its root include `pmp-gis.qgs`,
+   `complete/` and `bom-gsam-preburst/`. Each profile directory contains its
+   public v2 `manifest.json` and exactly the listed files. For the first
+   complete distribution, dispatch Datapack CI on main to verify the
+   published v1.3.0 baseline and v1.3.1 supplement and retain
+   `reviewed-release-source`. Record the independent review and applicable
+   source terms on the owning issue.
+2. Use the owner CLI with the next distribution tag, artifact ID, review URL
+   and short release summary. Replace these illustrative values with the
+   approved inputs.
 
    ```sh
-   python -m tools.preparation.request_release v1.4.0 123456789 https://github.com/Chain-Frost/hydrology-datapack/issues/42 "Update the complete profile"
+   python -m tools.preparation.request_release v1.4.0 123456789 https://github.com/Chain-Frost/hydrology-datapack/issues/42 "Combine baseline and GSAM pre-burst data"
    ```
 
-   The command checks immutable releases and rules, reads the artifact SHA-256, creates a branch from current
-   main and adds only `.github/distributions/v1.4.0.json`. No new token or
-   repository permission is required. The distribution version may differ
-   from the profile version. Always advance the distribution version.
+   The command checks immutable releases and rules, pins the artifact SHA-256
+   and opens a PR adding only `.github/distributions/v1.4.0.json`.
 3. Review the source pin, admission evidence and Windows CI summary.
-   CI checks the public manifest, notices, profile files and QGIS paths,
-   builds both archives and the detached files, tests the actual Toolkit
-   installation and reports the release text and five hashes.
-   The owner squash merge authorises publication. No second PR is needed.
-4. Main CI repeats preparation. The publisher requires matching PR and
-   main inventories and the current successful main push. It downloads the
-   exact main artifact, creates a draft, verifies all five files by ID and
-   publishes through the existing immutable release checks. The run summary
-   records the IDs and hashes. Release notes provide versioned links,
-   checksums and install commands. The README follows GitHub's latest
-   standard release and retains the pinned v1.3.0 direct download.
+   CI checks both manifests and notice directories, validates QGIS paths,
+   extracts the sole ZIP, verifies both Toolkit selections offline and records
+   the proposed release notes and ZIP digest.
+4. The owner squash merge authorises publication. Main CI repeats preparation.
+   The publisher requires identical PR and main inventories, stages the
+   verified ZIP by release ID, then verifies the immutable result and the
+   latest-release pointer. The ZIP digest is in the release notes.
 
 If publication is interrupted, inspect the release and rerun the failed
-publisher on unchanged main. A complete matching draft can resume. A
-matching public release receives verification only. Stop for partial or
-conflicting assets, expired evidence or superseded main. Never replace an
-asset or move a tag. Keep the archived approval procedure below for
-already staged drafts such as v1.3.0.
+publisher on unchanged main. It can resume a complete matching draft or
+verify a matching public release. Stop for partial or conflicting assets,
+expired evidence or superseded main. Release assets and tags are immutable.
 
 ## Publishing a verified draft through an approval PR
 

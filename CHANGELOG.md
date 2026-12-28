@@ -5,6 +5,10 @@
 - Routine Windows Python 3.11-only CI under #12/#13; source compatibility remains Python 3.11–3.14.
 - Documentation reconciliation only; no change to released payloads or manifests.
 
+## 1.3.1 — GSAM pre-burst supplement
+
+- Add five Coastal and four Inland historical annual pre-burst series with source notices and verification records ([#29](https://github.com/Chain-Frost/hydrology-datapack/issues/29)). Use the separate v2 profile with PMP Toolkit 0.1.3. The complete profile and direct download remain available under v1.3.0.
+
 ## 1.3.0 — 21 December 2026
 
 - [Download the data and QGIS project](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0) and extract once (#24). Six QGIS layer-tree paths were corrected. Dataset bytes and the separate v1.2.0 Toolkit assets are unchanged.

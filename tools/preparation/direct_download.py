@@ -39,12 +39,12 @@ This layout preserves the complete 1.2.0 profile. For PMP Toolkit use the separa
 """.encode()
 
 
-def _viewer(data: bytes, manifest: Manifest) -> bytes:
+def validate_viewer(data: bytes, manifest: Manifest, *, prefix: str = PREFIX) -> bytes:
     # v1.2 map layers use the complete profile, but the layer tree still names retired profiles.
     for group in (b"vectors", b"spatial"):
         data = data.replace(b"./profiles/" + group + b"/resources/", b"./profiles/complete/resources/" + group + b"/")
     root = ET.fromstring(data)
-    paths = {"./" + PREFIX + item["path"] for item in manifest["resources"]}
+    paths = {"./" + prefix + item["path"] for item in manifest["resources"]}
     layers = {layer.findtext("id"): layer.findtext("datasource", "") for layer in root.iter("maplayer")}
     tree = {layer.get("id"): layer.get("source", "") for layer in root.iter("layer-tree-layer")}
     if not layers or tree != layers or any(uri.partition("|")[0] not in paths for uri in layers.values()):
@@ -52,7 +52,7 @@ def _viewer(data: bytes, manifest: Manifest) -> bytes:
     return data
 
 
-def _member(name: str) -> ZipInfo:
+def zip_member(name: str) -> ZipInfo:
     info = ZipInfo(name)
     info.create_system = 3
     return info
@@ -61,10 +61,10 @@ def _member(name: str) -> ZipInfo:
 def write_direct(target: Path, directory: Path, manifest: Manifest, viewer: bytes, *, readme: bytes = README) -> None:
     files = {MANIFEST_NAME: file_digest(directory / MANIFEST_NAME), **manifest["files"]}
     with ZipFile(target, "x", allowZip64=False) as archive:
-        for name, data in (("README.txt", readme), ("pmp-gis.qgs", _viewer(viewer, manifest))):
-            archive.writestr(_member(name), data)
+        for name, data in (("README.txt", readme), ("pmp-gis.qgs", validate_viewer(viewer, manifest))):
+            archive.writestr(zip_member(name), data)
         for name, digest in sorted(files.items()):
-            with (directory / name).open("rb") as reader, archive.open(_member(PREFIX + name), "w") as writer:
+            with (directory / name).open("rb") as reader, archive.open(zip_member(PREFIX + name), "w") as writer:
                 verify_stream(reader, digest, writer)
     if target.stat().st_size > MAX_ASSET:
         raise PackError("Direct download exceeds the release size limit")
