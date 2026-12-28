@@ -1,0 +1,7 @@
+{
+  "publish": "v1.4.0",
+  "artifact_id": 18062401641,
+  "sha256": "c5df420bea3b9ebfa274fb554f58e7bb715030a3ffeaeee3e5baae756beb40b1",
+  "evidence": "https://github.com/Chain-Frost/hydrology-datapack/issues/44#issuecomment-8149454598",
+  "summary": "Combine all 27 baseline resources and nine historical GSAM pre-burst series with QGIS and offline Toolkit configurations in one ZIP."
+}
