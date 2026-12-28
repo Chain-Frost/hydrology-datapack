@@ -512,7 +512,7 @@ Independent package review is coordinated through PMP4-A in
 
 The [pre-burst issue](https://github.com/Chain-Frost/hydrology-datapack/issues/29)
 tracks the two additional workbooks and their separate source decisions.
-No pre-burst resource is in a published profile as part of this change.
+This section records the original private preparation. See the [published supplement](#gsam-pre-burst-supplement-131) for current distribution.
 [BoM HRS6](https://www.bom.gov.au/water/designRainfalls/document/hrs6.pdf)
 §§5.1–5.4 and Appendix B provide comparison clocks. The December 1999
 report cannot establish the values, precision or permissions of the
@@ -650,7 +650,7 @@ archive, index = build_pack(staged, output_directory)
 The initial `1.3.0-local.1` profile remains an `authorised-local` verification
 candidate. Its historical rights decisions and seals remain unchanged.
 Keep private staging and evidence outside public Git and CI. The
-[separate public candidate](#gsam-pre-burst-supplement-131) below records
+[separate public supplement](#gsam-pre-burst-supplement-131) below records
 the subsequent owner confirmation for both prepared representations.
 
 ### Pre-burst admission and installed verification
@@ -705,7 +705,8 @@ of prepared JSON from `pre_burst_coastal.xls` and `pre_burst_inland.xls`.
 It excludes the original workbooks and unrelated products. This is an
 owner-attested source decision, separate from approval to publish.
 
-The standalone v2 candidate `1.3.1 / bom-gsam-preburst` retains all nine
+The [published v1.3.1 supplement](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1)
+ships the standalone v2 profile `1.3.1 / bom-gsam-preburst`. It retains all nine
 verified JSON payloads byte for byte. Each notice includes the source link,
 workbook identity, original media readme, copyright, disclaimer and permission
 reference. The generated notice index links the nine transformation and
@@ -738,5 +739,6 @@ A digest mismatch requires investigation before any further use.
 | `hydrology-datapack-1.3.1-bom-gsam-preburst.index.json` | 358 | `2198c6f150a07ee496d4f1a5825b1e8ac8225aca1caea9c02272262a90bf9ab6` |
 
 Use the [installed acceptance procedure](GSAM_PREBURST_ACCEPTANCE.md)
-with the independently verified candidate bytes. Keep release authorisation
-and site-specific engineering adoption separate from this replay.
+to reproduce the accepted offline replay. See the
+[publication receipt](https://github.com/Chain-Frost/hydrology-datapack/issues/29#issuecomment-7966381196)
+for the exact immutable assets. Site-specific engineering adoption remains separate.

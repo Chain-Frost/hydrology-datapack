@@ -1,7 +1,9 @@
 ﻿# Consolidated Hydrology Datapack release
 
-[Datapack v1.2](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
-is the current release. Its one ZIP contains 27 resources for the Australian
+## Published baseline
+
+[Datapack v1.2.0](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
+introduced the `complete` profile. Its ZIP contains 27 resources for the Australian
 PMP baseline, GSAM, ARR climate references and BoM 2016 Western Australia
 design rainfall (IFD), plus the QGIS viewer. The annual EPW grid and shared
 GIS resources are each delivered once.
@@ -12,7 +14,21 @@ use the release downloader to unpack the data. For Toolkit installation, use
 `--sealed` and the enclosed `toolkit/project.json`. The installer profile is
 `complete`, pack version `1.2.0`. PMP and GSAM can use the same registry.
 
-## Verified release
+[Datapack v1.3.0](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
+provides the same baseline in the [direct download and sealed installer](DIRECT_DOWNLOAD.md).
+For historical annual complete storms, pair it with the [published v1.3.1 supplement](GSAM_PREBURST_ACCEPTANCE.md),
+which supplies five Coastal and four Inland pre-burst series in a separate
+Toolkit data root.
+
+## Next consolidated download
+
+The next complete Datapack release is planned to include the published
+baseline and nine pre-burst series in one downloadable item. Release acceptance
+must reconcile the complete resource inventory, notices, transformation records,
+verified installation and index pins to the reviewed payloads. The existing
+v1.3.0 baseline and v1.3.1 supplement are the published downloads today.
+
+## Verified v1.2.0 release
 
 - The release ID is `473119258`. GitHub signed the immutable tag and all three
   assets. The bundle SHA-256 is
