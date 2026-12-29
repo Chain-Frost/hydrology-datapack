@@ -20,6 +20,8 @@ ALGORITHM = "centred-scaled weighted conic least squares; radial residuals v1"
 
 
 class FittedContour(TypedDict):
+    """Store a fitted contour with centre and semi-axes in metres."""
+
     ellipse_id: str
     nominal_area_km2: float | None
     center_x_m: float
@@ -76,7 +78,24 @@ def _radial_residuals(coordinates: NDArray[np.float64], axes: NDArray[np.float64
 
 
 def fit_contour(row: object) -> tuple[FittedContour, dict[str, object]]:
-    """Fit independent axes/centre; ignore the artificial closing chord's weight."""
+    """Fit an ellipse to one retained GSDM Figure 6 v1 contour.
+
+    Parameters
+    ----------
+    row : object
+        Decoded contour with source identity, nominal area and traced vertices in local metres.
+
+    Returns
+    -------
+    tuple[FittedContour, dict[str, object]]
+        Fitted centre and semi-axes in metres and angle in degrees counterclockwise from local +x,
+        with fit and nominal-area calibration diagnostics.
+
+    Notes
+    -----
+    The arc-length weights exclude the closing chord. Radial distances are approximations.
+    See docs/GSDM_ELLIPSE_PREPARATION.md for the fit and qualification criteria.
+    """
     fields = _object(row, {"ellipse_id", "nominal_area_km2", "coordinates"})
     identifier = _text(fields["ellipse_id"])
     points = [_point(point) for point in _array(fields["coordinates"], 7, 10001)]
@@ -196,6 +215,7 @@ def prepare(value: object) -> tuple[dict[str, object], dict[str, object]]:
 
 
 def main() -> None:
+    """Run the gsdm ellipse command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)
     parser.add_argument("--sha256", required=True, help="trusted retained v1 trace digest")

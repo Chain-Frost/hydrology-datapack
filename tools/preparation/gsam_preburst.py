@@ -38,6 +38,8 @@ class SourceRow:
 
 
 class Interval(TypedDict):
+    """Store a three-hour antecedent interval with percentages and cell references."""
+
     start_s: int
     width_s: int
     increment_pct: str
@@ -48,6 +50,8 @@ class Interval(TypedDict):
 
 
 class Series(TypedDict):
+    """Bind a historical antecedent series to its workbook, sheet and burst duration."""
+
     zone: Zone
     burst_duration_s: int
     workbook_sha256: str
@@ -63,7 +67,7 @@ def _hundredths(token: str) -> int:
 
 
 def cumulative_residuals(series: Series) -> tuple[int, ...]:
-    """Running sum minus displayed cumulative, in hundredths of a percentage point."""
+    """Return running sums minus reported totals in hundredths of a percentage point."""
     running = 0
     residuals: list[int] = []
     for row in series["intervals"]:
@@ -125,7 +129,41 @@ def prepare_series(
     expected_zone: Zone,
     expected_duration_h: int,
 ) -> Series:
-    """Convert the source clock to signed seconds without sorting or normalisation."""
+    """Prepare an October 2006 GSAM antecedent series.
+
+    Parameters
+    ----------
+    rows : Sequence[SourceRow]
+        Oldest-first three-hour source rows with fixed-point percentages and cell references.
+    workbook_sha256 : str
+        Hexadecimal SHA-256 of the source workbook.
+    sheet : str
+        Source sheet name.
+    source_zone : Zone
+        Zone identified by the source workbook.
+    source_duration_h : int
+        Associated burst duration in hours from the source.
+    expected_zone : Zone
+        Zone selected independently for verification.
+    expected_duration_h : int
+        Associated burst duration in hours selected for verification.
+
+    Returns
+    -------
+    Series
+        Intervals with signed start seconds relative to burst start, widths in seconds
+        and original incremental and cumulative percentages of the associated burst depth.
+
+    Raises
+    ------
+    PackError
+        If source identity, clock, cell references or rounding consistency fail validation.
+
+    Notes
+    -----
+    The HRS6 Appendix B clock screen admits Coastal 24–96 h and Inland 24–72 h at
+    the discrete supported durations. The source sequence and percentages are preserved.
+    """
     if type(source_duration_h) is not int or any(type(row.hours_prior) is not int for row in rows):
         raise PackError("Source hours must be integers")
     result: Series = {

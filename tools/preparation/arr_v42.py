@@ -60,10 +60,23 @@ def _transcriptions(endpoints: str, projections: str, rates: str) -> tuple[bytes
 
 
 def prepare_arr_pdf(source: Path, output: Path) -> dict[str, str]:
-    """Write both source-bound CSVs and canonical JSONs to a new directory.
+    """Extract the pinned ARR Book 1 v4.2 climate tables.
 
-    Both candidate digests must match the independent rendered-page transcription.
-    Never upload or publish output by this command.
+    Parameters
+    ----------
+    source : Path
+        Original publisher PDF matching the reviewed digest and page layout.
+    output : Path
+        New output directory for the extracted CSVs and canonical JSON payloads.
+
+    Returns
+    -------
+    dict[str, str]
+        SHA-256 digests keyed by extracted CSV and prepared JSON filenames.
+
+    Notes
+    -----
+    The fixed layout binds extraction to the reviewed edition. See docs/SCENARIO_PREPARATION.md.
     """
     require_regular(source)
     original = read_limited(source, 128 * 1024**2)
@@ -112,6 +125,7 @@ def prepare_arr_pdf(source: Path, output: Path) -> dict[str, str]:
 
 
 def main() -> None:
+    """Run the arr v42 command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Exact verified publisher PDF")
     parser.add_argument("output", type=Path, help="New owner-controlled output directory")

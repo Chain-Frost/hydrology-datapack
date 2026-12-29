@@ -41,6 +41,7 @@ This layout preserves the complete 1.2.0 profile. For PMP Toolkit use the separa
 
 def validate_viewer(data: bytes, manifest: Manifest, *, prefix: str = PREFIX) -> bytes:
     # v1.2 map layers use the complete profile, but the layer tree still names retired profiles.
+    """Check the QGIS project against the expected manifest layer references."""
     for group in (b"vectors", b"spatial"):
         data = data.replace(b"./profiles/" + group + b"/resources/", b"./profiles/complete/resources/" + group + b"/")
     root = ET.fromstring(data)
@@ -53,12 +54,14 @@ def validate_viewer(data: bytes, manifest: Manifest, *, prefix: str = PREFIX) ->
 
 
 def zip_member(name: str) -> ZipInfo:
+    """Create deterministic ZIP metadata for a regular file."""
     info = ZipInfo(name)
     info.create_system = 3
     return info
 
 
 def write_direct(target: Path, directory: Path, manifest: Manifest, viewer: bytes, *, readme: bytes = README) -> None:
+    """Write the direct-download archive from the verified profile and viewer."""
     files = {MANIFEST_NAME: file_digest(directory / MANIFEST_NAME), **manifest["files"]}
     with ZipFile(target, "x", allowZip64=False) as archive:
         for name, data in (("README.txt", readme), ("pmp-gis.qgs", validate_viewer(viewer, manifest))):
@@ -71,7 +74,7 @@ def write_direct(target: Path, directory: Path, manifest: Manifest, viewer: byte
 
 
 def prepare(source: Path, output: Path) -> None:
-    """Verify the donor before reading any ZIP members and commit the complete set together."""
+    """Assemble the direct-download archive from local staged inputs."""
     if output.exists() or output.is_symlink():
         raise PackError("Choose a new staging directory")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -100,6 +103,7 @@ def prepare(source: Path, output: Path) -> None:
 
 
 def main() -> None:
+    """Run the direct download command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)

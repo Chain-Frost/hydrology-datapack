@@ -15,6 +15,8 @@ DURATIONS_MIN = (15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360)
 
 
 class Sample(TypedDict):
+    """Store a source log-area node with its depth or unavailability."""
+
     log10_area_km2: float
     depth_mm: float | None
     unavailable_reason: NotRequired[str]
@@ -24,6 +26,8 @@ Terrain = Literal["combined", "smooth", "rough"]
 
 
 class Curve(TypedDict):
+    """Store a GSDM duration and terrain curve with point depth and area nodes."""
+
     duration_minutes: int
     terrain: Terrain
     point_depth_mm: float
@@ -31,6 +35,8 @@ class Curve(TypedDict):
 
 
 class DdaPayload(TypedDict):
+    """Represent a complete GSDM DDA candidate for structural validation."""
+
     schema: str
     curves: list[Curve]
 
@@ -45,7 +51,28 @@ def _finite(number: float) -> None:
 
 
 def validate_payload(value: object) -> DdaPayload:
-    """Check structure and axis coverage; no interpolation or scientific approval."""
+    """Validate a GSDM duration-depth-area payload.
+
+    Parameters
+    ----------
+    value : object
+        Decoded Figure 4 payload with durations in minutes, depths in mm and log10 area in km².
+
+    Returns
+    -------
+    DdaPayload
+        The validated input with source nodes preserved.
+
+    Raises
+    ------
+    PackError
+        If the schema or numeric and axis checks fail.
+
+    Notes
+    -----
+    The nominal axes span 1–1000 km² and 15–360 minutes. Only endpoint samples can be
+    unavailable. Terrain groups are checked at each duration. See docs/REFERENCE_PREPARATION.md.
+    """
     schema = cast(dict[str, object], read_json((SCHEMAS / "payloads" / f"{SCHEMA_ID}.json").read_bytes()))
     try:
         validate(value, schema, cls=Draft202012Validator)
@@ -95,6 +122,7 @@ def validate_payload(value: object) -> DdaPayload:
 
 
 def main() -> None:
+    """Run the gsdm dda command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path, help="authorised local JSON or invented test data")
     args = parser.parse_args()

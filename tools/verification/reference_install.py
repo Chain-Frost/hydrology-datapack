@@ -106,10 +106,7 @@ def _manifest(data: bytes, index: Index) -> Manifest:
 
 
 def verify_installed(directory: Path, index: Index, toolkit_version: str | None = None) -> Manifest:
-    """Verify immutable installed files and return metadata without network access.
-
-    The legacy toolkit_version argument does not gate schema compatibility.
-    """
+    """Check an installed profile against its trusted index and manifest."""
     require_regular(directory, directory=True)
     require_regular(directory / INSTALL_RECEIPT)
     if parse_index(read_limited(directory / INSTALL_RECEIPT, MAX_INDEX)) != index:
@@ -159,7 +156,7 @@ def _extract(archive: ZipFile, stream: BinaryIO, boundary: int, temporary: Path,
 
 
 def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_version: str | None = None) -> Path:
-    """Install an explicitly pinned pack; the legacy toolkit_version argument is informational."""
+    """Verify and install a local archive using its detached index."""
     index = parse_index(read_limited(index_path, MAX_INDEX))
     asset = index["asset"]
     require_regular(archive_path)

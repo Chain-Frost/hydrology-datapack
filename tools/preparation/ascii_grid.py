@@ -18,6 +18,8 @@ from typing import Any, TextIO
 
 @dataclass(frozen=True)
 class GridHeader:
+    """Describe native cell registration, dimensions and NoData."""
+
     ncols: int
     nrows: int
     x_origin: float
@@ -28,10 +30,12 @@ class GridHeader:
 
     @property
     def west(self) -> float:
+        """Return the west edge in native coordinate units."""
         return self.x_origin - self.cellsize / 2 if self.origin_is_center else self.x_origin
 
     @property
     def north(self) -> float:
+        """Return the north edge in native coordinate units."""
         bottom = self.y_origin - self.cellsize / 2 if self.origin_is_center else self.y_origin
         return bottom + self.nrows * self.cellsize
 
@@ -89,6 +93,7 @@ def read_rows(stream: TextIO, header: GridHeader) -> Iterator[list[float]]:
 
 
 def sha256(path: Path) -> str:
+    """Return the hexadecimal SHA-256 of a source file."""
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -106,7 +111,42 @@ def prepare_grid(
     rights_evidence: str,
     tile_size: int = 256,
 ) -> Path:
-    """Write a new scratch directory containing a TIFF and local conversion receipt."""
+    """Convert a verified native ESRI ASCII grid to lossless tiled GeoTIFF.
+
+    Parameters
+    ----------
+    source : Path
+        Original ASCII grid, with north-first rows and one NoData value.
+    output_dir : Path
+        New scratch directory for the TIFF and conversion receipt.
+    expected_sha256 : str
+        Expected hexadecimal SHA-256 of the original bytes.
+    crs : str
+        Evidenced CRS to assign to the unchanged native grid.
+    crs_evidence : str
+        Reference supporting this CRS assignment.
+    rights_evidence : str
+        Reference to permission for local preparation.
+    tile_size : int, optional
+        Square tile size in pixels: 128, 256, 512 or 1024.
+
+    Returns
+    -------
+    Path
+        Path to grid.tif with binary64 values, source registration and NoData preserved.
+
+    Raises
+    ------
+    ValueError
+        If input identity, declarations, tile size or the grid format fail validation.
+    FileExistsError
+        If the output directory already exists.
+
+    Notes
+    -----
+    Coordinates and cell size retain their original units. See docs/REFERENCE_PREPARATION.md
+    for the owner-adopted EPSG:4283 assignment on the listed BoM grids.
+    """
     if not all(value.strip() for value in (crs, crs_evidence, rights_evidence)):
         raise ValueError("Explicit CRS, CRS evidence and local-use permission reference are required")
     if tile_size not in (128, 256, 512, 1024):
@@ -201,6 +241,7 @@ def prepare_grid(
 
 
 def main() -> None:
+    """Run the ascii grid command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output_dir", type=Path, help="new authorised scratch directory outside Git")

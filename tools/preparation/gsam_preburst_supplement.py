@@ -114,6 +114,7 @@ Windows-1252 text reproduced in UTF-8. Original SHA-256 `{hashlib.sha256(readme)
 
 
 def main() -> None:
+    """Run the gsam preburst supplement command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("donor", type=Path)
     parser.add_argument("media", type=Path)
