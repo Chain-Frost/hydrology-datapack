@@ -236,7 +236,6 @@ def archive_bytes(members: dict[str, str]) -> bytes:
         ({"Info.txt": ""}, "Unpaired Increments and AllStats"),
         ({"X_Increments.csv": "", "Y_AllStats.csv": ""}, "Unpaired Increments and AllStats"),
         ({"/Increments.csv": ""}, "Unsafe member"),
-        ({r"nested\Increments.csv": ""}, "Unsafe member"),
         ({"C:Increments.csv": ""}, "Unsafe member"),
         ({f"file{index}.txt": "" for index in range(129)}, "Archive exceeds member or uncompressed-size limit"),
     ],
@@ -244,6 +243,17 @@ def archive_bytes(members: dict[str, str]) -> bytes:
 def test_reject_malformed_archives(members: dict[str, str], error: str) -> None:
     with pytest.raises(ValueError, match=error):
         unpack(archive_bytes(members), "Point", "CS")
+
+
+@pytest.mark.parametrize("separator", [b"\\", b"\x00"])
+def test_reject_rewritten_member_names(separator: bytes) -> None:
+    # Use identical stored names on all hosts. ZipInfo also normalises at write time.
+    placeholder = b"nested!Increments.csv"
+    data = archive_bytes({placeholder.decode(): ""})
+    assert data.count(placeholder) == 2  # Local header and central directory.
+    data = data.replace(placeholder, b"nested" + separator + b"Increments.csv")
+    with pytest.raises(ValueError, match="Unsafe member"):
+        unpack(data, "Point", "CS")
 
 
 def test_archive_keeps_nested_pairs_and_non_csv_member_hashes(monkeypatch: pytest.MonkeyPatch) -> None:
