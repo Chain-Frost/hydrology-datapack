@@ -71,18 +71,35 @@ jobs:
           python -m pip download --only-binary=:all: --dest build/toolkit-wheelhouse "${wheels[0]}"
           python -c 'import hashlib,json,os,pathlib; p=next(pathlib.Path("build/toolkit-wheel").glob("*.whl")); print(json.dumps({"toolkit_commit":os.environ["TOOLKIT_TEST_COMMIT"],"wheel":p.name,"wheel_sha256":hashlib.sha256(p.read_bytes()).hexdigest()}))'
           DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" \
-            DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m coverage run --branch --source=tools -m pytest --durations=30 --durations-min=0.1
+            DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m coverage run --branch --source=tools -m pytest --junitxml=build/pytest.xml --durations=30 --durations-min=0.1
       - name: Report statement and branch coverage
         shell: bash
         run: |
-          python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
           python -m coverage xml -o build/coverage.xml
+          python - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          from xml.etree import ElementTree
+
+          results = ElementTree.parse("build/pytest.xml")
+          name = "test_two_profile_acceptance_with_current_toolkit_wheel"
+          (probe,) = results.findall(f".//testcase[@name='{name}']")
+          if any(probe.find(tag) is not None for tag in ("skipped", "error", "failure")):
+              raise SystemExit("The isolated installed-wheel test must pass")
+          print(f"Offline wheel acceptance passed in {float(probe.attrib['time']):.2f} s.")
+          print("The child interpreter is isolated. Coverage below measures the pytest process.\n")
+          totals = ElementTree.parse("build/coverage.xml").getroot().attrib
+          for label, key in (("Statements", "lines"), ("Branches", "branches")):
+              hit, total = int(totals[f"{key}-covered"]), int(totals[f"{key}-valid"])
+              print(f"- {label} covered {hit}/{total} ({hit/total:.1%})")
+          print()
+          PY
+          python -m coverage report --format=markdown --show-missing >> "$GITHUB_STEP_SUMMARY"
           python -m coverage html -d build/htmlcov
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: pytest-coverage
           path: |
             build/coverage.xml
+            build/pytest.xml
             build/htmlcov/
           retention-days: 14
           if-no-files-found: error

@@ -1,11 +1,13 @@
 """Synthetic payload tests; all depths are invented and not BoM reference data."""
 
 import copy
+import sys
+from pathlib import Path
 
 import pytest
 
 from tools.contract import PackError, json_bytes, read_json
-from tools.preparation.gsdm_dda import DdaPayload, Terrain, validate_payload
+from tools.preparation.gsdm_dda import DdaPayload, Terrain, main, validate_payload
 
 
 def fictional_payload() -> DdaPayload:
@@ -123,3 +125,29 @@ def test_collapsed_ordinary_area_axis_refused() -> None:
     payload["curves"][0]["samples"][1]["log10_area_km2"] = 1e-20
     with pytest.raises(PackError, match="collapse"):
         validate_payload(payload)
+
+
+def test_two_unqualified_endpoints_leave_too_few_depth_samples() -> None:
+    payload = fictional_payload()
+    samples = payload["curves"][0]["samples"]
+    for index in (0, -1):
+        samples[index]["depth_mm"] = None
+        samples[index]["unavailable_reason"] = "Invented missing endpoint"
+    with pytest.raises(PackError, match="at least two available"):
+        validate_payload(payload)
+
+
+def test_cli_checks_complete_duration_inventory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    payload = fictional_payload()
+    source = tmp_path / "dda.json"
+    source.write_bytes(json_bytes(payload))
+    monkeypatch.setattr(sys, "argv", ["gsdm_dda", str(source)])
+    main()
+    assert "gsdm.dda-v1, 18 curves" in capsys.readouterr().out
+
+    payload["curves"] = [curve for curve in payload["curves"] if curve["duration_minutes"] != 360]
+    source.write_bytes(json_bytes(payload))
+    with pytest.raises(PackError, match=r"DDA schema at \$.curves"):
+        main()

@@ -155,3 +155,45 @@ def test_multitile_grid_against_gdal_ascii_reader(tmp_path: Path) -> None:
     assert target.with_suffix(".tif.msk").is_file()
     with pytest.raises(ValueError, match="external files"):
         verify_grid(source, target, crs="EPSG:4326")
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("ncols 3", "ncols 0", "positive"),
+        ("cellsize 0.5", "cellsize -1", "positive"),
+        ("ncols 3", "ncols 3.0", "invalid literal"),
+        ("xllcorner 100", "xllcorner 1e20", "not representable"),
+        ("yllcorner 10", "yllcorner 1e20", "not representable"),
+        ("cellsize 0.5", "cellsize 1e308", "extent is not finite"),
+    ],
+)
+def test_header_refuses_invalid_dimensions_and_extent(old: str, new: str, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        read_header(io.StringIO(HEADER.replace(old, new)))
+
+
+@pytest.mark.parametrize(
+    ("bad_option", "message"),
+    [
+        ({"crs": " "}, "Explicit CRS"),
+        ({"crs_evidence": ""}, "Explicit CRS"),
+        ({"rights_evidence": "\t"}, "Explicit CRS"),
+        ({"tile_size": 64}, "Unsupported tile size"),
+    ],
+)
+def test_prepare_requires_evidence_and_supported_tiling(
+    tmp_path: Path, bad_option: dict[str, Any], message: str
+) -> None:
+    source = tmp_path / "source.asc"
+    source.write_text(HEADER + ROWS, encoding="ascii")
+    output_dir = tmp_path / "out"
+    options: dict[str, Any] = {
+        "expected_sha256": sha256(source),
+        "crs": "EPSG:4283",
+        "crs_evidence": "Invented",
+        "rights_evidence": "Invented",
+    }
+    with pytest.raises(ValueError, match=message):
+        prepare_grid(source, output_dir, **(options | bad_option))
+    assert not output_dir.exists()

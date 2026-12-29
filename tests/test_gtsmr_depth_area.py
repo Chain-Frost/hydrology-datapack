@@ -158,3 +158,32 @@ def test_log_area_file_preparation_is_pinned_and_non_overwriting(tmp_path: Path)
         write_log_area_candidate(source, output, expected_sha256=digest, policy_evidence="Other")
     assert source.read_bytes() == original_bytes
     assert output.read_bytes() == encoded
+
+
+def test_cli_requires_complete_interpolation_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import sys
+
+    from tools.preparation.gtsmr_depth_area import main
+
+    source, output = tmp_path / "exact.json", tmp_path / "candidate.json"
+    source.write_bytes(json_bytes(fictional_payload()))
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    command = ["gtsmr_depth_area", str(source)]
+    target = ["--log-area-output", str(output)]
+    evidence = ["--source-sha256", digest, "--policy-evidence", "Synthetic decision"]
+    monkeypatch.setattr(sys, "argv", command)
+    main()
+    assert "inland-annual" in capsys.readouterr().out
+    for incomplete in (target, evidence, target + evidence[:2], target + evidence[2:]):
+        monkeypatch.setattr(sys, "argv", command + incomplete)
+        with pytest.raises(SystemExit) as error:
+            main()
+        assert error.value.code == 2
+        assert not output.exists()
+    monkeypatch.setattr(sys, "argv", command + target + evidence)
+    main()
+    summary = capsys.readouterr().out
+    assert digest in summary and hashlib.sha256(output.read_bytes()).hexdigest() in summary
+    assert validate_payload(read_json(output.read_bytes()))["interpolation"] == "log-area"

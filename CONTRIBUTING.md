@@ -54,7 +54,15 @@ monthly CSV table. The doctests require no original data or network access.
 Run `python -m coverage run --branch --source=tools -m pytest` in the development environment,
 then `python -m coverage report -m`. CI instruments the existing pytest run once.
 The job summary shows missing statements and branches. Download `pytest-coverage`
-for HTML and XML. Separate interpreters, including clean wheel probes, are outside this measurement.
+for HTML, XML and the pytest JUnit report. CI reports statement and branch rates
+separately because the final column in the module table combines both metrics.
+
+The isolated wheel test must pass in CI. Its time includes staging, installation,
+offline lookups and cleanup. It resolves each resource through its own profile
+and through the combined selection in one fresh environment. The isolated
+interpreter runs without coverage dependencies. The percentages for
+`wheel_probe.py` measure the synthetic protocol tests in the parent process.
+They do not measure the installed Toolkit. Keep both checks when changing the probe.
 
 Review new untested branches against the most recent successful main run. Prioritise
 numerical boundaries, refusal paths and independent expected values. Start with advisory

@@ -1,6 +1,8 @@
 """Synthetic source and lossless Parquet checks for ARR pattern intake."""
 
+import hashlib
 import io
+import json
 import urllib.error
 import urllib.request
 import zipfile
@@ -158,3 +160,139 @@ def test_rate_limit_ends_acquisition_without_retry(tmp_path: Path, monkeypatch: 
     assert len(requests) == 1
     assert list(cache.iterdir()) == []
     assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        "-1,10,5,X,frequent",
+        "1,0,5,X,frequent",
+        "1,10,0,X,frequent",
+        "1,11,5,X,frequent",
+        "1,10,5,,frequent",
+        "1,10,5,X,",
+    ],
+)
+def test_reject_invalid_point_axes(row: str) -> None:
+    source = f"EventID,Duration,TimeStep,Region,AEP,Increments\n{row},20,80\n".encode()
+    with pytest.raises(ValueError, match=r"Invalid pattern axes: input.csv:2"):
+        parse_increments(source, "Point", "CS", "input.csv")
+
+
+@pytest.mark.parametrize("area", ["NaN", "inf", "0", "-1"])
+def test_reject_invalid_areal_class(area: str) -> None:
+    source = f"EventID,Duration,TimeStep,Region,Area,Increments\n1,10,5,X,{area},20,80\n".encode()
+    with pytest.raises(ValueError, match="Invalid area"):
+        parse_increments(source, "Areal", "CS", "input.csv")
+
+
+@pytest.mark.parametrize(
+    ("header", "rows", "error"),
+    [
+        ("EventID,Duration,TimeStep,Region,Area,Increments", "1,10,5,X,100,20,80", "Unrecognised increments header"),
+        ("EventID,Duration,TimeStep,Region,AEP,Increments", "1,10,5,X,frequent", "Short increments row"),
+        (
+            "EventID,Duration,TimeStep,Region,AEP,Increments",
+            "1,10,5,X,frequent,20,80\n1,10,5,X,frequent,50,50",
+            "Duplicate source pattern identity: input.csv:3",
+        ),
+    ],
+)
+def test_reject_malformed_point_input(header: str, rows: str, error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        parse_increments(f"{header}\n{rows}\n".encode(), "Point", "CS", "input.csv")
+
+
+@pytest.mark.parametrize(
+    ("source", "error"),
+    [
+        (b"EventID,,Depth\n1,X,5\n", "Invalid or duplicate source column names"),
+        (b"EventID,EventID\n1,1\n", "Invalid or duplicate source column names"),
+        (b",\n1,1\n", "Invalid or duplicate source column names"),
+        (b"EventID,Depth\n", "Empty source CSV"),
+        (b"EventID,Depth\n1\n", "Malformed AllStats row"),
+        (b"EventID,Depth\n1,5,unknown\n", "Malformed AllStats row"),
+    ],
+)
+def test_reject_malformed_stats(source: bytes, error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        parse_stats(source, "Point", "CS", "stats.csv")
+
+
+def archive_bytes(members: dict[str, str]) -> bytes:
+    source = io.BytesIO()
+    with zipfile.ZipFile(source, "w") as archive:
+        for name, contents in members.items():
+            archive.writestr(name, contents)
+    return source.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("members", "error"),
+    [
+        ({"Increments.csv": "", "increments.CSV": ""}, "Duplicate archive members"),
+        ({"Increments.csv": "", "Increments .csv": ""}, "Duplicate increments CSV"),
+        ({"other.csv": ""}, "Unrecognised CSV member"),
+        ({"Info.txt": ""}, "Unpaired Increments and AllStats"),
+        ({"X_Increments.csv": "", "Y_AllStats.csv": ""}, "Unpaired Increments and AllStats"),
+        ({"/Increments.csv": ""}, "Unsafe member"),
+        ({r"nested\Increments.csv": ""}, "Unsafe member"),
+        ({"C:Increments.csv": ""}, "Unsafe member"),
+        ({f"file{index}.txt": "" for index in range(129)}, "Archive exceeds member or uncompressed-size limit"),
+    ],
+)
+def test_reject_malformed_archives(members: dict[str, str], error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        unpack(archive_bytes(members), "Point", "CS")
+
+
+def test_archive_keeps_nested_pairs_and_non_csv_member_hashes(monkeypatch: pytest.MonkeyPatch) -> None:
+    contents = {
+        "nested/": "",
+        "nested/Increments.CSV": "EventID,Duration,TimeStep,Region,AEP,Increments\n1,10,5,X,frequent,0,99.75\n",
+        "nested/AllStats.csv": "EventID,Depth\n1,5.500\n",
+        "README.txt": "Synthetic donor",
+    }
+    data = archive_bytes(contents)
+    patterns, stats, evidence = unpack(data, "Point", "CS")
+    assert patterns[0]["increments_percent"] == [0, 99.75]
+    assert stats[0]["source_Depth"] == "5.500"
+    assert evidence["members_sha256"] == {
+        name: hashlib.sha256(contents[name].encode()).hexdigest()
+        for name in ("nested/Increments.CSV", "nested/AllStats.csv", "README.txt")
+    }
+    assert evidence["source_sum_percent_min"] == evidence["source_sum_percent_max"] == 99.75
+    monkeypatch.setattr(arr_patterns, "MAX_UNCOMPRESSED", 40)
+    with pytest.raises(ValueError, match="uncompressed-size limit"):
+        unpack(data, "Point", "CS")
+
+
+def test_archive_cache_limits_and_missing_input(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "Point_CS.zip"
+    monkeypatch.setattr(arr_patterns, "MAX_ARCHIVE", 3)
+    with pytest.raises(FileNotFoundError, match=path.name):
+        arr_patterns.read_archive(tmp_path, "Point", "CS", download=False)
+    path.write_bytes(b"four")
+    with pytest.raises(ValueError, match="Archive exceeds limit"):
+        arr_patterns.read_archive(tmp_path, "Point", "CS", download=False)
+
+
+@pytest.mark.parametrize("custody", [[], {"archive": "Areal_CS.zip"}])
+def test_cache_rejects_invalid_receipt(tmp_path: Path, custody: list[object] | dict[str, str]) -> None:
+    path = tmp_path / "Point_CS.zip"
+    data = archive_bytes({"README.txt": "Synthetic donor"})
+    path.write_bytes(data)
+    if isinstance(custody, dict):
+        custody = custody | {"sha256": hashlib.sha256(data).hexdigest()}
+    path.with_suffix(".zip.intake.json").write_text(json.dumps(custody), encoding="utf-8")
+    with pytest.raises(ValueError, match="custody receipt"):
+        arr_patterns.read_archive(tmp_path, "Point", "CS", download=False)
+
+
+def test_cache_retention_conflict_preserves_existing_bytes(tmp_path: Path) -> None:
+    path = tmp_path / "Point_CS.zip"
+    path.write_bytes(b"first writer")
+    with pytest.raises(FileExistsError):
+        arr_patterns.retain_archive(path, b"second writer", {})
+    assert path.read_bytes() == b"first writer"
+    assert list(tmp_path.iterdir()) == [path]

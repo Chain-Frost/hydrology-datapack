@@ -86,6 +86,7 @@ def main(request_path: Path) -> None:
             raise RuntimeError("Identical installation did not preserve the selected profile")
         registry = provider.Registry(root, trusted, allow_synthetic=request.get("allow_synthetic", False))
         registry.verify()
+        single = provider.RegistrySet((registry,))
         registries.append(registry)
         resources: list[dict[str, object]] = []
         source_ids_seen: set[str] = set()
@@ -94,6 +95,8 @@ def main(request_path: Path) -> None:
         for resource_id in resource_ids:
             if resource_id in resources_seen:
                 raise RuntimeError(f"Distribution contains an ambiguous resource ID: {resource_id}")
+            if single.resolve(resource_id) is not registry:
+                raise RuntimeError(f"Single-profile lookup returned the wrong registry: {resource_id}")
             resources_seen.add(resource_id)
             metadata = registry.metadata(resource_id)
             reference = registry.reference(resource_id)
