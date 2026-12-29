@@ -39,3 +39,20 @@ The Toolkit installer design stages into a unique directory on the destination f
 Use an owner-controlled data root. Toolkit #6/#16 will choose the platform defaults and environment/config precedence. An explicit local installation consumes a pinned index and local bundle. An authorised network installation may acquire the same assets by exact tag and names before running the same local validation. Calculations do not access the network. CLI status, verification, source lookup and explicit update semantics belong to #16. The reference installation code here is a verification harness and has no supported runtime API.
 
 [Manifest JSON Schema](../schemas/manifest-v2.json) · [Index JSON Schema](../schemas/index-v2.json)
+
+### Shared Python contract
+
+Build the standalone validator with `python -m build`. The `hydrology-datapack-core`
+wheel exposes `hydrology_datapack_core.contract`. It contains the same typed
+validator used by the preparation tools, the two v2 envelope schemas and the
+software licence. It contains no rainfall data or converters. The existing
+complete ZIP remains the only data download.
+
+Use `TrustedIndex` with an independently obtained SHA-256 value. Validate the
+manifest digest before parsing its contents. A valid manifest alone does not
+verify the payload bytes or establish method eligibility. The independent
+installer and synthetic controls remain separate from the shared parser.
+
+Toolkit can bundle the exact source and schemas for offline installation.
+Maintain the implementation here and verify the bundled copies against the
+reviewed source revision. New package publication is separate from data releases.

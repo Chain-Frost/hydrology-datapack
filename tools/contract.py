@@ -1,18 +1,25 @@
-"""Validation shared by Datapack's preparation and verification tools."""
+"""Hydrology Datapack v2 contract shared by preparation tools and offline consumers."""
+
+# Sustainable Use License 1.0. Canonical source: Chain-Frost/hydrology-datapack tools/contract.py.
+# Includes runtime checks from Chain-Frost/pmp-toolkit at 86ea7fe.
 
 import hashlib
 import json
 import math
 import re
 import stat
-from collections.abc import Mapping
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import IO, Literal, NotRequired, TypedDict, cast
 
-from jsonschema import Draft202012Validator, ValidationError, validate
+from jsonschema import Draft202012Validator, ValidationError, exceptions
 from packaging.version import InvalidVersion, Version
 
-SCHEMAS = Path(__file__).resolve().parents[1] / "schemas"
+# Preparation uses the repository schema tree. Both installed packages bundle the two envelope schemas.
+_MODULE_ROOT = Path(__file__).resolve().parent
+SCHEMAS = (_MODULE_ROOT.parent if __package__ == "tools" else _MODULE_ROOT) / "schemas"
 # Leave headroom below the hosted limit and Python's ZIP64 threshold.
 MAX_ASSET = 1900 * 1024**2
 MAX_INDEX = 16 * 1024
@@ -28,6 +35,22 @@ _DEVICE = re.compile(r"CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]", re.IGNORECASE)
 
 class PackError(ValueError):
     """A pack failed validation."""
+
+
+class MissingResource(PackError):
+    """A requested local pack or resource is absent."""
+
+
+class IncompatibleResource(PackError):
+    """The requested version, schema or composition is unsupported."""
+
+
+class AmbiguousResource(PackError):
+    """Explicit selection is required."""
+
+
+class NotAdmitted(PackError):
+    """The pack is not admitted for the requested use."""
 
 
 class Digest(TypedDict):
@@ -48,6 +71,7 @@ class Index(TypedDict):
 
 
 class Source(TypedDict):
+    notice: str
     publisher: str
     rightsholder: str
     title: str
@@ -56,7 +80,6 @@ class Source(TypedDict):
     acquisition_id: str
     original_name: str
     sha256: str
-    notice: str
 
 
 class Conversion(TypedDict):
@@ -69,6 +92,11 @@ class Conversion(TypedDict):
 class Decision(TypedDict):
     status: str
     reviewer: str
+
+
+class Rights(Decision):
+    basis: str
+    date: str
 
 
 class Verification(Decision):
@@ -87,14 +115,14 @@ class Resource(TypedDict):
     layer: NotRequired[str]
     crs: NotRequired[str]
     source_ids: list[str]
+    conversion: Conversion
     locator: str
     units: str
     precision: str
     uncertainty: str
     coverage: str
     interpolation: str
-    conversion: Conversion
-    rights: Decision
+    rights: Rights
     verification: Verification
 
 
@@ -153,12 +181,30 @@ def read_limited(path: Path, limit: int) -> bytes:
     return data
 
 
+@lru_cache(maxsize=2)
+def _validated_schema(data: bytes) -> dict[str, object]:
+    """Reuse only the parsed, meta-validated bundled schema, not pack validation."""
+    schema = cast(dict[str, object], read_json(data))
+    Draft202012Validator.check_schema(schema)
+    return schema
+
+
 def _validate(data: bytes, kind: Literal["index", "manifest"]) -> object:
     value = read_json(data)
-    schema = cast(dict[str, object], read_json((SCHEMAS / f"{kind}-v2.json").read_bytes()))
-    try:
-        validate(value, schema, cls=Draft202012Validator, format_checker=Draft202012Validator.FORMAT_CHECKER)
-    except ValidationError as error:
+    schema = _validated_schema((SCHEMAS / f"{kind}-v2.json").read_bytes())
+    validator = Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+    # The jsonschema stubs incompletely type these two runtime interfaces.
+    # Preserve jsonschema.validate's diagnostic selection.
+    iter_errors = cast(
+        Callable[[object], Iterable[ValidationError]],
+        validator.iter_errors,  # pyright: ignore[reportUnknownMemberType]
+    )
+    select_error = cast(
+        Callable[[Iterable[ValidationError]], ValidationError | None],
+        exceptions.best_match,  # pyright: ignore[reportUnknownMemberType]
+    )
+    error = select_error(iter_errors(value))
+    if error is not None:
         raise PackError(f"{kind} v2 at {error.json_path}: {error.message}") from error
     return value
 
@@ -183,6 +229,8 @@ def parse_index(data: bytes) -> Index:
     _check_profile(index["profile"])
     _check_integer(index["schema_version"], "schema version")
     _check_integer(index["asset"]["bytes"], "archive byte count")
+    if not 0 < index["asset"]["bytes"] <= MAX_ASSET:
+        raise PackError("Invalid pinned archive size")
     if index["asset"]["name"] != asset_name(index["pack_version"], index["profile"]):
         raise PackError("Asset name does not match the pinned version and profile")
     return index
@@ -284,11 +332,11 @@ def parse_manifest(data: bytes) -> Manifest:
         raise PackError("The foundation Toolkit version is reserved for synthetic packs")
     rights_status = "public-admitted" if distribution == "public" else distribution
     for resource in manifest["resources"]:
+        _check_units(resource)
         resource_id = resource["id"]
         if resource_id in ids:
             raise PackError(f"Duplicate dataset ID: {resource_id}")
         ids.add(resource_id)
-        _check_units(resource)
         sources = set(resource["source_ids"])
         if not sources <= manifest["sources"].keys():
             raise PackError(f"Unknown source IDs for {resource_id}")
@@ -324,7 +372,10 @@ def parse_manifest(data: bytes) -> Manifest:
 
 
 def require_regular(path: Path, *, directory: bool = False) -> None:
-    data = path.lstat()
+    try:
+        data = path.lstat()
+    except FileNotFoundError as exc:
+        raise MissingResource(f"Missing local pack file or directory: {path}") from exc
     expected_type = stat.S_ISDIR if directory else stat.S_ISREG
     attributes = getattr(data, "st_file_attributes", 0)
     if not expected_type(data.st_mode) or attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
@@ -350,3 +401,23 @@ def verify_stream(source: IO[bytes], expected: Digest, target: IO[bytes] | None 
             target.write(block)
     if remaining or digest.hexdigest() != expected["sha256"]:
         raise PackError("File size or SHA-256 does not match the manifest")
+
+
+@dataclass(frozen=True, slots=True)
+class TrustedIndex:
+    """A detached index and its independently obtained exact-byte digest.
+
+    A digest computed from an untrusted download does not establish trust.
+    """
+
+    path: Path
+    sha256: str
+
+    def read(self) -> tuple[bytes, Index]:
+        if re.fullmatch(r"[0-9a-f]{64}", self.sha256) is None:
+            raise PackError("Expected a lowercase SHA-256 digest for the trusted index")
+        require_regular(self.path)
+        data = read_limited(self.path, MAX_INDEX)
+        if hashlib.sha256(data).hexdigest() != self.sha256:
+            raise PackError("Trusted index SHA-256 mismatch")
+        return data, parse_index(data)
