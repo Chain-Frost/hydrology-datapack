@@ -380,3 +380,10 @@ def test_clean_toolkit_wheel_offline_lookup(tmp_path: Path) -> None:
             ],
         }
     ]
+
+
+@pytest.mark.parametrize("token", [b"1e999", b"-1e999"])
+def test_json_number_overflow(token: bytes) -> None:
+    with pytest.raises(PackError, match="finite floating-point range"):
+        read_json(b'{"value":' + token + b"}")
+    assert read_json(b"1e308") == 1e308
