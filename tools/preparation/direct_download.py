@@ -40,8 +40,29 @@ This layout preserves the complete 1.2.0 profile. For PMP Toolkit use the separa
 
 
 def validate_viewer(data: bytes, manifest: Manifest, *, prefix: str = PREFIX) -> bytes:
+    """Rewrite legacy QGIS paths and validate the resulting project references.
+
+    Parameters
+    ----------
+    data : bytes
+        Original QGIS project XML.
+    manifest : Manifest
+        Manifest containing the expected resource paths.
+    prefix : str, optional
+        Project-relative directory prefix for manifest resource paths.
+
+    Returns
+    -------
+    bytes
+        QGIS project XML with retired vector and spatial profile paths replaced
+        by their paths under the complete profile.
+
+    Raises
+    ------
+    PackError
+        If the layer tree differs from the map layers or references an unexpected resource.
+    """
     # v1.2 map layers use the complete profile, but the layer tree still names retired profiles.
-    """Check the QGIS project against the expected manifest layer references."""
     for group in (b"vectors", b"spatial"):
         data = data.replace(b"./profiles/" + group + b"/resources/", b"./profiles/complete/resources/" + group + b"/")
     root = ET.fromstring(data)

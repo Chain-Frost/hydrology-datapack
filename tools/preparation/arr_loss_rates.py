@@ -42,7 +42,10 @@ EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "ARR_LOSS_RATE_VERIFIC
 
 
 def validate_payload(data: bytes) -> None:
-    """Check canonical ARR regional loss rates against their schema and precision rules."""
+    """Check a prepared ARR regional loss-rate payload against its JSON Schema.
+
+    The producer separately checks source precision and ordered numeric bounds.
+    """
     schema = cast(dict[str, object], read_json((SCHEMAS / "payloads" / f"{SCHEMA_ID}.json").read_bytes()))
     validate(read_json(data), schema, cls=Draft202012Validator)
 

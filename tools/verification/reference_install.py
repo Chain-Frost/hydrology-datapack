@@ -106,7 +106,11 @@ def _manifest(data: bytes, index: Index) -> Manifest:
 
 
 def verify_installed(directory: Path, index: Index, toolkit_version: str | None = None) -> Manifest:
-    """Check an installed profile against its trusted index and manifest."""
+    """Verify immutable installed files offline and return the bound manifest.
+
+    The legacy toolkit_version argument is informational. Schema compatibility
+    is independent of the supplied version.
+    """
     require_regular(directory, directory=True)
     require_regular(directory / INSTALL_RECEIPT)
     if parse_index(read_limited(directory / INSTALL_RECEIPT, MAX_INDEX)) != index:
@@ -156,7 +160,11 @@ def _extract(archive: ZipFile, stream: BinaryIO, boundary: int, temporary: Path,
 
 
 def install(index_path: Path, archive_path: Path, data_root: Path, toolkit_version: str | None = None) -> Path:
-    """Verify and install a local archive using its detached index."""
+    """Verify and install a local archive using its detached index.
+
+    The legacy toolkit_version argument is informational. The archive and
+    index are verified against the supported transport schema.
+    """
     index = parse_index(read_limited(index_path, MAX_INDEX))
     asset = index["asset"]
     require_regular(archive_path)
