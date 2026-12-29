@@ -3,6 +3,7 @@ dev = [
     "coverage>=7.6,<8",
     "build>=1.2,<2",
     "jsonschema[format-nongpl]>=4.23,<5",
+    "numpydoc>=1.11,<2",
     "packaging>=24.2,<27",
     "pyright>=1.1.400,<2",
     "pytest>=8.4,<10",
@@ -30,6 +31,10 @@ include = ["tools", "tests"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
 
+[tool.numpydoc_validation]
+checks = ["PR01", "PR02", "PR03", "RT03"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "tools/preparation/temporal_patterns.py", "tools/preparation/scenario_tables.py"]
+addopts = ["--doctest-modules"]
 pythonpath = ["."]

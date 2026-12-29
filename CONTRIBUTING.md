@@ -27,6 +27,28 @@ and supported domains, and refer to the applicable source edition or preparation
 guide. A one-line docstring is sufficient for a self-explanatory helper. Ruff
 checks the NumPy convention for project code. Test modules are exempt.
 
+## Docstring validation trial
+
+The Windows Python 3.11 contract job pilots four numpydoc checks on the
+GTSMR temporal pattern and scenario table preparation modules. PR01 reports
+undocumented parameters, PR02 reports unknown names, and PR03 compares the
+documented order with the signature. RT03 checks that documented returns have
+descriptions. These checks do not require a missing Returns section or verify
+types, units or scientific claims. Ruff continues to check the NumPy style
+across the repository.
+
+Run the same scoped checks from the repository root with the dev group installed.
+
+```sh
+python -X utf8 -m numpydoc lint --config . tools/preparation/temporal_patterns.py tools/preparation/scenario_tables.py
+python -m pytest tools/preparation/temporal_patterns.py tools/preparation/scenario_tables.py
+```
+
+The normal pytest run includes both modules through testpaths.
+Keep runnable `Examples` deterministic. The pilot uses synthetic inputs to
+check temporal closure, preservation of a dry interval and conversion of the
+monthly CSV table. The doctests require no original data or network access.
+
 ## Test coverage
 
 Run `python -m coverage run --branch --source=tools -m pytest` in the development environment,

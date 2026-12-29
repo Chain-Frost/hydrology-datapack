@@ -81,6 +81,26 @@ def prepare_percentages(
     closure difference is the smaller of 0.05 percentage points and 0.005 percentage
     points per interval. The cumulative column must agree within source precision.
     See docs/TEMPORAL_PREPARATION.md.
+
+    Examples
+    --------
+    Reconcile a synthetic series totaling 99.99 percent while preserving its
+    second interval as dry and closing the normalized series exactly at one.
+
+    >>> from decimal import Decimal
+    >>> from fractions import Fraction
+    >>> result = prepare_percentages(
+    ...     [Decimal("25.00"), Decimal("0.00"), Decimal("25.00"), Decimal("49.99")],
+    ...     source_formats=["0.00"] * 4,
+    ...     expected_intervals=4,
+    ... )
+    >>> result.original_total == Fraction(9999, 100)
+    True
+    >>> result.cumulative_fractions == (
+    ...     Fraction(0), Fraction(2500, 9999), Fraction(2500, 9999),
+    ...     Fraction(5000, 9999), Fraction(1),
+    ... )
+    True
     """
     if expected_intervals < 1 or len(increments) != expected_intervals:
         raise ValueError("Incomplete source interval sequence")
