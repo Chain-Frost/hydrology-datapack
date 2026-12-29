@@ -217,12 +217,12 @@ def test_two_profile_acceptance_with_current_toolkit_wheel(tmp_path: Path) -> No
     _, wheel_version, _, _ = parse_wheel_filename(wheel.name)
     first, second = tmp_path / "first", tmp_path / "second"
     for directory, profile, identifier in (
-        (first, "core", "synthetic.first"),
+        (first, "core", "synthetic.signal"),
         (second, "temporal", "synthetic.second"),
     ):
         manifest = stage_profile(directory, profile, identifier)
-        manifest["toolkit_versions"] = ["0.1.0.dev1"]
-        assert str(wheel_version) not in manifest["toolkit_versions"]
+        manifest["toolkit_versions"] = [str(wheel_version)] if directory == first else ["0.1.0.dev1"]
+        assert (str(wheel_version) in manifest["toolkit_versions"]) == (directory == first)
         (directory / "manifest.json").write_bytes(json_bytes(manifest))
     inventory = inventory_for([first, second])
     inventory_path = tmp_path / "reviewed-inventory.json"
@@ -270,6 +270,20 @@ def test_two_profile_acceptance_with_current_toolkit_wheel(tmp_path: Path) -> No
     assert check_observed_inventory(observed, verify_selection([first, second], inventory), inventory) == str(
         wheel_version
     )
+    assert observed["synthetic_signal"] == {"samples": [0, 1, 2, 3], "signal": [11, 13, 17, 19]}
+    installed = cast(list[dict[str, object]], observed["profiles"])
+    core = next(record for record in installed if record["profile"] == "core")
+    assert core["resources"] == [
+        {
+            "id": "synthetic.signal",
+            "version": "1.0.0",
+            "schema": "synthetic.signal-v1",
+            "path": "resources/signal.json",
+            "sha256": file_digest(payload)["sha256"],
+            "source_ids": ["synthetic.samples"],
+            "json_verified": True,
+        }
+    ]
     for item in profiles:
         archive = output / item["archive"]["path"]
         assert file_digest(archive) == {"sha256": item["archive"]["sha256"], "bytes": item["archive"]["bytes"]}

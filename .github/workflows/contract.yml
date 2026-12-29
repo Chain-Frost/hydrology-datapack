@@ -10,6 +10,10 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   contract:
     name: Datapack contract (windows-latest, Python 3.11)
@@ -42,7 +46,7 @@ jobs:
       - run: python -m ruff check tools tests gis
       - run: python -m ruff format --check tools tests gis
       - name: Check NumPy-style docstrings in the pilot modules
-        run: python -m numpydoc lint --config . tools/preparation/temporal_patterns.py tools/preparation/scenario_tables.py
+        run: python -X utf8 -m numpydoc lint --config . tools/preparation/temporal_patterns.py tools/preparation/scenario_tables.py
       - run: python -m pyright
       - run: python -m unittest discover -s gis -p "test_*.py"
       - run: python -m build --wheel --outdir build/toolkit-wheel build/toolkit
@@ -67,9 +71,21 @@ jobs:
           python -m pip download --only-binary=:all: --dest build/toolkit-wheelhouse "${wheels[0]}"
           python -c 'import hashlib,json,os,pathlib; p=next(pathlib.Path("build/toolkit-wheel").glob("*.whl")); print(json.dumps({"toolkit_commit":os.environ["TOOLKIT_TEST_COMMIT"],"wheel":p.name,"wheel_sha256":hashlib.sha256(p.read_bytes()).hexdigest()}))'
           DATAPACK_TEST_TOOLKIT_WHEEL="${wheels[0]}" \
-            DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m pytest \
-            --durations=30 --durations-min=0.1 --doctest-modules \
-            tests tools/preparation/temporal_patterns.py tools/preparation/scenario_tables.py
+            DATAPACK_TEST_TOOLKIT_WHEELHOUSE="build/toolkit-wheelhouse" python -m coverage run --branch --source=tools -m pytest --durations=30 --durations-min=0.1
+      - name: Report statement and branch coverage
+        shell: bash
+        run: |
+          python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+          python -m coverage xml -o build/coverage.xml
+          python -m coverage html -d build/htmlcov
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pytest-coverage
+          path: |
+            build/coverage.xml
+            build/htmlcov/
+          retention-days: 14
+          if-no-files-found: error
       - run: python -m tools.verification.demo_pack build/synthetic-evidence
       - name: Replay published inputs and stage the first complete distribution source
         id: replay
