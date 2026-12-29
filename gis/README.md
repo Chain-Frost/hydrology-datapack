@@ -2,6 +2,9 @@
 
 Part of [Toolkit #25](https://github.com/Chain-Frost/pmp-toolkit/issues/25), alongside [#27](https://github.com/Chain-Frost/pmp-toolkit/issues/27) for qualified grids. This is a development/release utility, not a Toolkit dependency or calculation engine.
 
+For the current download, extract the [v1.4.0 complete ZIP](../README.md#download-and-use-v140)
+and open the top-level `pmp-gis.qgs`. Keep its relative data paths intact.
+
 ## Authoritative native vectors
 
 The owner-supplied 28 November 2026 local audit identifies the following publisher data:
@@ -35,7 +38,7 @@ values and masks. Reference those exact prepared files in the release viewer.
 Do not rewrite data inside an admitted profile. Source datum research does not
 block the adopted assumption; preserve scientific and release review gates.
 
-## Portable companion for each spatial release
+## Historical standalone companion layout
 
 The owner has confirmed that the national EPW and other adjustment datasets will be distributed as prepared GeoTIFFs in versioned Datapack releases (Toolkit #27/#28). The QGIS project must load **the same canonical GeoPackage and every admitted, published relevant GeoTIFF**. Do not generate second display-only rasters or require a second download of the scientific datasets.
 

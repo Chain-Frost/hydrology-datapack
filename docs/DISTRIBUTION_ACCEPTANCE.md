@@ -1,12 +1,14 @@
 # Reproducible distribution acceptance
 
-[Datapack v1.3.0](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
+The [v1.4.0 acceptance record](CONSOLIDATED_RELEASE.md#published-complete-zip-v140)
+covers the complete archive and offline use of the two extracted profiles.
+
+For earlier releases, [Datapack v1.3.0](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
 delivers the verified 27-resource baseline as `complete` 1.2.0.
 [Datapack v1.3.1](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1)
 delivers nine GSAM pre-burst resources separately. See the
 [pre-burst acceptance](GSAM_PREBURST_ACCEPTANCE.md) for exact installation and
-public verification. The [next consolidated download](CONSOLIDATED_RELEASE.md)
-requires acceptance of its own archive and installed inventory.
+public verification.
 
 **Historical disposition:** the complete [public.3 release](https://github.com/Chain-Frost/pmp-datapack/releases/tag/v0.1.0-public.3) (20 resources,
 seven profiles plus QGIS companion) was independently verified and published;

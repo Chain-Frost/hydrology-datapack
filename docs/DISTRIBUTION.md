@@ -23,10 +23,11 @@ The smooth DEFLATE TIFF also passed local packaging, installation and re-verific
 
 ## Current distribution
 
-The [v1.3.0 baseline](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
+The [verified v1.4.0 complete distribution](CONSOLIDATED_RELEASE.md#published-complete-zip-v140)
+uses one ZIP for QGIS and offline Toolkit access to both profiles. The
+[v1.3.0 baseline](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.0)
 and [v1.3.1 GSAM supplement](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.3.1)
-retain their pinned downloads. Future complete distributions use one ZIP
-for QGIS and offline Toolkit access to both profiles.
+retain their pinned downloads for replay.
 
 Use the [verified Toolkit pairing](https://github.com/Chain-Frost/hydrology-datapack/pull/23)
 when qualifying the installer profile. Historical receipts describe earlier
