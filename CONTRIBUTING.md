@@ -26,3 +26,16 @@ validation entry points, document inputs, returns, meaningful failures, units
 and supported domains, and refer to the applicable source edition or preparation
 guide. A one-line docstring is sufficient for a self-explanatory helper. Ruff
 checks the NumPy convention for project code. Test modules are exempt.
+
+## Test coverage
+
+Run `python -m coverage run --branch --source=tools -m pytest` in the development environment,
+then `python -m coverage report -m`. CI instruments the existing pytest run once.
+The job summary shows missing statements and branches. Download `pytest-coverage`
+for HTML and XML. Separate interpreters, including clean wheel probes, are outside this measurement.
+
+Review new untested branches against the most recent successful main run. Prioritise
+numerical boundaries, refusal paths and independent expected values. Start with advisory
+targets of 90% statements and 80% branches overall, 95% and 90% for scientific kernels.
+Establish a stable Windows baseline before enforcing a floor. Preserve independent
+engineering evidence and never change tolerances to improve a coverage score.
