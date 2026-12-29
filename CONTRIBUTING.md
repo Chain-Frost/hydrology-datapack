@@ -19,3 +19,16 @@ Set `DATAPACK_TEST_TOOLKIT_WHEEL` to a wheel from the current compatible Toolkit
 [Contract CI](.github/workflows/contract.yml) checks out the latest PMP Toolkit `main` once per run. It records the resolved commit before building and logs the wheel SHA-256. Use that exact commit for a replay. A rerun can select a newer commit. Routine PR and main CI uses only Windows Python 3.11, including the existing synthetic distribution and installed Toolkit checks. The supported Python range remains 3.11–3.14; targeted additional compatibility tests may be warranted by material changes. Runtime compatibility uses the supported envelope and resource schemas, not the legacy manifest's tested-version list. For portable data-only releases, follow the [platform selection criteria](docs/DISTRIBUTION_ACCEPTANCE.md#platform-selection). A real distribution must retain its own tested commit, wheel digest, environment and actual resource inventory in release evidence. See [distribution acceptance](docs/DISTRIBUTION_ACCEPTANCE.md).
 
 Converters belong in `tools/preparation/`. Their permitted synthetic fixtures and independent verification belong in `tests/` and `tools/verification/`. Keep original bytes, restricted outputs and unpublished evidence outside the checkout. Review the source disposition before adding any real prepared asset.
+
+## Test coverage
+
+Run `python -m coverage run --branch --source=tools -m pytest` in the development environment,
+then `python -m coverage report -m`. CI instruments the existing pytest run once.
+The job summary shows missing statements and branches. Download `pytest-coverage`
+for HTML and XML. Separate interpreters, including clean wheel probes, are outside this measurement.
+
+Review new untested branches against the most recent successful main run. Prioritise
+numerical boundaries, refusal paths and independent expected values. Start with advisory
+targets of 90% statements and 80% branches overall, 95% and 90% for scientific kernels.
+Establish a stable Windows baseline before enforcing a floor. Preserve independent
+engineering evidence and never change tolerances to improve a coverage score.

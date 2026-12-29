@@ -1,5 +1,6 @@
 [dependency-groups]
 dev = [
+    "coverage>=7.6,<8",
     "build>=1.2,<2",
     "jsonschema[format-nongpl]>=4.23,<5",
     "packaging>=24.2,<27",
