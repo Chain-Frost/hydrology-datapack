@@ -5,9 +5,10 @@ Australian PMP and GSAM reference data, ARR climate tables, a QGIS viewer and Bo
 ## Download and use v1.4.0
 
 Download [hydrology-datapack-1.4.0-complete.zip](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.4.0/hydrology-datapack-1.4.0-complete.zip)
-and extract it once into an empty directory. The ZIP contains the 27 baseline
+into a staging directory. The ZIP contains the 27 baseline
 resources, nine historical GSAM pre-burst series and the QGIS viewer. Compare
-the ZIP's SHA-256 with the [publication receipt](https://github.com/Chain-Frost/hydrology-datapack/issues/44#issuecomment-8155363618).
+the ZIP's SHA-256 with the [publication receipt](https://github.com/Chain-Frost/hydrology-datapack/issues/44#issuecomment-8155363618)
+before extracting the verified ZIP into an empty directory.
 
 Open `pmp-gis.qgs` in QGIS. For [PMP Toolkit](https://github.com/Chain-Frost/pmp-toolkit/blob/main/docs/RELEASE.md#current-standard-release),
 verify the two configurations from the extraction directory:
@@ -25,6 +26,25 @@ to use offline after extraction.
 For Western Australian design rainfall, see the
 [Ryan Hydrology reader](https://github.com/Chain-Frost/ryan-hydrology#windows-gis-and-hdf5).
 For an earlier assessment, see the [historical downloads and replay pins](docs/CONSOLIDATED_RELEASE.md#historical-downloads).
+
+## Upgrade or reproduce an assessment
+
+Extract each release into a separate directory. Keep the previous directory
+and its matching Toolkit wheel for replay. The v1.4.0 ZIP combines the
+`complete` 1.2.0 baseline and `bom-gsam-preburst` 1.3.1 profile. These version
+differences are expected. No supplementary download or second installation
+step is required.
+
+With the Toolkit and its dependencies installed, disconnect from the network
+and run both verification commands above in the new directory. If either
+fails, check the archive digest and extract a fresh copy with the directory
+structure intact. Keep the original project configuration and indices for
+comparison. Record the ZIP digest, Toolkit version and selected profile
+identities with the assessment.
+
+For [polygon assessment examples](https://github.com/Chain-Frost/pmp-toolkit/blob/main/docs/PRACTICAL_WORKFLOW.md)
+use the extracted `project.json`. The [storm guide](https://github.com/Chain-Frost/pmp-toolkit/blob/main/docs/MODEL_EXPORTS.md#automatic-gsam-pre-burst)
+explains when to select antecedent rainfall and check longer durations.
 
 ## About the data
 
