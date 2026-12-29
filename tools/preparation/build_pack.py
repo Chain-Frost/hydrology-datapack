@@ -25,6 +25,20 @@ from tools.preparation.source_notices import verify_notice_index
 
 
 def build_pack(staged: Path, output: Path) -> tuple[Path, Path]:
+    """Build a reproducible Datapack v2 archive.
+
+    Parameters
+    ----------
+    staged : Path
+        Staged profile directory containing manifest.json and all bound files.
+    output : Path
+        Destination directory for the archive and detached index.
+
+    Returns
+    -------
+    tuple[Path, Path]
+        Paths to the generated ZIP and index, in that order.
+    """
     require_regular(staged, directory=True)
     require_regular(staged / MANIFEST_NAME)
     manifest_data = read_limited(staged / MANIFEST_NAME, MAX_MANIFEST)
@@ -78,6 +92,7 @@ def build_pack(staged: Path, output: Path) -> tuple[Path, Path]:
 
 
 def main() -> None:
+    """Run the build pack command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("staged", type=Path)
     parser.add_argument("output", type=Path)

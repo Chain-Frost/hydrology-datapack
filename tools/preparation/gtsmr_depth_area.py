@@ -18,17 +18,23 @@ STANDARD_DURATIONS = (86400, 129600, 172800, 259200, 345600)
 
 
 class AreaSample(TypedDict):
+    """Store an area in km² and its source depth in mm or unavailability."""
+
     area_km2: float
     depth_mm: float | None
     missing_reason: str | None
 
 
 class Curve(TypedDict):
+    """Group area samples for a duration in seconds."""
+
     duration_s: int
     samples: list[AreaSample]
 
 
 class DepthAreaPayload(TypedDict):
+    """Represent a GTSMR table with its declared interpolation policy."""
+
     table_kind: TableKind
     interpolation: Interpolation
     policy_evidence: str
@@ -45,7 +51,29 @@ def _finite(value: float) -> None:
 
 
 def validate_payload(value: object) -> DepthAreaPayload:
-    """Match structural runtime constraints, not scientific admission."""
+    """Validate a GTSMR depth-area table.
+
+    Parameters
+    ----------
+    value : object
+        Decoded coastal annual, inland annual or SWWA winter table with depths in mm,
+        areas in km² and durations in integer seconds.
+
+    Returns
+    -------
+    DepthAreaPayload
+        The validated input with source nodes preserved.
+
+    Raises
+    ------
+    PackError
+        If the schema or numeric and axis checks fail.
+
+    Notes
+    -----
+    Tables require ordered curves for 24, 36, 48, 72 and 96 h. Coastal annual also
+    requires 120 h. Unavailable samples remain explicit. This checks structure only.
+    """
     schema = cast(dict[str, object], read_json((SCHEMAS / "payloads" / f"{SCHEMA_ID}.json").read_bytes()))
     try:
         validate(value, schema, cls=Draft202012Validator)
@@ -90,7 +118,31 @@ def prepare_log_area_payload(value: object, *, policy_evidence: str) -> DepthAre
 def write_log_area_candidate(
     source: Path, output: Path, *, expected_sha256: str, policy_evidence: str
 ) -> tuple[str, str]:
-    """Bind the input digest and exclusively create a new candidate file."""
+    """Write a hash-bound GTSMR log-area candidate.
+
+    Parameters
+    ----------
+    source : Path
+        Retained exact-only JSON payload, up to 16 MiB.
+    output : Path
+        New output file to create exclusively.
+    expected_sha256 : str
+        Expected hexadecimal SHA-256 of the original payload.
+    policy_evidence : str
+        Reference for the interpolation policy decision.
+
+    Returns
+    -------
+    tuple[str, str]
+        SHA-256 digests of the original and candidate JSON, in that order.
+
+    Raises
+    ------
+    PackError
+        If identity or payload validation fails.
+    FileExistsError
+        If the output already exists.
+    """
     original = read_limited(source, 16 * 1024**2)
     source_digest = hashlib.sha256(original).hexdigest()
     if source_digest != expected_sha256:
@@ -105,6 +157,7 @@ def write_log_area_candidate(
 
 
 def main() -> None:
+    """Run the gtsmr depth area command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path, help="authorised local JSON or invented test data")
     parser.add_argument("--log-area-output", type=Path, help="new candidate output; must not exist")

@@ -20,20 +20,24 @@ Record = dict[str, Any]
 
 
 def require(ok: bool, reason: str) -> None:
+    """Raise a release-validation error if the required condition fails."""
     if not ok:
         raise RuntimeError(reason)
 
 
 def api(path: str) -> Any:
+    """Call the GitHub API through the authenticated CLI and decode the result."""
     return json.loads(subprocess.check_output(["gh", "api", "--method", "GET", f"repos/{REPO}/{path}"]))
 
 
 def file_hash(path: Path) -> str:
+    """Return the hexadecimal SHA-256 of a local release file."""
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def load_record(tag: str) -> Record:
+    """Load the checked-in publication approval record for a tag."""
     require(bool(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag)), "Invalid tag")
     path = ROOT / ".github/releases" / f"{tag}.json"
     record: Record = json.loads(path.read_bytes())
@@ -75,6 +79,7 @@ def load_record(tag: str) -> Record:
 
 
 def check_run(run: Record, sha: str, workflow: str, event: str) -> None:
+    """Check that a workflow run succeeded for the exact revision and event."""
     require(
         run["path"] == ".github/workflows/" + workflow
         and run["event"] == event
@@ -88,10 +93,12 @@ def check_run(run: Record, sha: str, workflow: str, event: str) -> None:
 
 
 def current(sha: str) -> None:
+    """Require the expected source revision to remain current."""
     require(api("git/ref/heads/main")["object"]["sha"] == sha, "Superseded main commit")
 
 
 def select(sha: str) -> Record | None:
+    """Select the publication record bound to the supplied main revision."""
     require(
         os.environ["GITHUB_EVENT_NAME"] == "workflow_run"
         and os.environ["GITHUB_REPOSITORY"] == REPO
@@ -154,6 +161,7 @@ def select(sha: str) -> Record | None:
 
 
 def evidence(record: Record) -> None:
+    """Verify the release approval and its supporting CI evidence."""
     source = record["source"]
     ci = api(f"actions/runs/{record['ci_run']}")
     stage = api(f"actions/runs/{record['staging_run']}")
@@ -175,6 +183,7 @@ def evidence(record: Record) -> None:
 
 
 def guards() -> None:
+    """Check repository and workflow conditions required for publication."""
     rule = api("rulesets/28281884")
     names = rule["conditions"]["ref_name"]
     require(
@@ -199,7 +208,7 @@ def guards() -> None:
 
 
 def state(record: Record) -> bool:
-    """Return True only for the unique matching draft. A public match is verification only."""
+    """Return whether the verified release is still a draft."""
     tag = record["tag"]
     pages: list[list[Record]] = json.loads(
         subprocess.check_output(["gh", "api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"])
@@ -238,6 +247,7 @@ def state(record: Record) -> bool:
 
 
 def download(record: Record, folder: Path, public: bool) -> None:
+    """Retrieve and verify the pinned assets using the requested access mode."""
     folder.mkdir()
     tag = record["tag"]
     for item in record["assets"]:
@@ -266,6 +276,7 @@ def download(record: Record, folder: Path, public: bool) -> None:
 
 
 def publish(record: Record, sha: str, folder: Path) -> None:
+    """Publish the verified draft named by the approval record."""
     guards()
     if state(record):
         require(
@@ -291,6 +302,7 @@ def publish(record: Record, sha: str, folder: Path) -> None:
 
 
 def verify_public(record: Record, folder: Path) -> None:
+    """Verify the published release and its publicly downloadable assets."""
     require(not state(record), "Still a draft")
     subprocess.run(["gh", "release", "verify", record["tag"], "--repo", REPO], check=True)
     download(record, folder / "public", True)
@@ -298,6 +310,7 @@ def verify_public(record: Record, folder: Path) -> None:
 
 
 def main() -> None:
+    """Run the release command."""
     if len(sys.argv) == 3 and sys.argv[1] == "audit":
         record = load_record(sys.argv[2])
         evidence(record)

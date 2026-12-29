@@ -33,7 +33,7 @@ UNLABELLED = "(unlabelled)"
 
 
 def local_file(root: Path, relative: str, suffixes: set[str]) -> Path:
-    """Allow only regular, local inputs contained in the portable viewer."""
+    """Resolve an allowed local companion resource within the project directory."""
     portable = PurePosixPath(relative)
     if (
         not relative
@@ -53,7 +53,7 @@ def local_file(root: Path, relative: str, suffixes: set[str]) -> Path:
 
 
 def verify_project_paths(path: Path, expected: set[tuple[str, str]]) -> None:
-    """Refuse unexpected providers, absolute paths and external data references."""
+    """Verify serialized QGIS layer paths and identifiers."""
     project = ET.parse(path).getroot()
     actual: list[tuple[str, str]] = []
     for layer in project.findall("./projectlayers/maplayer"):
@@ -71,7 +71,7 @@ def verify_project_paths(path: Path, expected: set[tuple[str, str]]) -> None:
 
 
 def remove_project_identity(path: Path) -> None:
-    """Remove the account and timestamps QGIS adds to a new project."""
+    """Remove transient project identity metadata from the serialized viewer."""
     with minidom.parse(str(path)) as document:
         root = document.documentElement
         for name in ("saveUser", "saveUserFull", "saveDateTime"):
@@ -90,7 +90,33 @@ def build_project(
     limits_file: str = DEFAULT_GPKG,
     grids: tuple[str, ...] = (),
 ) -> Path:
-    """Build the project using an already initialized QGIS application."""
+    """Build and verify a relocatable QGIS viewer.
+
+    Parameters
+    ----------
+    root : Path
+        Delivery directory containing the local GIS layers.
+    zones_file : str, optional
+        Relative GeoPackage path for PMP method zones.
+    limits_file : str, optional
+        Relative GeoPackage path for GSDM duration limits.
+    grids : tuple[str, ...], optional
+        Selected relative raster paths.
+
+    Returns
+    -------
+    Path
+        Path to the verified QGIS project in the delivery directory.
+
+    Raises
+    ------
+    FileExistsError
+        If the project path already exists.
+
+    Notes
+    -----
+    The builder requires a QGIS Python environment. See gis/README.md.
+    """
     from qgis.core import (
         Qgis,
         QgsCategorizedSymbolRenderer,
@@ -254,6 +280,7 @@ def build_project(
 
 
 def main() -> None:
+    """Run the build project command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("viewer_directory", type=Path)
     parser.add_argument("--zones-file", default=DEFAULT_GPKG)

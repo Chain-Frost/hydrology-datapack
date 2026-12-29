@@ -41,6 +41,7 @@ PREBURST_IDS = {
 
 
 def profile_members(archive: ZipFile, prefix: str, profile: str) -> tuple[bytes, Manifest, set[str]]:
+    """Read a profile manifest and check its archive member inventory."""
     name = prefix + MANIFEST_NAME
     pub.require(archive.getinfo(name).file_size <= MAX_MANIFEST, "Manifest exceeds its byte limit")
     raw = archive.read(name)
@@ -53,6 +54,7 @@ def profile_members(archive: ZipFile, prefix: str, profile: str) -> tuple[bytes,
 
 
 def unpack_profile(archive: ZipFile, prefix: str, raw: bytes, manifest: Manifest, directory: Path) -> None:
+    """Extract the profile while verifying the manifest's pinned file contents."""
     directory.mkdir(parents=True)
     (directory / MANIFEST_NAME).write_bytes(raw)
     for name, digest in manifest["files"].items():
@@ -64,6 +66,7 @@ def unpack_profile(archive: ZipFile, prefix: str, raw: bytes, manifest: Manifest
 
 
 def write_distribution(baseline: Path, preburst: Path, viewer: bytes, output: Path, version: str) -> None:
+    """Write the combined baseline and GSAM pre-burst distribution."""
     pub.require(bool(re.fullmatch(dist.VERSION, "v" + version)), "Invalid distribution version")
     profiles: list[tuple[Path, bytes, Manifest]] = []
     for directory in (baseline, preburst):
@@ -131,7 +134,7 @@ Review coverage, scientific limits and verification records before use.
 
 
 def prepare(source: Path, work: Path, output: Path, version: str) -> None:
-    """Verify manifest-bound source paths and stage both profiles through the v2 installer."""
+    """Build the combined distribution from a reviewed staged source."""
     staged = work / "profiles"
     with ZipFile(source) as archive:
         pub.require(archive.getinfo(VIEWER).file_size <= 32 * 1024**2, "Viewer exceeds its byte limit")
@@ -157,7 +160,7 @@ def _pinned_asset(donors: Path, tag: str, suffix: str) -> Path:
 
 
 def replay(donors: Path, work: Path, output: Path, version: str, *, stage_source: Path | None = None) -> None:
-    """Assemble the actual immutable releases without modifying their manifest or resource bytes."""
+    """Reproduce the distribution from pinned local donor release assets."""
     direct = _pinned_asset(donors, "v1.3.0", "-direct.zip")
     baseline_index = _pinned_asset(donors, "v1.3.0", "-complete.index.json")
     supplement = _pinned_asset(donors, "v1.3.1", "-preburst.zip")
@@ -179,6 +182,7 @@ def replay(donors: Path, work: Path, output: Path, version: str, *, stage_source
 
 
 def main() -> None:
+    """Run the distribution command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replay", nargs=3, metavar=("DONORS", "OUTPUT", "VERSION"))
     parser.add_argument("--stage-source", type=Path, help="Also write the prepared source artifact directory")

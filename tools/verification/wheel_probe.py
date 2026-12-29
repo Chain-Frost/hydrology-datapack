@@ -17,18 +17,23 @@ from typing import NotRequired, TypedDict, cast
 
 
 class ProfileRequest(TypedDict):
+    """Identify a profile and files for offline installed-wheel verification."""
+
     archive: str
     index: str
     index_sha256: str
 
 
 class ProbeRequest(TypedDict):
+    """Describe the inputs to the isolated Toolkit probe."""
+
     data_root: str
     profiles: list[ProfileRequest]
     allow_synthetic: NotRequired[bool]
 
 
 def reject_network(event: str, _: tuple[object, ...]) -> None:
+    """Reject socket operations during the offline wheel probe."""
     if event.startswith("socket."):
         raise RuntimeError("Network use is incompatible with offline pack access")
 
@@ -39,6 +44,7 @@ def _identity(value: object) -> object:
 
 
 def main(request_path: Path) -> None:
+    """Run the isolated installed-wheel verification request."""
     sys.addaudithook(reject_network)
     toolkit = import_module("pmp_toolkit")
     if toolkit.__file__ is None:

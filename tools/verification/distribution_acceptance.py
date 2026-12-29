@@ -39,32 +39,44 @@ _COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
 class ResourcePin(TypedDict):
+    """Identify the reviewed schema and payload SHA-256 of one resource."""
+
     schema: str
     sha256: str
 
 
 class ProfilePin(TypedDict):
+    """Bind a reviewed manifest digest and its resource inventory."""
+
     manifest_sha256: str
     resources: dict[str, ResourcePin]
 
 
 class Inventory(TypedDict):
+    """Identify a pack version and its reviewed profile pins."""
+
     schema_version: int
     pack_version: str
     profiles: dict[str, ProfilePin]
 
 
 class PreparedProfile(TypedDict):
+    """Bind a validated staged directory to its manifest."""
+
     staged: Path
     manifest: Manifest
     manifest_sha256: str
 
 
 class AssetReceipt(Digest):
+    """Record the filename, size and digest of a distribution asset."""
+
     path: str
 
 
 class ProfileReceipt(TypedDict):
+    """Record the reproducible archive and index evidence for a profile."""
+
     profile: str
     distribution: str
     manifest_sha256: str
@@ -252,6 +264,7 @@ def _installed_inventory(
 def check_observed_inventory(
     observed: dict[str, object], selected: dict[str, PreparedProfile], inventory: Inventory
 ) -> str:
+    """Check the installed inventory against reviewed pins and return the Toolkit version."""
     version = _text(observed.get("toolkit_version"), "observed Toolkit version")
     value = observed.get("profiles")
     if not isinstance(value, list):
@@ -301,7 +314,35 @@ def accept_distribution(
     toolkit_commit: str,
     datapack_commit: str,
 ) -> Path:
-    """Create a new complete acceptance directory only after all checks pass."""
+    """Verify reproducible profile builds and offline installed Toolkit access.
+
+    Parameters
+    ----------
+    staged : Sequence[Path]
+        Staged profile directories selected for verification.
+    inventory_path : Path
+        Independently reviewed JSON inventory of expected manifest and resource pins.
+    wheel : Path
+        Built pmp-toolkit wheel used for the isolated install.
+    wheelhouse : Path
+        Local directory containing runtime dependency wheels.
+    output : Path
+        New acceptance directory outside the staged profiles.
+    toolkit_commit : str
+        Declared Toolkit build revision, as a full lowercase commit SHA.
+    datapack_commit : str
+        Declared Datapack revision, as a full lowercase commit SHA.
+
+    Returns
+    -------
+    Path
+        Acceptance directory containing reproducible assets and verification evidence.
+
+    Raises
+    ------
+    PackError
+        If the inputs, reproducibility or observed installed inventory fail validation.
+    """
     if not _COMMIT.fullmatch(toolkit_commit) or not _COMMIT.fullmatch(datapack_commit):
         raise PackError("Declared build commits must be full lowercase 40-character SHAs")
     wheel, wheelhouse, inventory_path, output = (
@@ -366,6 +407,7 @@ def accept_distribution(
 
 
 def main() -> None:
+    """Run the distribution acceptance command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("staged", nargs="+", type=Path, help="Explicit newly prepared profile directories")
     parser.add_argument("--inventory", required=True, type=Path, help="Reviewed complete manifest/resource pins")

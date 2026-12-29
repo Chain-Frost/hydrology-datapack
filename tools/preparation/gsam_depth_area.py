@@ -15,6 +15,8 @@ Season = Literal["summer", "autumn", "winter", "spring"]
 
 
 class DepthNode(TypedDict):
+    """Represent a source season, duration, area and depth or unavailability."""
+
     season: Season
     duration_s: int
     area_km2: float
@@ -24,6 +26,8 @@ class DepthNode(TypedDict):
 
 
 class DepthAreaPayload(TypedDict):
+    """Group the exact GSAM depth-area nodes for a single zone."""
+
     zone: Zone
     policy_evidence: str
     nodes: list[DepthNode]
@@ -40,7 +44,28 @@ def _finite(value: float) -> float:
 
 
 def validate_payload(value: object) -> DepthAreaPayload:
-    """Preserve every admitted source node; refuse duplicates or invalid values."""
+    """Validate exact GSAM seasonal depth-area nodes.
+
+    Parameters
+    ----------
+    value : object
+        Decoded table for one zone with season, integer seconds, area in km² and depth in mm.
+
+    Returns
+    -------
+    DepthAreaPayload
+        The validated input with source nodes preserved.
+
+    Raises
+    ------
+    PackError
+        If the schema or numeric and axis checks fail.
+
+    Notes
+    -----
+    The October 2006 workbook axes can extend beyond the independently qualified area.
+    Validation preserves those nodes and missing depths. See docs/GSAM_PREPARATION.md.
+    """
     schema = cast(dict[str, object], read_json((SCHEMAS / "payloads" / f"{SCHEMA_ID}.json").read_bytes()))
     try:
         validate(value, schema, cls=Draft202012Validator)
@@ -64,6 +89,7 @@ def validate_payload(value: object) -> DepthAreaPayload:
 
 
 def main() -> None:
+    """Run the gsam depth area command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path, help="authorised local JSON or invented test data")
     args = parser.parse_args()

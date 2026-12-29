@@ -42,7 +42,10 @@ EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "ARR_LOSS_RATE_VERIFIC
 
 
 def validate_payload(data: bytes) -> None:
-    """Check structural schema; the producer checks ordered numeric bounds."""
+    """Check a prepared ARR regional loss-rate payload against its JSON Schema.
+
+    The producer separately checks source precision and ordered numeric bounds.
+    """
     schema = cast(dict[str, object], read_json((SCHEMAS / "payloads" / f"{SCHEMA_ID}.json").read_bytes()))
     validate(read_json(data), schema, cls=Draft202012Validator)
 
@@ -81,7 +84,7 @@ def _source_notice(source: Path) -> bytes:
 
 
 def stage_candidate(source: Path, csv: Path, output: Path, toolkit_version: str) -> None:
-    """Stage a new local candidate for subsequent installed-wheel verification."""
+    """Stage a source-bound ARR loss-rate candidate from the reviewed PDF and CSV."""
     require_regular(output.parent, directory=True)
     if output.exists() or output.is_symlink():
         raise PackError("Candidate destination already exists")
@@ -169,6 +172,7 @@ def stage_candidate(source: Path, csv: Path, output: Path, toolkit_version: str)
 
 
 def main() -> None:
+    """Run the arr loss rates command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("csv", type=Path)
