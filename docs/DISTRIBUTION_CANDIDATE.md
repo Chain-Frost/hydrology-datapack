@@ -452,7 +452,7 @@ Do not claim a historical companion receipt validates new pins.
 The companion must reference the same four TIFFs and two vector layers;
 it must not duplicate the national binaries.
 
-Use the existing [QGIS companion procedure](../gis/README.md#portable-companion-for-each-spatial-release).
+Use the existing [QGIS companion procedure](../gis/README.md#historical-standalone-companion-layout).
 For the retained canonical resource paths, generate a new project in the
 QGIS Python environment with:
 
