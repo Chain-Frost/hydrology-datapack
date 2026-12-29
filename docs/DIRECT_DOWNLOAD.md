@@ -6,7 +6,9 @@ manifest, resource files, source notices and verification records retain their
 available for existing pinned installations. The direct archive is a convenience
 download outside the Toolkit transport contract.
 
-## Download options
+For new setups use the [v1.4.0 complete ZIP](../README.md#download-and-use-v140).
+
+## Historical download options
 
 **Direct data** — Extract `hydrology-datapack-1.3.0-direct.zip` (398,370,540 bytes)
 once into an empty directory. Open `pmp-gis.qgs` there. Under `profiles/complete/`,
@@ -27,8 +29,8 @@ Check downloaded assets against the independently verified `checksums.json`.
 
 For automatic historical annual GSAM complete storms, also install the published
 [v1.3.1 pre-burst supplement](GSAM_PREBURST_ACCEPTANCE.md) in a separate Toolkit
-data root. See the [consolidated release plan](CONSOLIDATED_RELEASE.md) for the
-next complete download.
+data root. Both profiles are available together in the
+[published v1.4.0 archive](CONSOLIDATED_RELEASE.md#published-complete-zip-v140).
 
 ## Prepare offline
 
