@@ -42,17 +42,12 @@ Use an owner-controlled data root. Toolkit #6/#16 will choose the platform defau
 
 ### Shared Python contract
 
-Build the standalone validator with `python -m build`. The `hydrology-datapack-core`
-wheel exposes `hydrology_datapack_core.contract`. It contains the same typed
-validator used by the preparation tools, the two v2 envelope schemas and the
-software licence. It contains no rainfall data or converters. The existing
-complete ZIP remains the only data download.
+Maintain the validator in `tools/contract.py` and the two v2 envelope schemas in
+`schemas/`. PMP Toolkit bundles these files directly and checks them against
+the reviewed Datapack revision in CI. Users install PMP Toolkit and download
+the complete ZIP. No separate validator package is required.
 
 Use `TrustedIndex` with an independently obtained SHA-256 value. Validate the
 manifest digest before parsing its contents. A valid manifest alone does not
 verify the payload bytes or establish method eligibility. The independent
 installer and synthetic controls remain separate from the shared parser.
-
-Toolkit can bundle the exact source and schemas for offline installation.
-Maintain the implementation here and verify the bundled copies against the
-reviewed source revision. New package publication is separate from data releases.
