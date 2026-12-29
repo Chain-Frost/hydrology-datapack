@@ -73,7 +73,26 @@ def _bounds(tokens: list[str], *, signed: bool = False) -> tuple[float, float, f
 
 
 def prepare_table(kind: Kind, transcription: bytes) -> dict[str, object]:
-    """Serialize exact reviewed source cells; do not infer or interpolate values."""
+    """Serialize a reviewed scenario table transcription.
+
+    Parameters
+    ----------
+    kind : Kind
+        Rainfall scaling rates, warming projections, monthly GSDM moisture or loss rates.
+    transcription : bytes
+        UTF-8 CSV containing exact source values for the selected table.
+
+    Returns
+    -------
+    dict[str, object]
+        Canonical payload for the selected schema. Rates are percent per degree Celsius,
+        projections are degrees Celsius and monthly moisture is percent.
+
+    Notes
+    -----
+    ARR warming and rate tables use the documented source reference periods and axes.
+    See docs/SCENARIO_PREPARATION.md for exact headers, source locators and precision limits.
+    """
     if kind not in HEADERS:
         raise PackError("Unsupported scenario table kind")
     try:
@@ -176,6 +195,7 @@ def prepare_file(
 
 
 def main() -> None:
+    """Run the scenario tables command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=tuple(HEADERS))
     parser.add_argument("source", type=Path)

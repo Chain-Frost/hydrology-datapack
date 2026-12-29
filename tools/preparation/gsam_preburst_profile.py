@@ -41,6 +41,7 @@ class Block:
 
     @property
     def locator(self) -> str:
+        """Return the source cell range, including the separate zero origin."""
         return f"Sheet1!{self.origin.hours_cell}:{self.series['intervals'][-1]['cumulative_cell']}"
 
 
@@ -59,7 +60,26 @@ def _row(book: Any, sheet: Any, line: int) -> SourceRow:
 
 
 def extract_workbook(data: bytes, *, zone: Zone, expected_sha256: str) -> dict[str, Block]:
-    """Read a pinned, independently inspected, formula-free BIFF8 workbook."""
+    """Extract source rows from a pinned October 2006 GSAM workbook.
+
+    Parameters
+    ----------
+    data : bytes
+        Original independently checked, formula-free BIFF8 workbook bytes.
+    zone : Zone
+        Coastal or Inland workbook identity.
+    expected_sha256 : str
+        Expected hexadecimal SHA-256 of the workbook.
+
+    Returns
+    -------
+    dict[str, Block]
+        Workbook blocks keyed by resource ID, including separate evidence for the zero row.
+
+    Notes
+    -----
+    See docs/GSAM_PREPARATION.md for the workbook inventory and reviewed sheet ranges.
+    """
     if hashlib.sha256(data).hexdigest() != expected_sha256:
         raise PackError("Workbook differs from reviewed SHA-256")
     book = import_module("xlrd").open_workbook(file_contents=data, formatting_info=True)

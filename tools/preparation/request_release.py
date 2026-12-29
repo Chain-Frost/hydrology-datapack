@@ -10,6 +10,7 @@ from tools.verification import release as pub
 
 
 def send(endpoint: str, method: str, **fields: object) -> pub.Record:
+    """Send a release-request API call and decode the returned record."""
     result: pub.Record = json.loads(
         subprocess.check_output(
             ["gh", "api", "--method", method, f"repos/{pub.REPO}/{endpoint}", "--input", "-"],
@@ -20,6 +21,7 @@ def send(endpoint: str, method: str, **fields: object) -> pub.Record:
 
 
 def main() -> None:
+    """Run the request release command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tag")
     parser.add_argument("artifact_id", type=int)

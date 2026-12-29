@@ -14,6 +14,7 @@ DATASET = "synthetic.signal"
 
 
 def stage_synthetic(staged: Path, pack_version: str) -> None:
+    """Stage the invented demonstration resource and accompanying evidence."""
     source_path = FIXTURES / "synthetic-source.csv"
     with source_path.open(encoding="utf-8", newline="") as stream:
         samples = [(int(row["sample"]), int(row["signal"])) for row in csv.DictReader(stream)]
@@ -92,6 +93,7 @@ def stage_synthetic(staged: Path, pack_version: str) -> None:
 
 
 def main() -> None:
+    """Run the demo pack command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path, help="new scratch directory")
     args = parser.parse_args()

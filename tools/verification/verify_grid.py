@@ -10,7 +10,22 @@ from tools.preparation.ascii_grid import sha256
 
 
 def verify_grid(source: Path, prepared: Path, *, crs: str) -> dict[str, object]:
-    """Check every value and GDAL mask byte without using the converter parser."""
+    """Compare a prepared GeoTIFF against its source ASCII grid.
+
+    Parameters
+    ----------
+    source : Path
+        Original ASCII grid with north-first rows.
+    prepared : Path
+        Prepared GeoTIFF to compare.
+    crs : str
+        Expected assigned CRS for the prepared grid.
+
+    Returns
+    -------
+    dict[str, object]
+        Verification receipt for native registration, source cells and NoData.
+    """
     rio: Any = import_module("rasterio")
     np: Any = import_module("numpy")
     expected_crs = rio.crs.CRS.from_user_input(crs)
@@ -82,6 +97,7 @@ def verify_grid(source: Path, prepared: Path, *, crs: str) -> dict[str, object]:
 
 
 def main() -> None:
+    """Run the verify grid command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("prepared", type=Path)

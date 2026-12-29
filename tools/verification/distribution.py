@@ -16,11 +16,13 @@ VERSION = r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
 
 def unique(pairs: list[tuple[str, object]]) -> pub.Record:
+    """Decode request object pairs and reject duplicate keys."""
     pub.require(len(pairs) == len(dict(pairs)), "Duplicate request fields")
     return dict(pairs)
 
 
 def request(path: Path) -> pub.Record:
+    """Read and validate the checked-in release request."""
     tag = path.stem
     pub.require(
         path.as_posix() == PREFIX + tag + ".json"
@@ -35,6 +37,7 @@ def request(path: Path) -> pub.Record:
 
 
 def validate(data: pub.Record, tag: str) -> None:
+    """Check a complete distribution request against the specified tag."""
     pub.require(
         bool(re.fullmatch(VERSION, tag))
         and set(data) == {"publish", "artifact_id", "sha256", "evidence", "summary"}
@@ -51,6 +54,7 @@ def validate(data: pub.Record, tag: str) -> None:
 
 
 def fetch(artifact: pub.Record, target: Path, digest: str) -> None:
+    """Download the selected build artifact and check its digest."""
     pub.require(not artifact["expired"] and artifact["digest"] == "sha256:" + digest, "Artifact pin changed")
     with target.open("xb") as out:
         subprocess.run(
@@ -60,18 +64,22 @@ def fetch(artifact: pub.Record, target: Path, digest: str) -> None:
 
 
 def inventory(assets: Path) -> dict[str, pub.Record]:
+    """Record distribution asset names, lengths and digests."""
     return {p.name: {"sha256": pub.file_hash(p), "bytes": p.stat().st_size} for p in sorted(assets.iterdir())}
 
 
 def fingerprint(items: dict[str, pub.Record]) -> str:
+    """Hash the canonical distribution asset inventory."""
     return hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest()
 
 
 def asset_name(version: str) -> str:
+    """Return the complete distribution filename for a version."""
     return f"hydrology-datapack-{version}-complete.zip"
 
 
 def notes(data: pub.Record, items: dict[str, pub.Record]) -> str:
+    """Render draft release notes from the request and verified asset inventory."""
     tag = data["publish"]
     archive = asset_name(tag[1:])
     pub.require(set(items) == {archive, "checksums.json"}, "Unexpected files")
@@ -102,7 +110,7 @@ for the GSAM pre-burst export arguments. Both selections work offline.
 
 
 def candidate(data: pub.Record, run: pub.Record, pr: pub.Record) -> pub.Record:
-    """Bind main CI output to the exact inventory shown for the reviewed PR head."""
+    """Bind the release request to the build run and pull request evidence."""
     name = f"distribution-{run['run_attempt']}-"
     assets = pub.api(f"actions/runs/{run['id']}/artifacts")["artifacts"]
     (artifact,) = [a for a in assets if a["name"].startswith(name)]
@@ -134,6 +142,7 @@ def candidate(data: pub.Record, run: pub.Record, pr: pub.Record) -> pub.Record:
 
 
 def stage(record: pub.Record, folder: Path) -> None:
+    """Stage the reviewed distribution artifacts for verification."""
     tag = record["tag"]
     source = record["source"]
     artifact = record.pop("artifact")
@@ -183,6 +192,7 @@ def stage(record: pub.Record, folder: Path) -> None:
 
 
 def release_inventory_visible(releases: list[pub.Record], items: dict[str, pub.Record]) -> bool:
+    """Check whether the release listing contains the complete asset inventory."""
     pub.require(len(releases) <= 1, "Duplicate releases by tag")
     if not releases:
         return False
@@ -191,6 +201,7 @@ def release_inventory_visible(releases: list[pub.Record], items: dict[str, pub.R
 
 
 def releases() -> list[pub.Record]:
+    """Retrieve the repository release listing."""
     pages: list[list[pub.Record]] = json.loads(
         subprocess.check_output(["gh", "api", "--paginate", "--slurp", f"repos/{pub.REPO}/releases?per_page=100"])
     )
@@ -198,6 +209,7 @@ def releases() -> list[pub.Record]:
 
 
 def matching_releases(tag: str) -> list[pub.Record]:
+    """Select existing releases for the exact tag."""
     return [release for release in releases() if release["tag_name"] == tag]
 
 
@@ -206,6 +218,7 @@ def _version(tag: str) -> tuple[int, ...]:
 
 
 def create_draft(tag: str, source: str, title: str, body: str, assets: Path) -> None:
+    """Create a draft at the reviewed commit with the staged assets."""
     pub.require(pub.api("rulesets/28281885")["enforcement"] == "disabled", "Creation restriction active")
     pub.require(
         not any(r["ref"] == "refs/tags/" + tag for r in pub.api(f"git/matching-refs/tags/{tag}")),

@@ -26,6 +26,8 @@ from tools.preparation.gtsmr_depth_area import validate_payload as validate_dept
 
 
 class CatalogueResource(TypedDict):
+    """Describe a proposed resource entry and its unit contract."""
+
     id: str
     profile: str
     schema: str
@@ -37,15 +39,19 @@ class CatalogueResource(TypedDict):
 
 
 class Catalogue(TypedDict):
+    """Group the proposed resource catalogue entries."""
+
     resources: list[CatalogueResource]
 
 
 class ResourceWithUnits(Resource):
+    """Describe a staged resource with an explicit unit declaration."""
+
     units: str
 
 
 def check_profile(staged: Path) -> Manifest:
-    """Check proposed profile membership, exact file identity and supported numeric payloads."""
+    """Validate a staged profile and check its declared resources against the catalogue."""
     require_regular(staged, directory=True)
     manifest_path = staged / MANIFEST_NAME
     require_regular(manifest_path)
@@ -98,6 +104,7 @@ def check_profile(staged: Path) -> Manifest:
 
 
 def main() -> None:
+    """Run the check profile command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("staged", type=Path, help="reviewed private or synthetic staging directory")
     args = parser.parse_args()

@@ -50,12 +50,37 @@ def prepare_percentages(
     reported_cumulative: Sequence[Decimal] | None = None,
     cumulative_formats: Sequence[SourceFormat] = (),
 ) -> PreparedPercentages:
-    """Preserve all relative increments using one observed total as the divisor.
+    """Prepare cumulative fractions from complete GTSMR source percentages.
 
-    Each verified hundredth-percent increment contributes a half-cent rounding
-    allowance, capped by the candidate policy at 0.05 percentage points overall.
-    If present, the AVM cumulative column must agree within the accumulated
-    rounding allowance plus its own display precision, and agree on dry bins.
+    Parameters
+    ----------
+    increments : Sequence[Decimal]
+        Stored incremental percentages in source clock order.
+    source_formats : Sequence[SourceFormat]
+        Verified format for each increment: 0.00 or exact hundredth-percent General.
+    expected_intervals : int
+        Required count of source intervals.
+    reported_cumulative : Sequence[Decimal] or None, optional
+        Reported AVM cumulative percentages, one per source interval.
+    cumulative_formats : Sequence[SourceFormat], optional
+        Verified format for each reported cumulative percentage.
+
+    Returns
+    -------
+    PreparedPercentages
+        Exact cumulative fractions from zero to one, original total and reconciliation evidence.
+
+    Raises
+    ------
+    ValueError
+        If the series is incomplete or fails precision, closure or wet/dry checks.
+
+    Notes
+    -----
+    September 2005 workbook increments share a single observed divisor. The permitted
+    closure difference is the smaller of 0.05 percentage points and 0.005 percentage
+    points per interval. The cumulative column must agree within source precision.
+    See docs/TEMPORAL_PREPARATION.md.
     """
     if expected_intervals < 1 or len(increments) != expected_intervals:
         raise ValueError("Incomplete source interval sequence")

@@ -49,6 +49,8 @@ MAX_UNCOMPRESSED = 256 * 1024**2
 
 
 class Pattern(TypedDict):
+    """Represent a prepared ARR temporal pattern and its source row identity."""
+
     family: str
     archive_code: str
     source_member: str
@@ -63,10 +65,12 @@ class Pattern(TypedDict):
 
 
 def digest(data: bytes) -> str:
+    """Return the hexadecimal SHA-256 of an archive or member."""
     return hashlib.sha256(data).hexdigest()
 
 
 def read_archive(cache: Path, family: Family, code: str, download: bool) -> tuple[bytes, dict[str, object]]:
+    """Read the requested donor from the cache or explicitly enabled download."""
     name = f"{family}_{code}.zip"
     url = f"{BASE_URL}/{family}/{name}"
     path = cache / name
@@ -116,6 +120,7 @@ def read_archive(cache: Path, family: Family, code: str, download: bool) -> tupl
 def retain_archive(path: Path, data: bytes, source: dict[str, object]) -> None:
     # Finish writing on the same filesystem before publishing the cache entry.
     # The hard link fails if another run has already published this ZIP.
+    """Save received donor bytes and source metadata in the cache."""
     with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".partial", delete=False) as stream:
         temporary = Path(stream.name)
     try:
@@ -132,6 +137,7 @@ def retain_archive(path: Path, data: bytes, source: dict[str, object]) -> None:
 
 
 def csv_rows(data: bytes) -> tuple[list[str], list[list[str]]]:
+    """Decode a donor CSV header and data rows."""
     reader = csv.reader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
     header = [field.strip() for field in next(reader)]
     while header and not header[-1]:
@@ -145,6 +151,34 @@ def csv_rows(data: bytes) -> tuple[list[str], list[list[str]]]:
 
 
 def parse_increments(data: bytes, family: Family, code: str, member: str) -> list[Pattern]:
+    """Decode one ARR Data Hub increments member.
+
+    Parameters
+    ----------
+    data : bytes
+        Source CSV member bytes.
+    family : Family
+        Point or Areal family, selecting the AEP or area column.
+    code : str
+        Donor archive region code.
+    member : str
+        Donor member path used in diagnostics and provenance.
+
+    Returns
+    -------
+    list[Pattern]
+        Source-order records with duration and step in minutes, area in km² for areal
+        patterns, and the original numeric increments in percent.
+
+    Raises
+    ------
+    ValueError
+        If the header, axes, increments or source identities are invalid.
+
+    Notes
+    -----
+    Each row must fill an integer number of time steps. See docs/ARR_TEMPORAL_PATTERN_PREPARATION.md.
+    """
     header, rows = csv_rows(data)
     category = "AEP" if family == "Point" else "Area"
     if header != ["EventID", "Duration", "TimeStep", "Region", category, "Increments"]:
@@ -190,6 +224,7 @@ def parse_increments(data: bytes, family: Family, code: str, member: str) -> lis
 
 
 def parse_stats(data: bytes, family: Family, code: str, member: str) -> list[dict[str, str | int]]:
+    """Preserve the source AllStats records with their archive and member identities."""
     header, rows = csv_rows(data)
     # The point and areal AllStats files have different source columns.
     # Preserve the observed header and values; do not infer a join contract.
@@ -214,6 +249,7 @@ def parse_stats(data: bytes, family: Family, code: str, member: str) -> list[dic
 def unpack(
     data: bytes, family: Family, code: str
 ) -> tuple[list[Pattern], list[dict[str, str | int]], dict[str, object]]:
+    """Read and validate the expected members of an ARR donor archive."""
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
         names = [entry.filename for entry in infos]
@@ -280,6 +316,7 @@ def unpack(
 
 
 def pattern_table(patterns: list[Pattern]) -> pa.Table:
+    """Build the typed Arrow table of prepared ARR increment records."""
     schema = pa.schema(
         [
             ("family", pa.string()),
@@ -299,6 +336,7 @@ def pattern_table(patterns: list[Pattern]) -> pa.Table:
 
 
 def stats_table(rows: list[dict[str, str | int]]) -> pa.Table:
+    """Build the Arrow table of AllStats records with source metadata."""
     # AllStats is a separate table: retain every source field without guessing
     # that EventID alone is a globally unique join key.
     fields = sorted({key for row in rows for key in row})
@@ -307,6 +345,7 @@ def stats_table(rows: list[dict[str, str | int]]) -> pa.Table:
 
 
 def write_checked(table: pa.Table, path: Path) -> dict[str, object]:
+    """Write a Parquet table and verify its readback before recording the digest."""
     if path.exists():
         raise FileExistsError(path)
     # Third-party stubs leave unrelated optional parameters partially untyped.
@@ -325,6 +364,38 @@ def write_checked(table: pa.Table, path: Path) -> dict[str, object]:
 def prepare(
     cache: Path, output: Path, *, download: bool = False, request_interval_seconds: float | None = None
 ) -> dict[str, object]:
+    """Prepare ARR Data Hub 2016_v2 point and areal tables and evidence.
+
+    Parameters
+    ----------
+    cache : Path
+        Directory containing original donor ZIP files.
+    output : Path
+        New directory for the four Parquet tables and receipt.
+    download : bool, optional
+        Permit download of missing donors from the recorded sources.
+    request_interval_seconds : float or None, optional
+        Provider-permitted spacing from one download completion to the next
+        download start. Required when downloading and must exceed two seconds.
+
+    Returns
+    -------
+    dict[str, object]
+        Inventory and verification receipt for donor archives and outputs.
+
+    Raises
+    ------
+    ValueError
+        If request spacing, donor metadata or readback validation fails.
+    FileExistsError
+        If the output directory already exists.
+
+    Notes
+    -----
+    The observed inventory bounds coverage. Patterns retain intervals in minutes,
+    areal classes in km² and increments in percent. See
+    docs/ARR_TEMPORAL_PATTERN_PREPARATION.md.
+    """
     if download != (request_interval_seconds is not None):
         raise ValueError("Specify --download and an explicit --request-interval-seconds together")
     if request_interval_seconds is not None and (
@@ -395,6 +466,7 @@ def prepare(
 
 
 def main() -> None:
+    """Run the arr patterns command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("output", type=Path)
