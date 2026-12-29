@@ -1,6 +1,19 @@
 ﻿# Consolidated Hydrology Datapack release
 
-## Published baseline
+## Published complete ZIP v1.4.0
+
+The [v1.4.0 archive](https://github.com/Chain-Frost/hydrology-datapack/releases/download/v1.4.0/hydrology-datapack-1.4.0-complete.zip) packages the 27-resource
+`complete` 1.2.0 baseline and the nine-resource `bom-gsam-preburst` 1.3.1
+profile in one ZIP. It retains the two manifests, trusted index pins and
+source records, plus one QGIS viewer. Follow the [download and verification
+instructions](../README.md#download-and-use-v140).
+
+The released archive is 398,478,242 bytes with SHA-256
+`50e548e05dac3fa0b1c72978044bd1331f30fdd2c020758aba6034768999d86f`.
+See the [publication evidence](https://github.com/Chain-Frost/hydrology-datapack/issues/44#issuecomment-8155363618) and the
+[released pair replay with Toolkit v0.1.8](https://github.com/Chain-Frost/pmp-toolkit/issues/1#issuecomment-8155445581).
+
+## Historical downloads
 
 [Datapack v1.2.0](https://github.com/Chain-Frost/hydrology-datapack/releases/tag/v1.2.0)
 introduced the `complete` profile. Its ZIP contains 27 resources for the Australian
@@ -19,14 +32,6 @@ provides the same baseline in the [direct download and sealed installer](DIRECT_
 For historical annual complete storms, pair it with the [published v1.3.1 supplement](GSAM_PREBURST_ACCEPTANCE.md),
 which supplies five Coastal and four Inland pre-burst series in a separate
 Toolkit data root.
-
-## Next consolidated download
-
-The next complete Datapack release is planned to include the published
-baseline and nine pre-burst series in one downloadable item. Release acceptance
-must reconcile the complete resource inventory, notices, transformation records,
-verified installation and index pins to the reviewed payloads. The existing
-v1.3.0 baseline and v1.3.1 supplement are the published downloads today.
 
 ## Verified v1.2.0 release
 
