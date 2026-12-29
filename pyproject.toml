@@ -1,3 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hydrology-datapack-core"
+version = "0.1.0"
+description = "Offline validation of Hydrology Datapack v2 indices, manifests and resource digests"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+dependencies = ["jsonschema[format-nongpl]>=4.23,<5", "packaging>=24.2,<27"]
+
+[tool.hatch.build.targets.sdist]
+include = ["tools/contract.py", "schemas/index-v2.json", "schemas/manifest-v2.json", "core-wheel", "LICENSE"]
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"tools/contract.py" = "hydrology_datapack_core/contract.py"
+"core-wheel/__init__.py" = "hydrology_datapack_core/__init__.py"
+"core-wheel/py.typed" = "hydrology_datapack_core/py.typed"
+"schemas/index-v2.json" = "hydrology_datapack_core/schemas/index-v2.json"
+"schemas/manifest-v2.json" = "hydrology_datapack_core/schemas/manifest-v2.json"
+
 [dependency-groups]
 dev = [
     "build>=1.2,<2",
