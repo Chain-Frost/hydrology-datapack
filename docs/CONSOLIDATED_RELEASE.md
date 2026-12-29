@@ -11,7 +11,7 @@ instructions](../README.md#download-and-use-v140).
 The released archive is 398,478,242 bytes with SHA-256
 `50e548e05dac3fa0b1c72978044bd1331f30fdd2c020758aba6034768999d86f`.
 See the [publication evidence](https://github.com/Chain-Frost/hydrology-datapack/issues/44#issuecomment-8155363618) and the
-[released pair replay with Toolkit v0.1.7](https://github.com/Chain-Frost/pmp-toolkit/issues/1#issuecomment-8155445581).
+[released pair replay with Toolkit v0.1.8](https://github.com/Chain-Frost/pmp-toolkit/issues/1#issuecomment-8155445581).
 
 ## Historical downloads
 
