@@ -73,7 +73,7 @@ def _bounds(tokens: list[str], *, signed: bool = False) -> tuple[float, float, f
 
 
 def prepare_table(kind: Kind, transcription: bytes) -> dict[str, object]:
-    """Serialize a reviewed scenario table transcription.
+    r"""Serialize a reviewed scenario table transcription.
 
     Parameters
     ----------
@@ -92,6 +92,18 @@ def prepare_table(kind: Kind, transcription: bytes) -> dict[str, object]:
     -----
     ARR warming and rate tables use the documented source reference periods and axes.
     See docs/SCENARIO_PREPARATION.md for exact headers, source locators and precision limits.
+
+    Examples
+    --------
+    Convert an in-memory synthetic moisture table covering April to November.
+
+    >>> header = b"month,moisture_percent\n"
+    >>> rows = "".join(f"{month},{month + 40}\n" for month in range(4, 12))
+    >>> prepare_table("monthly", header + rows.encode("utf-8")) == {
+    ...     "rows": [{"month": month, "moisture_percent": float(month + 40)}
+    ...              for month in range(4, 12)]
+    ... }
+    True
     """
     if kind not in HEADERS:
         raise PackError("Unsupported scenario table kind")
@@ -179,6 +191,28 @@ def prepare_file(
 ) -> str:
     """Verify both input identities and exclusively create a canonical JSON file.
 
+    Parameters
+    ----------
+    kind : Kind
+        Scenario table kind used to select the CSV columns and output schema.
+    source : Path
+        Original source file retained for provenance.
+    source_sha256 : str
+        Expected lowercase SHA-256 digest of the original source bytes.
+    transcription : Path
+        Reviewed UTF-8 CSV containing the transcribed source cells.
+    transcription_sha256 : str
+        Expected lowercase SHA-256 digest of the reviewed CSV bytes.
+    output : Path
+        New JSON file to create in an existing directory.
+
+    Returns
+    -------
+    str
+        Lowercase SHA-256 digest of the canonical JSON bytes written to disk.
+
+    Notes
+    -----
     Digest matching does not prove that the transcription matches the original;
     the separate independent source-cell review remains mandatory.
     """
