@@ -23,6 +23,8 @@ def run_docstring_lint(source: str, tmp_path: Path) -> subprocess.CompletedProce
 
 def test_pilot_reports_real_contract_errors(tmp_path: Path) -> None:
     valid = '''
+    """Synthetic scientific API used only for validation."""
+
     def check_resources(profile):
         """Check the profile membership.
 
@@ -41,8 +43,13 @@ def test_pilot_reports_real_contract_errors(tmp_path: Path) -> None:
     def verify_payload():
         """Verify a synthetic payload."""
         return None
+
+    def _private_check():
+        return None
     '''
     malformed = '''
+    """Synthetic scientific API used only for validation."""
+
     def check_resources(profile):
         """Check the profile membership.
 
@@ -66,7 +73,12 @@ def test_pilot_reports_real_contract_errors(tmp_path: Path) -> None:
         """Load profile metadata."""
         return {}
     '''
-    expected = {"GL07", "PR06", "RT01", "RT02", "RT04", "RT05", "SA04"}
+    # Remove the docstring from a valid procedure while leaving its return unchanged.
+    procedure = 'def verify_payload():\n    """Verify a synthetic payload."""\n    return None\n'
+    malformed = dedent(malformed) + "\n" + procedure.replace('    """Verify a synthetic payload."""\n', "")
+    """Synthetic scientific API used only for validation."""
+
+    expected = {"GL07", "GL08", "PR06", "RT01", "RT02", "RT04", "RT05", "SA04"}
 
     proc = run_docstring_lint(valid, tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr

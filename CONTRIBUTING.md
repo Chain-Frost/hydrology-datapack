@@ -30,7 +30,7 @@ checks the NumPy convention for project code. Test modules are exempt.
 ## Docstring validation trial
 
 The Windows Python 3.11 contract job checks the five preparation modules
-listed below. The pilot covers section names and order (GL06–07), parameter
+listed below. The pilot covers public docstring presence, section names and order (GL06–08), parameter
 completeness and formatting (PR01–10), Returns completeness and formatting
 (RT01–05), a Yields section for generators detected by the static checker
 (YD01), and descriptions for any See Also entries (SA02–04). RT01 applies to
