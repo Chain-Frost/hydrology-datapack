@@ -252,7 +252,7 @@ def unpack(
     """Read and validate the expected members of an ARR donor archive."""
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         infos = archive.infolist()
-        names = [entry.filename for entry in infos]
+        names = [entry.orig_filename for entry in infos]
         if len(infos) > 128 or sum(entry.file_size for entry in infos) > MAX_UNCOMPRESSED:
             raise ValueError("Archive exceeds member or uncompressed-size limit")
         if len({name.casefold() for name in names}) != len(names):
@@ -260,7 +260,11 @@ def unpack(
         pairs: dict[PurePosixPath, dict[str, str]] = {}
         member_hashes: dict[str, str] = {}
         for entry in infos:
-            name = entry.filename
+            # ZipInfo normalises Windows separators and truncates at NUL.
+            # Validate the original spelling before binding source provenance.
+            name = entry.orig_filename
+            if name != entry.filename:
+                raise ValueError(f"Unsafe member: {name!r}")
             member = PurePosixPath(name)
             if name.startswith("/") or "\\" in name or ":" in name or ".." in member.parts:
                 raise ValueError(f"Unsafe member: {name}")

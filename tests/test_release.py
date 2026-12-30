@@ -216,7 +216,10 @@ class Service:
     def run(self, cmd: list[str], **kwargs: Any) -> None:
         self.commands.append(cmd)
         if "PATCH" in cmd:
-            assert cmd[-3:] == [f"repos/{pub.REPO}/releases/489735918", "-F", "draft=false"]
+            arguments = [f"repos/{pub.REPO}/releases/489735918", "-F", "draft=false"]
+            if "request" in self.record:
+                arguments.extend(["-f", "make_latest=true"])
+            assert cmd[4:] == arguments
             self.patches += 1
             self.finish()
         elif cmd[0] == "curl":
@@ -375,3 +378,77 @@ def test_explicit_distribution_selection(
     with pytest.raises(RuntimeError, match="Owner"):
         pub.select(HEAD)
     candidate.assert_called_once()
+
+
+@pytest.mark.parametrize("latest", [True, False])
+def test_distribution_publish_verifies_latest_with_bounded_retries(
+    service: Service, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, latest: bool
+) -> None:
+    service.record["request"] = {}
+    results = [0, service.record["release_id"]] if latest else [0] * 5
+    api = Mock(side_effect=[{"id": result} for result in results])
+
+    def lookup(path: str) -> Any:
+        return api(path) if path == "releases/latest" else service.api[path]
+
+    monkeypatch.setattr(pub, "api", lookup)
+    sleep = Mock()
+    monkeypatch.setattr(pub.time, "sleep", sleep)
+    if latest:
+        pub.publish(service.record, HEAD, tmp_path)
+    else:
+        with pytest.raises(RuntimeError, match="not the latest release"):
+            pub.publish(service.record, HEAD, tmp_path)
+    assert service.patches == 1
+    assert api.call_count == len(results)
+    assert [call.args[0] for call in sleep.call_args_list] == ([1] if latest else [1, 2, 4, 8])
+
+
+def test_public_audit(service: Service, monkeypatch: pytest.MonkeyPatch) -> None:
+    service.finish()
+    monkeypatch.setattr(pub, "evidence", Mock())
+    monkeypatch.setattr(pub, "load_record", Mock(return_value=service.record))
+    monkeypatch.setattr(pub.sys, "argv", ["release", "audit", TAG])
+    pub.main()
+    assert service.patches == 0
+    assert [cmd[:3] for cmd in service.commands].count(["gh", "release", "verify-asset"]) == len(service.assets)
+
+
+@pytest.mark.parametrize("kind", ["select", "no_selection", "wrong_tag", "legacy", "distribution"])
+def test_workflow_entrypoint(service: Service, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str) -> None:
+    from tools.verification import distribution
+
+    output = tmp_path / "output"
+    summary = tmp_path / "summary"
+    monkeypatch.setenv("GITHUB_SHA", HEAD)
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setenv("GITHUB_RUN_ID", "13")
+    monkeypatch.setenv("APPROVED_TAG", "v1.2.0" if kind == "wrong_tag" else TAG)
+    monkeypatch.setattr(pub.sys, "argv", ["release", "select" if kind in {"select", "no_selection"} else "publish"])
+    monkeypatch.setattr(pub, "select", Mock(return_value=None if kind == "no_selection" else service.record))
+    stage = Mock()
+    monkeypatch.setattr(distribution, "stage", stage)
+    if kind == "distribution":
+        service.record.update(request={}, preview_run=10, staging_run=None)
+        service.api["releases/latest"] = {"id": service.record["release_id"]}
+    if kind == "wrong_tag":
+        with pytest.raises(RuntimeError, match="Selection changed"):
+            pub.main()
+    else:
+        pub.main()
+    assert stage.call_count == int(kind == "distribution")
+    assert service.patches == int(kind in {"legacy", "distribution"})
+    assert output.exists() == (kind == "select")
+    assert summary.exists() == (kind in {"legacy", "distribution"})
+    if output.exists():
+        assert output.read_text(encoding="utf-8") == f"tag={TAG}\n"
+    if summary.exists():
+        assert f"/releases/tag/{TAG}" in summary.read_text(encoding="utf-8")
+
+
+def test_release_api_uses_read_only_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    command = Mock(return_value=b'{"id": 42}')
+    monkeypatch.setattr(pub.subprocess, "check_output", command)
+    assert pub.api("releases/42") == {"id": 42}
+    command.assert_called_once_with(["gh", "api", "--method", "GET", f"repos/{pub.REPO}/releases/42"])

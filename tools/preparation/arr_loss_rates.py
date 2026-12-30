@@ -1,14 +1,11 @@
 """Stage a source-bound ARR loss-rate candidate; never admit or publish it."""
 
 import argparse
-import hashlib
-import io
 import tempfile
 from pathlib import Path
 from typing import cast
 
 from jsonschema import Draft202012Validator, validate
-from pypdf import PdfReader
 
 from tools.contract import (
     MANIFEST_NAME,
@@ -19,10 +16,9 @@ from tools.contract import (
     json_bytes,
     parse_manifest,
     read_json,
-    read_limited,
     require_regular,
 )
-from tools.preparation.arr_v42 import SOURCE_SHA256
+from tools.preparation.arr_v42 import SOURCE_SHA256, read_book
 from tools.preparation.scenario_tables import prepare_file
 from tools.preparation.source_notices import render_notice_index
 
@@ -51,12 +47,7 @@ def validate_payload(data: bytes) -> None:
 
 
 def _source_notice(source: Path) -> bytes:
-    original = read_limited(source, 128 * 1024**2)
-    if hashlib.sha256(original).hexdigest() != SOURCE_SHA256:
-        raise PackError("ARR original source changed")
-    reader = PdfReader(io.BytesIO(original))
-    if len(reader.pages) != 192:
-        raise PackError("Unexpected ARR PDF page count")
+    reader = read_book(source)
     copyright_page = reader.pages[1].extract_text(extraction_mode="layout")
     status_page = reader.pages[4].extract_text(extraction_mode="layout")
     if "Creative Commons Attribution 4.0" not in copyright_page or "Third-Party Material" not in copyright_page:

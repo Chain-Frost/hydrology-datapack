@@ -199,3 +199,22 @@ def test_loss_rate_staging_uses_v2_and_regenerated_notice(tmp_path: Path, monkey
     archive, index = build_pack(staged, tmp_path / "release")
     assert archive.name == "hydrology-datapack-0.1.0-local.loss.3-climate-loss-rates.zip"
     assert index.name == "hydrology-datapack-0.1.0-local.loss.3-climate-loss-rates.index.json"
+
+
+def test_monthly_cli_reports_pinned_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import sys
+
+    from tools.preparation.scenario_tables import main
+
+    original, csv, output = tmp_path / "source", tmp_path / "monthly.csv", tmp_path / "monthly.json"
+    original.write_bytes(b"Fictional monthly moisture reference")
+    csv.write_bytes(monthly_cells())
+    args = ["scenario_tables", "monthly"]
+    for path in (original, csv):
+        args.extend([str(path), sha256(path.read_bytes()).hexdigest()])
+    monkeypatch.setattr(sys, "argv", [*args, str(output)])
+    main()
+    assert output.read_bytes() == json_bytes(prepare_table("monthly", monthly_cells()))
+    assert file_digest(output)["sha256"] in capsys.readouterr().out

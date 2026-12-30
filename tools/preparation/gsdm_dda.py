@@ -1,13 +1,13 @@
 """Validate the proposed GSDM DDA payload, without calculating PMP or admitting data."""
 
 import argparse
-import math
 from pathlib import Path
 from typing import Literal, NotRequired, TypedDict, cast
 
 from jsonschema import Draft202012Validator, ValidationError, validate
 
 from tools.contract import SCHEMAS, PackError, read_json, read_limited
+from tools.preparation._numeric import require_finite
 
 SCHEMA_ID = "gsdm.dda-v1"
 RESOURCE_ID = "gsdm.dda"
@@ -39,15 +39,6 @@ class DdaPayload(TypedDict):
 
     schema: str
     curves: list[Curve]
-
-
-def _finite(number: float) -> None:
-    try:
-        finite = math.isfinite(number)
-    except OverflowError:
-        finite = False
-    if not finite:
-        raise PackError("DDA values must be finite binary64 numbers")
 
 
 def validate_payload(value: object) -> DdaPayload:
@@ -89,11 +80,11 @@ def validate_payload(value: object) -> DdaPayload:
         if terrain in terrains:
             raise PackError(f"Duplicate DDA curve: {duration} min, {terrain}")
         terrains.add(terrain)
-        _finite(curve["point_depth_mm"])
+        require_finite(curve["point_depth_mm"], "DDA")
         samples = curve["samples"]
         coordinates = [sample["log10_area_km2"] for sample in samples]
         for coordinate in coordinates:
-            _finite(coordinate)
+            require_finite(coordinate, "DDA")
         if coordinates[0] != 0 or coordinates[-1] != 3:
             raise PackError("DDA log-area axes must include the declared 1 and 1000 km² limits")
         if any(left >= right for left, right in zip(coordinates, coordinates[1:], strict=False)):
@@ -108,7 +99,7 @@ def validate_payload(value: object) -> DdaPayload:
                 if index not in (0, len(samples) - 1):
                     raise PackError("DDA unqualified interior samples are not supported by this proposal")
             else:
-                _finite(depth)
+                require_finite(depth, "DDA")
                 available += 1
         if available < 2:
             raise PackError("DDA curve must retain at least two available areal samples")

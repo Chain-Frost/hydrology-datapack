@@ -59,6 +59,18 @@ def _transcriptions(endpoints: str, projections: str, rates: str) -> tuple[bytes
     return _csv_bytes("rates", rate_rows), _csv_bytes("projections", projection_rows)
 
 
+def read_book(source: Path) -> PdfReader:
+    """Verify the ARR Book 1 v4.2 edition before reading any layout-dependent pages."""
+    require_regular(source)
+    original = read_limited(source, 128 * 1024**2)
+    if hashlib.sha256(original).hexdigest() != SOURCE_SHA256:
+        raise PackError("ARR PDF does not match the verified publisher source SHA-256")
+    reader = PdfReader(io.BytesIO(original))
+    if len(reader.pages) != 192:
+        raise PackError("Unexpected ARR PDF page count")
+    return reader
+
+
 def prepare_arr_pdf(source: Path, output: Path) -> dict[str, str]:
     """Extract the pinned ARR Book 1 v4.2 climate tables.
 
@@ -78,13 +90,7 @@ def prepare_arr_pdf(source: Path, output: Path) -> dict[str, str]:
     -----
     The fixed layout binds extraction to the reviewed edition. See docs/SCENARIO_PREPARATION.md.
     """
-    require_regular(source)
-    original = read_limited(source, 128 * 1024**2)
-    if hashlib.sha256(original).hexdigest() != SOURCE_SHA256:
-        raise PackError("ARR PDF does not match the verified publisher source SHA-256")
-    reader = PdfReader(io.BytesIO(original))
-    if len(reader.pages) != 192:
-        raise PackError("Unexpected ARR PDF page count")
+    reader = read_book(source)
     notice, endpoints, projections, rates = (
         reader.pages[i].extract_text(extraction_mode="layout") for i in (1, 180, 181, 189)
     )

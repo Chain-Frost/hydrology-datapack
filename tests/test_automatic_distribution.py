@@ -4,6 +4,7 @@ import base64
 import json
 from copy import deepcopy
 from pathlib import Path
+from typing import BinaryIO
 from unittest.mock import Mock
 from zipfile import ZipFile
 
@@ -11,9 +12,11 @@ import pytest
 from test_direct_download import VIEWER
 from test_source_notices import bind_notice, public_stage
 
-from tools.contract import INSTALL_RECEIPT, Manifest, file_digest
+from tools.contract import INSTALL_RECEIPT, Manifest, file_digest, parse_manifest
+from tools.preparation import distribution as preparation
 from tools.preparation import request_release
-from tools.preparation.direct_download import WA
+from tools.preparation.build_pack import build_pack
+from tools.preparation.direct_download import WA, write_direct
 from tools.preparation.distribution import COMPLETE, PREBURST_IDS, PROFILE, prepare
 from tools.preparation.source_notices import render_notice_index
 from tools.verification import distribution as dist
@@ -203,3 +206,232 @@ def test_owner_request(monkeypatch: pytest.MonkeyPatch) -> None:
     assert ref.kwargs["sha"] == "main" and pr.kwargs["base"] == "main"
     assert change.args == ("contents/" + dist.PREFIX + TAG + ".json", "PUT")
     assert json.loads(base64.b64decode(change.kwargs["content"])) == DATA
+
+
+def test_local_donor_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    expected = build(tmp_path)
+    donors = tmp_path / "donors"
+    baseline = tmp_path / COMPLETE
+    manifest = parse_manifest((baseline / "manifest.json").read_bytes())
+    _, baseline_index = build_pack(baseline, donors)
+    supplement, preburst_index = build_pack(tmp_path / PROFILE, tmp_path / "supplement")
+    supplement = supplement.rename(donors / supplement.name)
+    preburst_index = preburst_index.rename(donors / preburst_index.name)
+    direct = donors / "baseline-direct.zip"
+    write_direct(direct, baseline, manifest, VIEWER)
+    records = {
+        "v1.3.0": {"assets": [dict(name=path.name, **file_digest(path)) for path in (direct, baseline_index)]},
+        "v1.3.1": {"assets": [dict(name=path.name, **file_digest(path)) for path in (supplement, preburst_index)]},
+    }
+    monkeypatch.setattr(pub, "load_record", records.__getitem__)
+    output = tmp_path / "replayed"
+    stage_source = tmp_path / "restaged"
+    monkeypatch.setattr(
+        pub.sys,
+        "argv",
+        ["distribution", "--replay", str(donors), str(output), TAG[1:], "--stage-source", str(stage_source)],
+    )
+    preparation.main()
+    assert dist.inventory(output) == dist.inventory(expected)
+    for profile in (COMPLETE, PROFILE):
+        original = tmp_path / profile
+        assert {
+            path.relative_to(original).as_posix(): file_digest(path) for path in original.rglob("*") if path.is_file()
+        } == {
+            path.relative_to(stage_source / profile).as_posix(): file_digest(path)
+            for path in (stage_source / profile).rglob("*")
+            if path.is_file()
+        }
+    assert (stage_source / "pmp-gis.qgs").read_bytes() == VIEWER
+
+    output = tmp_path / "rejected"
+    # Preserve the donor's size so only the content pin can detect the change.
+    original_bytes = preburst_index.read_bytes()
+    preburst_index.write_bytes(b"!" + original_bytes[1:])
+    with pytest.raises(RuntimeError, match=f"Changed donor: {preburst_index.name}"):
+        preparation.replay(donors, tmp_path / "invalid-work", output, TAG[1:])
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    "defect,message",
+    [
+        ("extra", "Expected a ZIP and its CI inventory"),
+        ("unsafe", "Invalid asset path"),
+        ("fingerprint", "Changed CI assets"),
+        ("inventory", "Unexpected files"),
+        ("checksums", "CI checksum record differs"),
+    ],
+)
+def test_changed_ci_artifact_cannot_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str, message: str
+) -> None:
+    filename = dist.asset_name(TAG[1:])
+    payload = tmp_path / filename
+    payload.write_bytes(b"invented archive")
+    checksum = {filename: file_digest(payload)} if defect != "checksums" else {}
+    checksum_path = tmp_path / "checksums.json"
+    checksum_path.write_text(json.dumps(checksum), encoding="utf-8")
+    names = {filename: payload, "checksums.json": checksum_path}
+    if defect == "unsafe":
+        names["../escaped"] = names.pop(filename)
+    elif defect == "inventory":
+        names["other.zip"] = names.pop(filename)
+    with ZipFile(tmp_path / "ci.zip", "w") as archive:
+        for name, path in names.items():
+            archive.write(path, name)
+        if defect == "extra":
+            archive.writestr("extra.zip", b"unreviewed")
+    inventory = {name: dict(file_digest(path)) for name, path in names.items()}
+    record: pub.Record = {
+        "tag": TAG,
+        "source": "merge",
+        "request": DATA,
+        "artifact": {"digest": "sha256:" + "b" * 64},
+        "inventory_sha256": "a" * 64 if defect == "fingerprint" else dist.fingerprint(inventory),
+    }
+    create = Mock()
+    monkeypatch.setattr(dist, "fetch", Mock())
+    monkeypatch.setattr(dist, "create_draft", create)
+    monkeypatch.setattr(pub, "guards", create)
+    with pytest.raises(RuntimeError, match=message):
+        dist.stage(record, tmp_path)
+    create.assert_not_called()
+    assert not (tmp_path / "escaped").exists()
+
+
+@pytest.mark.parametrize("defect", ["expired", "pin", "download", "none"])
+def test_artifact_fetch_pins_metadata_and_bytes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str) -> None:
+    source = tmp_path / "source.zip"
+    source.write_bytes(b"expected")
+    expected = file_digest(source)["sha256"]
+    target = tmp_path / "fetched.zip"
+    artifact = {"id": 42, "expired": defect == "expired", "digest": "sha256:" + expected}
+
+    def download(_args: list[str], *, stdout: BinaryIO, check: bool) -> None:
+        assert check
+        stdout.write(b"tampered" if defect == "download" else source.read_bytes())
+
+    fetch = Mock(side_effect=download)
+    monkeypatch.setattr(pub.subprocess, "run", fetch)
+    if defect == "none":
+        dist.fetch(artifact, target, expected)
+        assert target.read_bytes() == source.read_bytes()
+    else:
+        with pytest.raises(
+            RuntimeError, match="Artifact download differs" if defect == "download" else "Artifact pin changed"
+        ):
+            dist.fetch(artifact, target, "a" * 64 if defect == "pin" else expected)
+        assert fetch.call_count == int(defect == "download")
+
+
+@pytest.mark.parametrize(
+    "defect,message",
+    [
+        ("restriction", "Creation restriction active"),
+        ("tag", "Conflicting tag"),
+        ("empty", "Expected a newer distribution"),
+        ("mutable", "Expected a newer distribution"),
+        ("older", "Expected a newer distribution"),
+        ("main", "Superseded main commit"),
+        ("none", ""),
+    ],
+)
+def test_create_draft_requires_unchanged_public_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str, message: str
+) -> None:
+    asset = tmp_path / "complete.zip"
+    asset.touch()
+    state: dict[str, object] = {
+        "rulesets/28281885": {"enforcement": "active" if defect == "restriction" else "disabled"},
+        f"git/matching-refs/tags/{TAG}": [{"ref": f"refs/tags/{TAG}"}] if defect == "tag" else [],
+        "git/ref/heads/main": {"object": {"sha": "moved" if defect == "main" else "merge"}},
+    }
+    public = {
+        "draft": False,
+        "prerelease": False,
+        "immutable": defect != "mutable",
+        "tag_name": "v1.5.0" if defect == "older" else "v1.3.0",
+    }
+    monkeypatch.setattr(pub, "api", state.__getitem__)
+    monkeypatch.setattr(
+        pub.subprocess, "check_output", Mock(return_value=json.dumps([[] if defect == "empty" else [public]]))
+    )
+    run = Mock()
+    monkeypatch.setattr(pub.subprocess, "run", run)
+    if message:
+        with pytest.raises(RuntimeError, match=message):
+            dist.create_draft(TAG, "merge", "Title", "Notes", tmp_path)
+        run.assert_not_called()
+    else:
+        dist.create_draft(TAG, "merge", "Title", "Notes", tmp_path)
+        run.assert_called_once_with(
+            [
+                "gh",
+                "release",
+                "create",
+                TAG,
+                "--repo",
+                pub.REPO,
+                "--target",
+                "merge",
+                "--draft",
+                "--title",
+                "Title",
+                "--notes",
+                "Notes",
+                str(asset),
+            ],
+            check=True,
+        )
+
+
+@pytest.mark.parametrize("defect", ["none", "skip", "mixed", "untrusted"])
+def test_preparation_checks_ci_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str) -> None:
+    assets = build(tmp_path)
+    source = tmp_path / "inputs.zip"
+    path = dist.PREFIX + f"{TAG}.json"
+    release = tmp_path / path
+    release.parent.mkdir(parents=True)
+    release.write_text(json.dumps(DATA), encoding="utf-8")
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"pull_request": {"base": {"sha": "base"}}}), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary"))
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "result"))
+    monkeypatch.setattr(pub.sys, "argv", ["distribution"])
+    diff = {"skip": "README.md", "mixed": f"{path}\nREADME.md"}.get(defect, path)
+    monkeypatch.setattr(
+        pub.subprocess,
+        "check_output",
+        Mock(return_value=diff),
+    )
+    state = {
+        "actions/artifacts/42": {"workflow_run": {"id": 12}},
+        "actions/runs/12": {
+            "head_repository": {"full_name": pub.REPO},
+            "head_branch": "other" if defect == "untrusted" else "main",
+            "event": "workflow_dispatch",
+            "conclusion": "success",
+        },
+    }
+    monkeypatch.setattr(pub, "api", state.__getitem__)
+
+    def fetch(_artifact: pub.Record, target: Path, digest: str) -> None:
+        assert digest == DATA["sha256"]
+        target.write_bytes(source.read_bytes())
+
+    download = Mock(side_effect=fetch)
+    monkeypatch.setattr(dist, "fetch", download)
+    if defect in {"mixed", "untrusted"}:
+        with pytest.raises(RuntimeError, match="Release PR must add only|Require successful main preparation"):
+            preparation.main()
+    else:
+        preparation.main()
+    assert download.call_count == int(defect == "none")
+    assert (tmp_path / "build/distribution").exists() == (defect == "none")
+    if defect == "none":
+        assert dist.inventory(tmp_path / "build/distribution") == dist.inventory(assets)
+        expected = dist.fingerprint(dist.inventory(assets))
+        assert (tmp_path / "result").read_text(encoding="utf-8") == f"inventory={expected}\n"

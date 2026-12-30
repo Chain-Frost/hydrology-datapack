@@ -1,8 +1,10 @@
 """Reviewed inventory and reproducible multi-profile checks with fictional data."""
 
 import os
+import subprocess
 from pathlib import Path
 from typing import cast
+from unittest.mock import Mock
 from zipfile import ZipFile
 
 import pytest
@@ -10,6 +12,7 @@ from packaging.utils import parse_wheel_filename
 
 from tools.contract import Manifest, PackError, file_digest, json_bytes, parse_manifest, read_json
 from tools.preparation.source_notices import render_notice_index
+from tools.verification import distribution_acceptance as acceptance
 from tools.verification.demo_pack import stage_synthetic
 from tools.verification.distribution_acceptance import (
     Inventory,
@@ -295,3 +298,195 @@ def test_two_profile_acceptance_with_current_toolkit_wheel(tmp_path: Path) -> No
     assert all(file_digest(path) == digest for path, digest in before.items())
     assert not list(tmp_path.glob(".distribution-*"))
     assert not (output / "venv").exists()
+
+
+@pytest.mark.parametrize(
+    "raw,message",
+    [
+        ([], "Expected an object"),
+        ({}, "Unexpected or missing fields"),
+        ({"schema_version": True, "pack_version": "1", "profiles": {}}, "Unsupported distribution inventory"),
+        ({"schema_version": 1, "pack_version": "1", "profiles": {}}, "At least one reviewed profile"),
+        (
+            {
+                "schema_version": 1,
+                "pack_version": "1",
+                "profiles": {"core": {"manifest_sha256": "bad", "resources": {}}},
+            },
+            "Invalid SHA-256",
+        ),
+        (
+            {
+                "schema_version": 1,
+                "pack_version": "1",
+                "profiles": {"core": {"manifest_sha256": "a" * 64, "resources": {}}},
+            },
+            "No resource membership",
+        ),
+    ],
+)
+def test_malformed_review_inventory(tmp_path: Path, raw: object, message: str) -> None:
+    path = tmp_path / "reviewed.json"
+    path.write_bytes(json_bytes(raw))
+    with pytest.raises(PackError, match=message):
+        read_inventory(path)
+
+
+@pytest.mark.parametrize(
+    "defect,message",
+    [
+        ("profiles", "did not return a profile inventory"),
+        ("unknown", "Unexpected or duplicate installed profile"),
+        ("duplicate", "Unexpected or duplicate installed profile"),
+        ("pack_version", "Installed inventory differs"),
+        ("manifest_sha256", "Installed inventory differs"),
+        ("resource_ids", "Installed inventory differs"),
+        ("resources", "Missing installed resource identities"),
+        ("duplicate_resource", "Duplicate installed resource identity"),
+    ],
+)
+def test_invalid_observed_profile(tmp_path: Path, defect: str, message: str) -> None:
+    staged = tmp_path / "staged"
+    stage_profile(staged, "core", "synthetic.signal")
+    inventory = inventory_for([staged])
+    pin = inventory["profiles"]["core"]
+    resource = {"id": "synthetic.signal", **pin["resources"]["synthetic.signal"]}
+    profile: dict[str, object] = {
+        "profile": "core",
+        "pack_version": inventory["pack_version"],
+        "manifest_sha256": pin["manifest_sha256"],
+        "resource_ids": [resource["id"]],
+        "resources": [resource],
+    }
+    observed: dict[str, object] = {"toolkit_version": "1.2.3", "profiles": [profile]}
+    if defect == "profiles":
+        observed["profiles"] = {}
+    elif defect == "unknown":
+        profile["profile"] = "unreviewed"
+    elif defect == "duplicate":
+        observed["profiles"] = [profile, profile]
+    elif defect == "duplicate_resource":
+        profile["resources"] = [resource, resource]
+    else:
+        profile[defect] = None
+    with pytest.raises(PackError, match=message):
+        check_observed_inventory(observed, verify_selection([staged], inventory), inventory)
+
+
+@pytest.mark.parametrize(
+    "defect,message",
+    [
+        ("none", ""),
+        ("archive", "Repeated build differs"),
+        ("index", "Repeated build differs"),
+        ("manifest", "Staging manifest changed"),
+        ("wheel", "Wheel or reviewed inventory changed"),
+        ("inventory", "Wheel or reviewed inventory changed"),
+        ("version", "Observed Toolkit version differs"),
+        ("payload", "does not match the manifest"),
+        ("subprocess", "Offline Toolkit subprocess failed"),
+    ],
+)
+def test_acceptance_transaction(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str, message: str) -> None:
+    staged = tmp_path / "staged"
+    stage_profile(staged, "core", "synthetic.signal")
+    manifest = staged / "manifest.json"
+    inventory = inventory_for([staged])
+    inventory_path = tmp_path / "reviewed.json"
+    inventory_path.write_bytes(json_bytes(inventory))
+    wheel = tmp_path / "pmp_toolkit-1.2.3-py3-none-any.whl"
+    wheel.write_bytes(b"fixture wheel bytes")
+    output = tmp_path / "accepted"
+    real_build = acceptance.build_pack
+
+    def build(directory: Path, destination: Path) -> tuple[Path, Path]:
+        archive, index = real_build(directory, destination)
+        if destination.parent.name == "repeated":
+            changed_file = {"archive": archive, "index": index, "manifest": manifest}.get(defect)
+            if changed_file is not None:
+                changed_file.write_bytes(changed_file.read_bytes() + b"\n")
+        return archive, index
+
+    def observe(*_args: object) -> dict[str, object]:
+        changed_file = {"wheel": wheel, "inventory": inventory_path}.get(defect)
+        if changed_file is not None:
+            changed_file.write_bytes(changed_file.read_bytes() + b"\n")
+        if defect == "subprocess":
+            raise subprocess.CalledProcessError(1, ["offline-test"], stderr=b"installation failed")
+        pin = inventory["profiles"]["core"]
+        return {
+            "toolkit_version": "9.9.9" if defect == "version" else "1.2.3",
+            "profiles": [
+                {
+                    "profile": "core",
+                    "pack_version": inventory["pack_version"],
+                    "manifest_sha256": pin["manifest_sha256"],
+                    "resource_ids": ["synthetic.signal"],
+                    "resources": [{"id": "synthetic.signal", **pin["resources"]["synthetic.signal"]}],
+                }
+            ],
+        }
+
+    if defect == "payload":
+        (staged / "resources/signal.json").write_bytes(b"{}")
+    monkeypatch.setattr(acceptance, "build_pack", build)
+    monkeypatch.setattr(acceptance, "_installed_inventory", observe)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "acceptance",
+            str(staged),
+            "--inventory",
+            str(inventory_path),
+            "--toolkit-wheel",
+            str(wheel),
+            "--toolkit-commit",
+            "1" * 40,
+            "--datapack-commit",
+            "2" * 40,
+            "--wheelhouse",
+            str(tmp_path),
+            "--output",
+            str(output),
+        ],
+    )
+    if message:
+        with pytest.raises(PackError, match=message):
+            acceptance.main()
+        assert not output.exists()
+    else:
+        acceptance.main()
+        assert (output / "reviewed-inventory.json").read_bytes() == inventory_path.read_bytes()
+        assert (output / "distribution-acceptance.json").is_file()
+    assert not list(tmp_path.glob(".distribution-*"))
+
+
+@pytest.mark.parametrize("defect", ["commit", "filename", "existing", "contained"])
+def test_acceptance_preflight(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str) -> None:
+    staged = tmp_path / "staged"
+    staged.mkdir()
+    wheel = tmp_path / ("broken.whl" if defect == "filename" else "pmp_toolkit-1.2.3-py3-none-any.whl")
+    wheel.touch()
+    output = staged / "acceptance" if defect == "contained" else tmp_path / "acceptance"
+    if defect == "existing":
+        output.mkdir()
+    observe = Mock()
+    monkeypatch.setattr(acceptance, "_installed_inventory", observe)
+    message = {
+        "commit": "full lowercase",
+        "filename": "valid pmp-toolkit wheel",
+        "existing": "already exists",
+        "contained": "outside every input",
+    }[defect]
+    with pytest.raises(PackError, match=message):
+        accept_distribution(
+            [staged],
+            tmp_path / "unused.json",
+            wheel,
+            tmp_path,
+            output,
+            toolkit_commit="bad" if defect == "commit" else "1" * 40,
+            datapack_commit="2" * 40,
+        )
+    assert output.exists() == (defect == "existing")
+    observe.assert_not_called()

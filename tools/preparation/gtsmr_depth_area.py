@@ -3,13 +3,13 @@
 import argparse
 import copy
 import hashlib
-import math
 from pathlib import Path
 from typing import Literal, TypedDict, cast
 
 from jsonschema import Draft202012Validator, ValidationError, validate
 
 from tools.contract import SCHEMAS, PackError, json_bytes, read_json, read_limited
+from tools.preparation._numeric import require_finite
 
 SCHEMA_ID = "gtsmr.depth-area-v1"
 TableKind = Literal["coastal-annual", "inland-annual", "swwa-winter"]
@@ -39,15 +39,6 @@ class DepthAreaPayload(TypedDict):
     interpolation: Interpolation
     policy_evidence: str
     curves: list[Curve]
-
-
-def _finite(value: float) -> None:
-    try:
-        finite = math.isfinite(value)
-    except OverflowError:
-        finite = False
-    if not finite:
-        raise PackError("GTSMR values must be finite binary64 numbers")
 
 
 def validate_payload(value: object) -> DepthAreaPayload:
@@ -90,14 +81,14 @@ def validate_payload(value: object) -> DepthAreaPayload:
         samples = curve["samples"]
         areas = [sample["area_km2"] for sample in samples]
         for area in areas:
-            _finite(area)
+            require_finite(area, "GTSMR")
         if any(left >= right for left, right in zip(areas, areas[1:], strict=False)):
             raise PackError("GTSMR area axis must strictly increase")
         available = 0
         for sample in samples:
             depth = sample["depth_mm"]
             if depth is not None:
-                _finite(depth)
+                require_finite(depth, "GTSMR")
                 available += 1
         if not available:
             raise PackError("GTSMR curve has no available samples")
