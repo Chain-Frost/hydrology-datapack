@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import re
 import shutil
 import subprocess
 import tempfile
@@ -67,7 +66,7 @@ def unpack_profile(archive: ZipFile, prefix: str, raw: bytes, manifest: Manifest
 
 def write_distribution(baseline: Path, preburst: Path, viewer: bytes, output: Path, version: str) -> None:
     """Write the combined baseline and GSAM pre-burst distribution."""
-    pub.require(bool(re.fullmatch(dist.VERSION, "v" + version)), "Invalid distribution version")
+    pub.require(dist.valid_tag("v" + version), "Invalid distribution version")
     profiles: list[tuple[Path, bytes, Manifest]] = []
     for directory in (baseline, preburst):
         receipt = (directory / INSTALL_RECEIPT).read_bytes()

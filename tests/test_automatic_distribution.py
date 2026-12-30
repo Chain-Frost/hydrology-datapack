@@ -3,6 +3,7 @@
 import base64
 import json
 from copy import deepcopy
+from datetime import date
 from pathlib import Path
 from typing import BinaryIO
 from unittest.mock import Mock
@@ -184,8 +185,21 @@ def test_stage_without_replacement(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     check.assert_called_once_with(record)
 
 
+def test_calendar_tag() -> None:
+    tags = ["v1.4.0", "v26.12.30.7", "v26.12.30.12"]
+    assert dist.next_tag(date(2026, 12, 30), tags) == "v26.12.30.13"
+    assert dist.next_tag(date(2026, 12, 31), tags) == "v26.12.31.1"
+    assert dist.valid_tag("v1.4.0")
+    assert dist.valid_tag("v28.2.29.1")
+    assert not dist.valid_tag("v26.2.29.1")
+    assert not dist.valid_tag("v26.12.30.0")
+    assert dist.asset_name("26.12.31.1") == "hydrology-datapack-26.12.31.1-complete.zip"
+
+
 def test_owner_request(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(pub.sys, "argv", ["request_release", TAG, "42", DATA["evidence"], DATA["summary"]])
+    tag = "v26.12.31.1"
+    monkeypatch.setattr(request_release, "allocate_tag", Mock(return_value=tag))
+    monkeypatch.setattr(pub.sys, "argv", ["request_release", "42", DATA["evidence"], DATA["summary"]])
     monkeypatch.setattr(pub.subprocess, "check_output", Mock(return_value=json.dumps(dict(id=pub.OWNER))))
     monkeypatch.setattr(pub, "guards", Mock())
     settings: pub.Record = {
@@ -204,8 +218,8 @@ def test_owner_request(monkeypatch: pytest.MonkeyPatch) -> None:
     request_release.main()
     ref, change, pr = send.call_args_list
     assert ref.kwargs["sha"] == "main" and pr.kwargs["base"] == "main"
-    assert change.args == ("contents/" + dist.PREFIX + TAG + ".json", "PUT")
-    assert json.loads(base64.b64decode(change.kwargs["content"])) == DATA
+    assert change.args == ("contents/" + dist.PREFIX + tag + ".json", "PUT")
+    assert json.loads(base64.b64decode(change.kwargs["content"])) == dict(DATA, publish=tag)
 
 
 def test_local_donor_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

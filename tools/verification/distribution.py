@@ -6,13 +6,45 @@ import re
 import shutil
 import subprocess
 import time
+from datetime import date
 from pathlib import Path
 from zipfile import ZipFile
 
 from tools.verification import release as pub
 
 PREFIX = ".github/distributions/"
-VERSION = r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
+LEGACY = r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
+
+
+CALENDAR = r"v([1-9][0-9])\.([1-9][0-9]?)\.([1-9][0-9]?)\.([1-9][0-9]*)"
+VERSION = rf"(?:{LEGACY}|{CALENDAR})"
+
+
+def valid_tag(tag: str) -> bool:
+    """Accept historical distributions and real Perth calendar dates."""
+    if re.fullmatch(LEGACY, tag):
+        return True
+    match = re.fullmatch(CALENDAR, tag)
+    if not match:
+        return False
+    year, month, day, _ = map(int, match.groups())
+    try:
+        date(2000 + year, month, day)
+    except ValueError:
+        return False
+    return True
+
+
+def next_tag(today: date, tags: list[str]) -> str:
+    """Reserve the next daily revision after release, draft and tag history."""
+    latest = (today.year % 100, today.month, today.day, 0)
+    for tag in tags:
+        if re.fullmatch(CALENDAR, tag):
+            pub.require(valid_tag(tag), "Invalid calendar history")
+            year, month, day, revision = _version(tag)
+            latest = max(latest, (year, month, day, revision))
+    y, m, d, n = latest
+    return f"v{y}.{m}.{d}.{n + 1}"
 
 
 def unique(pairs: list[tuple[str, object]]) -> pub.Record:
@@ -26,7 +58,7 @@ def request(path: Path) -> pub.Record:
     tag = path.stem
     pub.require(
         path.as_posix() == PREFIX + tag + ".json"
-        and bool(re.fullmatch(VERSION, tag))
+        and valid_tag(tag)
         and not path.is_symlink()
         and not path.parent.is_symlink(),
         "Expected a regular versioned distribution request",
@@ -39,7 +71,7 @@ def request(path: Path) -> pub.Record:
 def validate(data: pub.Record, tag: str) -> None:
     """Check a complete distribution request against the specified tag."""
     pub.require(
-        bool(re.fullmatch(VERSION, tag))
+        valid_tag(tag)
         and set(data) == {"publish", "artifact_id", "sha256", "evidence", "summary"}
         and data["publish"] == tag
         and type(data["artifact_id"]) is int

@@ -74,16 +74,20 @@ profile directories.
    To recreate expired or interrupted preparation evidence, dispatch
    Datapack CI on main. Record the independent review and applicable
    source terms on the owning issue.
-2. Use the owner CLI with the next distribution tag, artifact ID, review URL
+2. Use the owner CLI with the artifact ID, review URL
    and short release summary. Replace these illustrative values with the
    approved inputs.
 
    ```sh
-   python -m tools.preparation.request_release v1.4.0 123456789 https://github.com/Chain-Frost/hydrology-datapack/issues/42 "Combine baseline and GSAM pre-burst data"
+   python -m tools.preparation.request_release 123456789 https://github.com/Chain-Frost/hydrology-datapack/issues/42 "Combine baseline and GSAM pre-burst data"
    ```
 
-   The command checks immutable releases and rules, pins the artifact SHA-256
-   and opens a PR adding only `.github/distributions/v1.4.0.json`.
+   The command allocates `vYY.M.D.N` using the Perth request date and the
+   next revision after tags and drafts. An optional leading tag must match
+   this allocation. The command checks immutable releases and rules, pins
+   the artifact SHA-256 and opens a PR adding only the request file, for
+   example `.github/distributions/v26.12.31.1.json`. Review and publication
+   use that same version across midnight. Profile and schema versions stay fixed.
 3. Review the source pin, admission evidence and Windows CI summary.
    CI checks both manifests and notice directories, validates QGIS paths,
    extracts the sole ZIP, verifies both Toolkit selections offline and records
