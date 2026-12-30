@@ -47,12 +47,13 @@ def validate_payload(value: object) -> DdaPayload:
     Parameters
     ----------
     value : object
-        Decoded Figure 4 payload with durations in minutes, depths in mm and log10 area in km².
+        Decoded Figure 4 payload with durations in minutes, depths in mm and decimal
+        logarithms of areas expressed in square kilometres.
 
     Returns
     -------
     DdaPayload
-        The validated input with source nodes preserved.
+        The validated input with source nodes and explicit missing depths preserved.
 
     Raises
     ------
@@ -61,8 +62,33 @@ def validate_payload(value: object) -> DdaPayload:
 
     Notes
     -----
-    The nominal axes span 1–1000 km² and 15–360 minutes. Only endpoint samples can be
-    unavailable. Terrain groups are checked at each duration. See docs/REFERENCE_PREPARATION.md.
+    The nominal axes span 1–1000 km² and 15–360 minutes. Only endpoint samples can
+    be unavailable, and each curve must retain at least two available areal
+    depths. Durations through 60 minutes have combined curves. Longer durations
+    require separate smooth and rough curves.
+
+    References
+    ----------
+    Bureau of Meteorology, June 2003, Generalised Short-Duration Method, Figure 4.
+    See docs/REFERENCE_PREPARATION.md for the payload evidence requirements.
+
+    Examples
+    --------
+    An invented payload retains an unavailable endpoint and its source reason.
+
+    >>> samples = [
+    ...     {"log10_area_km2": 0, "depth_mm": 41.0},
+    ...     {"log10_area_km2": 1, "depth_mm": 30.0},
+    ...     {"log10_area_km2": 3, "depth_mm": None, "unavailable_reason": "Invented gap"},
+    ... ]
+    >>> curves = [
+    ...     {"duration_minutes": duration, "terrain": terrain, "point_depth_mm": 42.0, "samples": samples}
+    ...     for duration in DURATIONS_MIN
+    ...     for terrain in (("combined",) if duration <= 60 else ("smooth", "rough"))
+    ... ]
+    >>> checked = validate_payload({"schema": SCHEMA_ID, "curves": curves})
+    >>> checked["curves"][0]["samples"][-1]["depth_mm"] is None
+    True
     """
     schema = cast(dict[str, object], read_json((SCHEMAS / "payloads" / f"{SCHEMA_ID}.json").read_bytes()))
     try:

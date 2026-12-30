@@ -34,14 +34,28 @@ _LAST = {"coastal": 72, "inland": 48}
 
 @dataclass(frozen=True, slots=True)
 class Block:
-    """Retain the extra zero row for the verification record only."""
+    """Retain the source zero row alongside its prepared GSAM interval series.
+
+    Attributes
+    ----------
+    origin : SourceRow
+        Separate source zero row, with time in hours before the burst and percentages of burst depth.
+    series : Series
+        Prepared interval rows in source order, retaining source cell references and percentages.
+    """
 
     origin: SourceRow
     series: Series
 
     @property
     def locator(self) -> str:
-        """Return the source cell range, including the separate zero origin."""
+        """Identify the source extent of the extracted block.
+
+        Returns
+        -------
+        str
+            An Excel range on Sheet1 from the zero-origin time cell to the final cumulative percentage cell.
+        """
         return f"Sheet1!{self.origin.hours_cell}:{self.series['intervals'][-1]['cumulative_cell']}"
 
 
@@ -134,7 +148,43 @@ def extract_workbook(data: bytes, *, zone: Zone, expected_sha256: str) -> dict[s
 
 
 def verify_profile(staged: Path, *, coastal: bytes, inland: bytes) -> Manifest:
-    """Replay reviewed local staging against both original workbooks before build_pack."""
+    """Replay reviewed GSAM pre-burst staging against both original workbooks.
+
+    Parameters
+    ----------
+    staged : Path
+        Directory containing the authorised-local profile manifest, resources and notices.
+    coastal : bytes
+        Original October 2006 Coastal workbook bytes.
+    inland : bytes
+        Original October 2006 Inland workbook bytes.
+
+    Returns
+    -------
+    Manifest
+        Parsed manifest after profile metadata, source digests, resource bytes and notices are checked.
+
+    Raises
+    ------
+    PackError
+        If the source workbooks, profile metadata, prepared resources or notices disagree.
+    ImportError
+        If the optional preparation dependency xlrd is unavailable.
+    OSError
+        If a required local file cannot be read.
+
+    Notes
+    -----
+    The replay checks the original hour, incremental and cumulative percentage
+    columns, worksheet locators and the declared 0.01 percentage point precision.
+    The checked values represent percentages of the burst depth for each
+    source duration.
+
+    References
+    ----------
+    October 2006 BoM GSAM pre-burst workbooks, Sheet1. See docs/GSAM_PREPARATION.md
+    for the reviewed source inventory and worksheet ranges.
+    """
     require_regular(staged, directory=True)
     require_regular(staged / MANIFEST_NAME)
     require_regular(staged / "resources", directory=True)
