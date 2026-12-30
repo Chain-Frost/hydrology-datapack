@@ -51,7 +51,31 @@ class ResourceWithUnits(Resource):
 
 
 def check_profile(staged: Path) -> Manifest:
-    """Validate a staged profile and check its declared resources against the catalogue."""
+    """Preflight reviewed staging against the initial resource catalogue.
+
+    Parameters
+    ----------
+    staged : Path
+        Directory holding the reviewed manifest and local resource files.
+
+    Returns
+    -------
+    Manifest
+        Parsed manifest with verified file digests and catalogue metadata.
+
+    Raises
+    ------
+    PackError
+        If the manifest, file digests, catalogue metadata or supported JSON payloads fail verification.
+    OSError
+        If a required local file cannot be read.
+
+    Notes
+    -----
+    Preflight preserves the expected digests from the manifest and verifies
+    them against staged bytes. Scientific qualification and rights admission
+    are separate steps.
+    """
     require_regular(staged, directory=True)
     manifest_path = staged / MANIFEST_NAME
     require_regular(manifest_path)
