@@ -164,7 +164,7 @@ def prepare_grid(
     try:
         with source.open(encoding="ascii") as stream:
             header = read_header(stream)
-            transform = rio.transform.from_origin(header.west, header.north, header.cellsize, header.cellsize)
+            transform = rio.Affine(header.cellsize, 0, header.west, 0, -header.cellsize, header.north)
             with rio.open(
                 target,
                 "w",
